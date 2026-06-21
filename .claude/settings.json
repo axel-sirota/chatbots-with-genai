@@ -1,0 +1,54 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Glob",
+      "Grep",
+      "WebSearch",
+      "WebFetch",
+      "Bash(ls:*)",
+      "Bash(find:*)",
+      "Bash(grep:*)",
+      "Bash(python3:*)",
+      "Bash(python:*)",
+      "Bash(pip:*)",
+      "Bash(pip3:*)",
+      "Bash(jupyter:*)",
+      "Bash(git status:*)",
+      "Bash(git log:*)",
+      "Bash(git diff:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git branch:*)",
+      "Bash(git checkout:*)",
+      "Bash(git pull:*)",
+      "Bash(git merge:*)",
+      "Bash(git worktree:*)",
+      "Bash(mkdir:*)",
+      "Bash(cp:*)",
+      "Bash(mv:*)",
+      "Bash(touch:*)",
+      "Bash(cat:*)",
+      "Bash(head:*)",
+      "Bash(tail:*)",
+      "Bash(wc:*)",
+      "Bash(curl:*)",
+      "Bash(jq:*)"
+    ],
+    "deny": []
+  },
+  "env": {
+    "ALLOW_DIRECT_MAIN": "1"
+  },
+  "notes": [
+    "Recorded notebook course (Dometrain). Instructor reads notebooks and fills # None code live in Colab.",
+    "Feature branches are DISABLED for this repo - all commits go to main directly.",
+    "ALLOW_DIRECT_MAIN=1 overrides the global branch_guard.py hook.",
+    "Per-topic pipeline: /run-research-topic -> /verify-research -> /build-topic-notebook -> /validate-notebooks -> /build-diagrams",
+    "Per-module swarm: /workflow-plan <module> (research every topic + emit cards) -> /workflow-execute plans/module_N (build topics in parallel worktrees -> combine -> codex audit -> verify again). Cannot execute without research.",
+    "Methodology: 4-beat arc per concept (problem, diagram, isolated-demo # None, chatbot # None); diagrams are the primary teaching device; exercise and solution are cell-for-cell identical (# None vs filled); project is a medical-knowledge chatbot built cumulatively; stack is Colab + OpenAI + HF/torch/pandas/PEFT/LangGraph/FAISS (Bedrock in deploy topics).",
+    "No /finish-feature, no PR flow - this is a content repo not a software project.",
+    "WebSearch and WebFetch auto-approved - required by /run-research-topic (5 research cycles).",
+    "Git push must be run manually by user."
+  ]
+}
