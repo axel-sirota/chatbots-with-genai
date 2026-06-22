@@ -1,0 +1,8 @@
+# Keep this folder tracked, but never commit the raw corpus.
+# The 18 MedQA textbooks are copyrighted (research-use only) and must not be
+# redistributed via this repo. Learners load them from the Hugging Face mirror
+# (MedRAG/textbooks) or copy them locally. Only this .gitignore and README.md
+# are tracked.
+*
+!.gitignore
+!README.md
