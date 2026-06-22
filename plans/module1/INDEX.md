@@ -1,0 +1,39 @@
+# Module 1: From a Plain API Call to a Chatbot With Its First Tools - INDEX
+
+Research status index for Module 1. Owned by /run-research-module.
+All 7 per-video research plans are written, verified, and merged to main (commit 096b18e).
+Continuity chain verified end to end.
+
+| id        | slug                  | research plan                       | research | verified | card  | build |
+|-----------|-----------------------|-------------------------------------|----------|----------|-------|-------|
+| m1-v1     | finished-demo         | plans/module1/video_1.md            | [x]      | [x]      | [ ]   | [ ]   |
+| m1-v2     | first-call-automation | plans/module1/video_2.md            | [x]      | [x]      | [ ]   | [ ]   |
+| m1-v3     | gradio-chat           | plans/module1/video_3.md            | [x]      | [x]      | [ ]   | [ ]   |
+| m1-v4     | simple-memory         | plans/module1/video_4.md            | [x]      | [x]      | [ ]   | [ ]   |
+| m1-v5     | web-search-serper     | plans/module1/video_5.md            | [x]      | [x]      | [ ]   | [ ]   |
+| m1-v6     | file-search           | plans/module1/video_6.md            | [x]      | [x]      | [ ]   | [ ]   |
+| m1-epilogue | bedrock-same-calls  | plans/module1/video_epilogue.md     | [x]      | [x]      | [ ]   | [ ]   |
+
+## Continuity chain (verified)
+
+```
+v1  in []                                            out []
+v2  in []                                            out medassist_script
+v3  in medassist_script                              out medassist_app
+v4  in medassist_app                                 out medassist_app + memory + sysprompt
+v5  in medassist_app, messages, SYSTEM_PROMPT        out + web_search
+v6  in medassist_app, web_search                     out + file_search
+ep  in medassist_app, messages, SYSTEM_PROMPT,       out same, on Bedrock (call_model -> Bedrock Converse)
+       call_model, web_search, file_search
+```
+
+## Corpus decision (in CORE_TECHNOLOGIES_AND_DECISIONS.md)
+
+MedQA 18-textbook set, gitignored assets/medical_textbooks/ (raw .txt never committed).
+Learner load path = HF mirror MedRAG/textbooks (Xiong et al. 2024, arXiv:2402.13178).
+v6 file-search uses local FAISS over this corpus; epilogue uses a Bedrock Knowledge Base over the same corpus.
+
+## Next step
+
+Cards (card column) are produced by /workflow-plan (GATE 2). Build (build column) is /build-module / /build-video.
+Neither is done in this research pass.
