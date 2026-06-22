@@ -1,0 +1,95 @@
+# 06 - Workflow: BUILD (runbook)
+
+> CAVEAT - READ FIRST. The BUILD phase has NOT been run end to end yet. The machinery exists
+> (`/workflow-plan`, `/build-module`, `/workflow-execute`, `/build-video`, `/build-diagrams`,
+> `load_wave.py`), and it reuses the same proven worktree mechanic as research. But some build
+> commands and skills may still reference the older topic/Colab-pair model rather than the
+> module/video before/after model (the root `CLAUDE.md` flags this adaptation as in progress). Expect
+> a one-time shakeout the first time you build a module, exactly like research needed. Treat
+> `CLAUDE.md` as authoritative on the model and confirm command behavior against it. Build ONE video
+> first to validate before trusting the whole-module swarm.
+
+Status: UNPROVEN. Risk: medium-high on first run. Owner: orchestrator, plus a human at GATE 2.
+
+## Step 1 - Cards (HUMAN GATE 2): `/workflow-plan <module>`
+
+Reads the verified per-video plans and emits, per video:
+
+- a task card `plans/module<N>/tasks/video_<K>.card.yaml` (frozen schema: id, title, type, module,
+  video, slug, research_plan, build_command, files_owned, app_artifact_in, app_artifact_out,
+  sub_folders),
+- a transition prompt (the self-contained brief the build agent receives).
+
+The card-approval gate lives here. The invariant `/workflow-plan` enforces: each video owns disjoint
+`files_owned`, so `overlaps` is `{}`, and the continuity chain holds.
+
+A card's `files_owned` is normally:
+
+```
+files_owned:
+  - module_<N>/video_<K>/before/
+  - module_<N>/video_<K>/after/
+  - plans/module<N>/video_<K>/diagrams/
+```
+
+## Step 2 - Validate the wave: `load_wave.py`
+
+`load_wave.py --json` reads the cards and returns `{ "plan": <PLAN>, "problems": [...] }`. PLAN has
+`module`, `videos`, `merge_order`, `overlaps`. A non-empty `problems` array (for example, overlapping
+`files_owned`, a missing `research_plan`, or a malformed card) means UNSAFE: the build must NOT start.
+Exit code 0 = safe, 2 = unsafe, 3 = bad input.
+
+This is the hard gate before the swarm. `overlaps` must be `{}`.
+
+## Step 3 - Build the swarm: `/build-module <N>` -> `/workflow-execute`
+
+`/build-module` validates the wave, shows the plan for approval, then drives `/workflow-execute`. Per
+video, in `merge_order`:
+
+1. Worktree up (same `worktree.sh` mechanic, HEAD-based, in-repo at `wf/module_<N>/video_<K>`).
+2. Hand the agent its transition prompt (files_owned, sub_folders, app_artifact_in/out).
+3. The agent runs `/build-video <K>` in blanket-go mode:
+   - create only the declared sub_folders,
+   - build `before/app` (copy prior `after/app` byte for byte with `cp -R`, never retype),
+   - build `after/app` (copy before/app, apply the app delta with Write/Edit; it must import and
+     smoke-run, and contain the `app_artifact_out` names),
+   - build `before/notebooks` (one cell per NotebookEdit; teaching cells bare `# None`; setup cells
+     runnable; save-state at 10-cell boundaries),
+   - build `after/notebooks` (copy before to after, fill every `# None`, cell-for-cell identical),
+   - build `before/slides` if declared.
+4. The agent self-verifies and commits on its `wf` branch. It does NOT merge.
+5. The master (orchestrator) is the SOLE merger, into the feature branch (never `main` directly).
+   Disjoint files make merges clean; a real conflict means the disjoint invariant was violated -
+   STOP.
+
+Blanket-go skips the human 5-cell approval pause but still builds cell by cell, still runs the
+AI-tells scan, and still saves state at 10-cell boundaries. It never batches cells.
+
+## Step 4 - Diagrams: `/build-diagrams`
+
+Fills each `<!-- DIAGRAM: ... -->` placeholder into a Mermaid `.mmd` at
+`plans/module<N>/video_<K>/diagrams/<slug>.mmd`, one at a time. Every concept gets a diagram.
+
+## Step 5 - Module reconcile + audit
+
+- Reconcile: `before/app[K]` == `after/app[K-1]` byte for byte for all K;
+  `app_artifact_in[K]` == `app_artifact_out[K-1]`; shared assets stay in `assets/`, not copied into
+  any `after/app`; the epilogue is before=OpenAI / after=Bedrock.
+- Adversarial module audit over the merged feature branch: diagram-first, 4-beat arcs intact, before
+  notebooks bare `# None`, after notebooks filled and runnable, app continuity, AI-tells clean,
+  branding and stack correct. Fix, re-reconcile, re-audit until PASS.
+
+## Output
+
+- `module_<N>/video_<K>/before+after` for every video, full and runnable.
+- `module_<N>/epilogue/before+after`.
+- Rendered diagrams.
+- `INDEX.md` with the build column checked.
+- A feature branch with the merged, reconciled, audited module (the user pushes it).
+
+## First-build recommendation
+
+Because this phase is unproven, build ONE video (`/build-video <K>` on a single worktree) and
+validate it fully before running `/build-module` across all videos. Apply the same lessons from
+[08-LESSONS-LEARNED.md](08-LESSONS-LEARNED.md): commit preconditions first, HEAD-based worktrees,
+batch to respect the rate limit, agents never delete.

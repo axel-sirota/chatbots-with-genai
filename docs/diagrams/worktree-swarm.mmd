@@ -1,0 +1,19 @@
+flowchart TD
+    MAIN[main HEAD<br/>manifest + engines + corpus committed] --> UP1[worktree.sh up video_1<br/>git worktree add WT -b BR HEAD]
+    MAIN --> UP2[worktree.sh up video_2]
+    MAIN --> UPK[worktree.sh up video_K]
+
+    subgraph BATCH[batches of 3 to respect rate limit]
+        UP1 --> AG1[agent: run-research-video<br/>+ verify-research<br/>commit on wf/module_N/video_1]
+        UP2 --> AG2[agent: run-research-video<br/>+ verify-research<br/>commit on wf/module_N/video_2]
+        UPK --> AGK[agent: run-research-video<br/>+ verify-research<br/>commit on wf/module_N/video_K]
+    end
+
+    AG1 --> MERGE[orchestrator merges<br/>disjoint paths to main<br/>SOLE merger]
+    AG2 --> MERGE
+    AGK --> MERGE
+
+    MERGE --> DOWN[worktree.sh down video_K<br/>GUARDED: refuses to lose unmerged work]
+    DOWN --> CLEAN[only main remains]
+
+    NOTE[RULE: agents create + commit only<br/>NEVER delete, NEVER merge, NEVER push] -.-> AG1

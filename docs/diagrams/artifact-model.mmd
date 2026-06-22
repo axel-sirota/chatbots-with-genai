@@ -1,0 +1,24 @@
+flowchart TD
+    M[module_N] --> V1[video_1]
+    M --> VK[video_K]
+    M --> EP[epilogue]
+
+    VK --> BEF[before/]
+    VK --> AFT[after/]
+
+    BEF --> BAPP[app/<br/>full runnable copy<br/>== prior after/app]
+    BEF --> BNB[notebooks/<br/>concept notebook UNSOLVED<br/>teaching cells = bare # None]
+    BEF --> BSL[slides/<br/>HTML deck, presented]
+
+    AFT --> AAPP[app/<br/>full runnable copy<br/>after this video work]
+    AFT --> ANB[notebooks/<br/>same notebook SOLVED<br/>every # None filled]
+
+    AFT -.no after slides.-> X[ ]
+
+    ASSET[assets/<br/>shared corpus<br/>referenced NOT copied] -.referenced by.-> BAPP
+    ASSET -.referenced by.-> AAPP
+
+    PRIOR[video_K-1 after/app] ==byte-for-byte cp -R==> BAPP
+
+    PLAN[plans/module_N/video_K.md<br/>the build plan] -.drives.-> VK
+    DIAG[plans/module_N/video_K/diagrams/*.mmd] -.referenced by.-> BNB

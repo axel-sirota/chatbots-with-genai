@@ -1,0 +1,46 @@
+# MedAssist Course Production Docs
+
+These docs describe the PROCESS for producing the MedAssist course: how a module goes from a
+high-level source design to finished before/after artifacts, through three phases:
+
+```
+RESEARCH  ->  AUDIT  ->  BUILD
+```
+
+This is the operational handbook. It is not the course content itself (that lives in `plans/` and
+`module_<N>/`). Read these when you are about to research, audit, or build a module, or when you
+want to understand why the pipeline is shaped the way it is.
+
+## Read order
+
+1. [00-OVERVIEW.md](00-OVERVIEW.md) - the big picture: one app, built incrementally, three phases.
+2. [01-REPO-STRUCTURE.md](01-REPO-STRUCTURE.md) - the structure of the repo for recording: every
+   canonical path and the rules that govern it.
+3. [02-SKELETON-STRATEGY.md](02-SKELETON-STRATEGY.md) - our skeleton strategy: scaffold-first,
+   the 4-beat teaching skeleton, the bare `# None` cell, the plan as the skeleton of the build.
+4. [03-HOW-A-MODULE-IS-MADE.md](03-HOW-A-MODULE-IS-MADE.md) - the end-to-end lifecycle of one
+   module, with Module 1 as the worked example.
+5. [04-WORKFLOW-RESEARCH.md](04-WORKFLOW-RESEARCH.md) - runbook for the research phase (PROVEN).
+6. [05-WORKFLOW-AUDIT.md](05-WORKFLOW-AUDIT.md) - runbook for the audit phase (the gates).
+7. [06-WORKFLOW-BUILD.md](06-WORKFLOW-BUILD.md) - runbook for the build phase (UNPROVEN, read the
+   caveat).
+8. [07-ENFORCED-RULES.md](07-ENFORCED-RULES.md) - the non-negotiables and the gates table.
+9. [08-LESSONS-LEARNED.md](08-LESSONS-LEARNED.md) - the scar tissue: every failure we hit and the
+   fix that stuck. Read this before running any swarm.
+
+## Diagrams
+
+Diagram-first is a house rule. The three diagrams under `diagrams/` carry the core ideas; the prose
+references them.
+
+- `diagrams/pipeline.mmd` - the research -> audit -> build flow.
+- `diagrams/artifact-model.mmd` - the module/video/before/after tree.
+- `diagrams/worktree-swarm.mmd` - one worktree per video, fan out, serial merge.
+
+## Status at a glance
+
+- RESEARCH phase: proven end to end on Module 1 (2026-06-22). All 7 plans researched, verified,
+  merged, indexed.
+- AUDIT phase: the per-plan gate (`/verify-research`) and the continuity reconcile are proven; the
+  adversarial `/audit` reads are available but optional.
+- BUILD phase: not yet run end to end. See the caveat in 06-WORKFLOW-BUILD.md.
