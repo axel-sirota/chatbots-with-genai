@@ -129,6 +129,9 @@ Research is ordered (not parallel) so each video's `app_artifact_in` can be chec
 prior video's confirmed `app_artifact_out`.
 
 ### Step 2 - Create the workflow (delegate to /workflow-plan)
+(For a full from-scratch walkthrough of this whole orchestrator, with the one-page command sequence
+and a Module 2 worked example, see `docs/09-NEW-MODULE-FROM-SCRATCH.md`.)
+
 Once EVERY row is `[x]` (researched + verified), DRIVE `/workflow-plan <module>`. That engine:
 - reads the verified per-video plans,
 - emits one `.card.yaml` card per video into `plans/module<N>/tasks/video_<K>.card.yaml`
