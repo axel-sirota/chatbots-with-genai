@@ -1,0 +1,103 @@
+# 10 - The reference_app Model (per-module DoD, build, then slice)
+
+This supersedes the build half of the earlier pipeline. Docs 03 and 06 describe a model where the
+per-video research plans drive the build directly. We changed that. This doc is the current model
+for how the MedAssist app gets built.
+
+## Why we changed it
+
+The videos are incremental slices of ONE app. If each video's `after/app` is built independently
+from a research plan, nothing guarantees the seven slices converge to the same coherent MedAssist -
+they drift. And you cannot write a good "teach toward X" plan until X exists. The finished app is
+the ground truth; the videos are cuts of it, not the other way around.
+
+So the order inverts: build the real app first (gated by a Definition of Done), then carve the
+course videos out of it as checkpoints.
+
+## The unit is the module, and each module is built per its own DoD
+
+Each module changes the app so much - especially early, where Module 1 has no agent, no LangGraph,
+no RAG infrastructure at all - that one whole-app spec up front would force later-module architecture
+into early modules where it does not belong and is not even used. So the app is defined and built
+PER MODULE:
+
+```
+DoD(module N)  ->  build app(module N) sequentially  ->  slice videos(module N)
+                                                          ->  DoD(module N+1) extends it
+```
+
+Module N+1's app dir starts as a copy of module N's finished app, then grows. Nothing is thrown
+away between modules; the app accretes.
+
+## Where it lives
+
+```
+reference_app/
+  module1/
+    plans/DEFINITION_OF_DONE_module1.md     # the by-video DoD for Module 1
+    medassist/                              # the one installable package (grows per module)
+    tests/unit/
+    pyproject.toml  README.md  .env.example
+  module2/
+    plans/DEFINITION_OF_DONE_module2.md     # extends Module 1, references its symbols by name
+    ...
+```
+
+The course repo's `plans/module<N>/video_*.md` research plans and the GATE 2 cards stay on disk as
+history. They are NOT the build driver anymore. The driver is the per-module DoD.
+
+## The Definition of Done is by-video, checked at two granularities
+
+Each `DEFINITION_OF_DONE_module<N>.md` is organized BY VIDEO: every video section states what that
+video ADDS to the app as code, and the checklist items (V-rows) that make that video done. Then a
+"Module-level Definition of Done" rollup checks the whole module app.
+
+- Per-video: the V-rows under each `## Video K` section.
+- Per-module: the `## Module-level Definition of Done` rollup section.
+
+Enforcement is CHECKLIST ONLY (matching the Test Constitution's checklist discipline): the V-rows
+are human-checkable boxes plus a unit test per slice. There is no dod-gate script and no marker
+files - those belong to SDD/kryla repos, and this is not one.
+
+## The build is sequential, not a parallel swarm
+
+Within a module the videos genuinely depend on each other (the agent loop must exist before tools
+attach to it; LangGraph replaces the loop; LiteLLM rewires the call layer the loop uses). So the
+build runs in video order, one slice at a time: write the delta, write its unit test, run it,
+confirm green, then the next slice. This is deliberately different from the research phase, which
+fanned out in parallel worktrees - the build does not.
+
+## Build then slice: how the course videos come off the app
+
+Once a module's app is built and green, the workflow carves each course video's before/after app
+from it as checkpoints:
+
+```
+video K  before/app = the app after videos 1..K-1
+video K  after/app  = the app after videos 1..K
+last video after/app = the finished module app
+```
+
+The before/after course notebooks and slides are derived from these checkpoints. The video is the
+slice boundary, which is exactly why the DoD is organized by video.
+
+## The shape, end to end
+
+See `diagrams/pipeline.mmd` for the research/audit phases (still valid for producing plans as
+reference material). The build half is now:
+
+```
+write DoD(module N)        ->  human approves the DoD
+build app(module N)        ->  sequential, video-ordered, each slice tested green
+check module rollup        ->  the per-module Definition of Done
+slice course videos        ->  before/after app checkpoints per video
+write DoD(module N+1)       ->  extends the finished module N app
+```
+
+## Status
+
+- Module 1 DoD: written (`reference_app/module1/plans/DEFINITION_OF_DONE_module1.md`), by-video plus
+  the module rollup. App NOT built yet (package is skeleton only).
+- Module 2 DoD: written (`reference_app/module2/plans/DEFINITION_OF_DONE_module2.md`), extends
+  Module 1. App NOT built (waits on Module 1 being built and green).
+- A reusable DoD template for Modules 3-8 lives at `reference_app/DOD_TEMPLATE.md`.

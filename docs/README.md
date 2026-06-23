@@ -30,6 +30,9 @@ want to understand why the pipeline is shaped the way it is.
 10. [09-NEW-MODULE-FROM-SCRATCH.md](09-NEW-MODULE-FROM-SCRATCH.md) - the copy-paste runbook for
     taking a brand-new module (Module 2 worked example) from nothing to built, with the
     `/workflow-plan` deep-dive and the one-page command sequence.
+11. [10-REFERENCE-APP-MODEL.md](10-REFERENCE-APP-MODEL.md) - CURRENT build model: per-module
+    Definition of Done, build the real app sequentially, then slice the course videos from it.
+    Supersedes the build half of docs 03 and 06.
 
 ## Diagrams
 

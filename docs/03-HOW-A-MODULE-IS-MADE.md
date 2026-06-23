@@ -1,5 +1,10 @@
 # 03 - How a Module Is Made
 
+> SUPERSEDED (build half): the build phase described below (research plans drive per-video builds) is
+> replaced by the reference_app model. The app is now built per-module against a Definition of Done,
+> then the course videos are sliced from it. See [10-REFERENCE-APP-MODEL.md](10-REFERENCE-APP-MODEL.md).
+> The RESEARCH and AUDIT phases below are still valid for producing plans as reference material.
+
 The end-to-end lifecycle of one module, start to finish. Module 1 is the worked example because we
 just ran it; where the build phase is concerned, read the caveat in
 [06-WORKFLOW-BUILD.md](06-WORKFLOW-BUILD.md).

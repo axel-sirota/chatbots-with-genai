@@ -1,5 +1,10 @@
 # 06 - Workflow: BUILD (runbook)
 
+> SUPERSEDED. This build runbook (per-video swarm driven by research plans) is replaced by the
+> reference_app model: build the real app per-module against a Definition of Done, sequentially, then
+> slice the course videos from it. See [10-REFERENCE-APP-MODEL.md](10-REFERENCE-APP-MODEL.md). This
+> doc is kept for history and for the worktree/merge mechanics it shares with research.
+
 > CAVEAT - READ FIRST. The BUILD phase has NOT been run end to end yet. The machinery exists
 > (`/workflow-plan`, `/build-module`, `/workflow-execute`, `/build-video`, `/build-diagrams`,
 > `load_wave.py`), and it reuses the same proven worktree mechanic as research. But some build
