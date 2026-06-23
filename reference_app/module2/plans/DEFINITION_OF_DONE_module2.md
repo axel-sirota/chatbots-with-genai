@@ -117,7 +117,12 @@ user types in Gradio chat
 - LangGraph: `from langgraph.prebuilt import create_react_agent` (v1.0 stable, Oct 2025);
   `create_react_agent(model_string, tools=[...], prompt=SYSTEM_PROMPT)`. Tools are plain Python
   functions (the Module 1 `web_search`/`file_search` + the utilities).
-- mem0 for persistent, summarized memory (add/search facts per user).
+- mem0 (web-validated): `from mem0 import Memory` (open-source class) -> `m.add(messages,
+  user_id=...)`, `m.search(query, user_id=...)`, plus `get_all`/`update`/`delete`. `add()` runs an
+  extract-facts -> dedupe -> insert/update pipeline; `user_id` scopes recall. Install `mem0ai[nlp]`.
+- Tool-calling schema (web-validated): a tool is `{name, description, parameters: <JSON schema>}`
+  (optionally `strict: true`); the model returns `tool_calls` with arguments. `tools/schemas.py`
+  `tool_spec(fn)` produces exactly this shape from a plain Python function.
 - pytest for unit tests; LiteLLM, mem0, and the network mocked in the unit layer (no live calls).
 
 ---
