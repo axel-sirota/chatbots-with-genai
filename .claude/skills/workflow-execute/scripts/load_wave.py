@@ -1,239 +1,403 @@
 #!/usr/bin/env python3
-"""load_wave.py — the RUNNER's card reader (the contract with /workflow-plan).
+"""load_wave.py - the RUNNER's card reader (the contract with /run-research-module + /build-module).
 
-o3 review #6: the runner skill DESCRIBED reading `plan/tasks/*.card.yaml` but no script did it — the
-helpers still expected a prose INDEX.md, so `phase`, `shared_resources`, `depends_on`, and the
-planner's ordering edges were never actually consumed. This script makes the data-only seam REAL: it
-loads the cards for one wave and emits the structured execution plan the master drives from.
+This is the data-only seam between the planner and the runner for the MODULE -> VIDEO model. It
+loads the per-video task cards a module's planner emitted (plans/module<N>/tasks/video_<K>.card.yaml)
+and emits the structured execution plan the master (/build-module driving /workflow-execute) drives
+from: one video object per card, in continuity-chain order.
 
-It deliberately REUSES the planner's card loader (`ddl_plan.py:_load_cards`) so the runner and planner
-parse the identical schema — there is exactly one parser, not two that can drift.
+The video model is much simpler than the old wave model. Each video owns DISJOINT files
+(module_<N>/video_<K>/before|after, plans/module<N>/video_<K>/diagrams), so there are no waves, no
+schema/consume phases, no shared DB locks, no DDL ordering, no migrations and no DoD-test arrays to
+carry here. Videos run in parallel (the worktree is the isolation); the master merges them in
+merge_order (default = video order) and separately checks the cross-video continuity property
+(before/app of video K == after/app of video K-1; video K app_artifact_in == video K-1
+app_artifact_out). That continuity check lives in the master, not here - this script only surfaces
+the per-video facts.
 
 Emits (text by default, --json for machine):
-  - schema_tasks / consume_tasks      : split by card `phase`
-  - lock_groups                       : {test_db:[ids], s3:[...], redis:[...]} from shared_resources
-                                        (tasks sharing a lock must NOT run concurrently → serialize)
-  - ordering_edges                    : schema-phase build order (predecessor → dependent), read from
-                                        plan/ddl_conflict_report.md (the planner's output)
-  - overlaps                          : files_touched ∩ across tasks (where merge conflicts surface)
-  - merge_order                       : a topological order of depends_on (master merges in this order)
-  - expect_migrations                 : bool — any schema task? → feeds migration_reconcile.py
-                                        --expect-migrations (fail-closed if the schema phase produced 0)
+  - module       int                  the module number <N>
+  - videos       list[video-object]   one per card, in video order; each object has EXACTLY:
+                                       id, slug, research_plan, build_command, files_owned,
+                                       app_artifact_in, app_artifact_out
+  - merge_order  list[str]            video ids in merge order (default = video order)
+  - overlaps     object               shared file path -> [video ids] that both list it in
+                                       files_owned. Video folders are disjoint, so this is {} in
+                                       practice; the field + computation are kept so a stray shared
+                                       path (e.g. a copied asset that should live once under
+                                       repo-root assets/) is caught as an invariant violation.
 
-Usage:  load_wave.py <plan-dir> --wave N [--json]
-Exit:   0 ok · 2 the plan is unsafe to execute (HARD CONFLICT unresolved, or a schema/consume
-        integrity violation — a consume card still carries ddl_intents) · 3 bad input.
+Usage:  load_wave.py <module-plan-dir> [--module N] [--json]
+        <module-plan-dir> is plans/module<N>/ (the dir that holds tasks/). Either that dir or its
+        parent (which contains module<N>/) is accepted.
 
-A non-zero exit means /workflow-execute must NOT start the wave — the plan is broken, fix it in
-/workflow-plan first. This is the gate that stops a bad plan from reaching worktrees.
+Exit:   0 ok . 2 the plan is unsafe to run (problems non-empty: a non-empty overlaps, a missing
+        research_plan, or a malformed card) . 3 bad input (no cards dir, no cards for the module).
+
+A non-zero exit means /workflow-execute must NOT start the module - fix the plan in the planner
+first. This is the gate that stops a bad plan from reaching worktrees.
+
+SCRIPT PORT PENDING: the sibling helpers this runner once leaned on (worktree.sh, gen_transition.py,
+migration_reconcile.py, validate_notebooks.py) are being retargeted to the video model separately;
+load_wave.py itself is ported this pass and does not call them.
 """
 
 from __future__ import annotations
 
-import importlib.util
 import json
 import re
 import sys
 from collections import defaultdict
 from pathlib import Path
 
-# Reuse the planner's ONE card loader so planner+runner never drift on the schema.
-_PLAN_DDL = Path(__file__).resolve().parents[2] / "workflow-plan" / "scripts" / "ddl_plan.py"
+# Optional fast path: use PyYAML when present, else fall back to the tiny flat-card parser below.
+try:  # pragma: no cover - presence depends on the venv
+    import yaml as _yaml  # type: ignore
+except Exception:  # pragma: no cover
+    _yaml = None
 
 
-def _load_ddl_module():
-    spec = importlib.util.spec_from_file_location("ddl_plan", _PLAN_DDL)
-    if spec is None or spec.loader is None:
-        raise RuntimeError(f"cannot load planner card loader at {_PLAN_DDL}")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
+class CardParseError(Exception):
+    """A card could not be parsed into the frozen flat schema."""
 
 
-def _wave_of(card: dict) -> int | None:
-    w = card.get("wave")
-    if w is None:
+# The frozen per-video card fields this script consumes, in contract order.
+_VIDEO_KEYS = (
+    "id",
+    "slug",
+    "research_plan",
+    "build_command",
+    "files_owned",
+    "app_artifact_in",
+    "app_artifact_out",
+)
+
+
+def _strip_inline_comment(value: str) -> str:
+    """Drop a trailing ' # ...' comment from a scalar that is not inside quotes."""
+    out = []
+    quote = None
+    i = 0
+    while i < len(value):
+        ch = value[i]
+        if quote:
+            out.append(ch)
+            if ch == quote:
+                quote = None
+        elif ch in ("'", '"'):
+            quote = ch
+            out.append(ch)
+        elif ch == "#" and (i == 0 or value[i - 1] in (" ", "\t")):
+            break
+        else:
+            out.append(ch)
+        i += 1
+    return "".join(out).strip()
+
+
+def _coerce_scalar(raw: str):
+    """Turn a YAML-ish scalar string into a Python int/str (quotes removed)."""
+    s = _strip_inline_comment(raw).strip()
+    if not s:
+        return ""
+    if (s[0] == s[-1]) and s[0] in ("'", '"') and len(s) >= 2:
+        return s[1:-1]
+    if re.fullmatch(r"-?\d+", s):
+        return int(s)
+    return s
+
+
+def _parse_inline_list(raw: str) -> list:
+    """Parse a flow list like [a, b, medassist_app] (no nested structures in the frozen schema)."""
+    inner = raw.strip()
+    if inner.startswith("[") and inner.endswith("]"):
+        inner = inner[1:-1]
+    inner = inner.strip()
+    if not inner:
+        return []
+    return [_coerce_scalar(part) for part in inner.split(",") if part.strip()]
+
+
+def _parse_card_text(text: str) -> dict:
+    """Minimal YAML reader for the frozen FLAT card schema (scalars + one level of lists).
+
+    Supports: 'key: scalar', 'key: [a, b]', and block lists:
+        key:
+          - item
+          - item
+    No nested mappings exist in the frozen card, so this stays deliberately small and stdlib-only.
+    """
+    card: dict = {}
+    lines = text.splitlines()
+    n = len(lines)
+    idx = 0
+    while idx < n:
+        line = lines[idx]
+        stripped = line.strip()
+        idx += 1
+        if not stripped or stripped.startswith("#") or stripped == "---":
+            continue
+        m = re.match(r"^([A-Za-z_][\w-]*)\s*:\s*(.*)$", line)
+        if not m:
+            continue
+        key = m.group(1).strip()
+        rest = m.group(2)
+        rest_nc = _strip_inline_comment(rest).strip()
+        if rest_nc.startswith("["):
+            card[key] = _parse_inline_list(rest_nc)
+            continue
+        if rest_nc == "":
+            # Possible block list on following indented '-' lines.
+            items: list = []
+            while idx < n:
+                nxt = lines[idx]
+                if not nxt.strip():
+                    idx += 1
+                    continue
+                lm = re.match(r"^\s*-\s+(.*)$", nxt)
+                if not lm:
+                    break
+                items.append(_coerce_scalar(lm.group(1)))
+                idx += 1
+            card[key] = items
+            continue
+        card[key] = _coerce_scalar(rest_nc)
+    return card
+
+
+def _load_card_file(path: Path) -> dict:
+    text = path.read_text(encoding="utf-8")
+    if _yaml is not None:
+        try:
+            data = _yaml.safe_load(text)
+        except Exception as e:  # pragma: no cover - depends on PyYAML internals
+            raise CardParseError(f"{path.name}: YAML parse error: {e}") from e
+        if not isinstance(data, dict):
+            raise CardParseError(f"{path.name}: top-level YAML is not a mapping")
+        return data
+    return _parse_card_text(text)
+
+
+def _video_num(card: dict) -> int | None:
+    v = card.get("video")
+    if v is None:
+        cid = str(card.get("id", ""))
+        m = re.search(r"v(\d+)", cid)
+        v = m.group(1) if m else None
+    if v is None:
         return None
     try:
-        return int(w)
+        return int(v)
     except (TypeError, ValueError):
-        m = re.search(r"\d+", str(w))
+        m = re.search(r"\d+", str(v))
         return int(m.group()) if m else None
 
 
-def _toposort(ids: list[str], deps: dict[str, list[str]]) -> list[str]:
-    """Stable topo order of ids by deps (depends_on). Cycles → the remaining nodes appended in id
-    order (the planner's human-curated waves already broke real cycles; this is a safety net)."""
-    order: list[str] = []
-    remaining = set(ids)
-    while remaining:
-        ready = sorted(i for i in remaining if all(d not in remaining for d in deps.get(i, [])))
-        if not ready:  # cycle — append the rest deterministically
-            order.extend(sorted(remaining))
-            break
-        order.extend(ready)
-        remaining -= set(ready)
-    return order
+def _module_num(card: dict) -> int | None:
+    mod = card.get("module")
+    if mod is None:
+        cid = str(card.get("id", ""))
+        m = re.search(r"m(\d+)", cid)
+        mod = m.group(1) if m else None
+    if mod is None:
+        return None
+    try:
+        return int(mod)
+    except (TypeError, ValueError):
+        m = re.search(r"\d+", str(mod))
+        return int(m.group()) if m else None
 
 
-def _ordering_edges(plan_dir: Path, wave_objects: set[str] | None = None) -> list[tuple[str, str]]:
-    """Parse the planner's ddl_conflict_report.md 'Ordering edges' section (predecessor → dependent).
-    The report is GLOBAL (all waves); pass `wave_objects` (the DDL objects this wave's cards touch) to
-    keep only edges where the DEPENDENT belongs to this wave — otherwise a later wave's edge leaks into
-    an earlier wave's plan."""
-    report = plan_dir / "ddl_conflict_report.md"
-    edges: list[tuple[str, str]] = []
-    if not report.exists():
-        return edges
-    in_section = False
-    for line in report.read_text(encoding="utf-8").splitlines():
-        if line.startswith("## Ordering edges"):
-            in_section = True
-            continue
-        if in_section:
-            if line.startswith("## "):
-                break
-            m = re.match(r"\s*-\s*(.+?)\s*→\s*(.+?)\s*$", line)
-            if m:
-                pred, dep = m.group(1).strip(), m.group(2).strip()
-                if wave_objects is None or dep in wave_objects or pred in wave_objects:
-                    edges.append((pred, dep))
-    return edges
+def _as_str_list(value) -> list[str]:
+    if value is None:
+        return []
+    if isinstance(value, str):
+        v = value.strip()
+        return [v] if v else []
+    if isinstance(value, (list, tuple)):
+        return [str(x).strip() for x in value if str(x).strip()]
+    return [str(value).strip()]
 
 
-def build_plan(plan_dir: Path, wave: int) -> tuple[dict, list[str]]:
-    """Return (execution_plan, problems). problems non-empty ⇒ the wave is unsafe to run."""
-    ddl = _load_ddl_module()
-    tasks_dir = plan_dir / "tasks"
+def _video_object(card: dict) -> dict:
+    """Project a card onto the EXACT 7-key video object the contract defines (no extra keys)."""
+    return {
+        "id": str(card.get("id", "")).strip(),
+        "slug": str(card.get("slug", "")).strip(),
+        "research_plan": str(card.get("research_plan", "")).strip(),
+        "build_command": str(card.get("build_command", "")).strip(),
+        "files_owned": _as_str_list(card.get("files_owned")),
+        "app_artifact_in": _as_str_list(card.get("app_artifact_in")),
+        "app_artifact_out": _as_str_list(card.get("app_artifact_out")),
+    }
+
+
+def _load_cards(tasks_dir: Path) -> list[dict]:
+    cards: list[dict] = []
+    for path in sorted(tasks_dir.glob("*.card.yaml")):
+        try:
+            data = _load_card_file(path)
+        except CardParseError:
+            raise
+        except Exception as e:
+            raise CardParseError(f"{path.name}: {e}") from e
+        if not isinstance(data, dict):
+            raise CardParseError(f"{path.name}: top-level is not a mapping")
+        cards.append(data)
+    return cards
+
+
+def build_plan(module_dir: Path, module: int | None) -> tuple[dict, list[str]]:
+    """Return (plan, problems). problems non-empty => the module is unsafe to run.
+
+    plan has EXACTLY: module, videos, merge_order, overlaps.
+    """
+    tasks_dir = module_dir / "tasks"
     if not tasks_dir.is_dir():
         return {}, [f"no tasks dir at {tasks_dir}"]
     try:
-        all_cards = ddl._load_cards(tasks_dir)
-    except ddl.CardParseError as e:
+        all_cards = _load_cards(tasks_dir)
+    except CardParseError as e:
         return {}, [f"card parse failed (fail-closed): {e}"]
 
-    cards = [c for c in all_cards if _wave_of(c) == wave]
-    problems: list[str] = []
+    if not all_cards:
+        return {}, [f"no *.card.yaml cards under {tasks_dir}"]
+
+    # Resolve the module number: explicit flag wins, else infer from the cards (must be uniform).
+    card_modules = {m for m in (_module_num(c) for c in all_cards) if m is not None}
+    if module is None:
+        if len(card_modules) == 1:
+            module = next(iter(card_modules))
+        elif len(card_modules) > 1:
+            return {}, [
+                f"cards span multiple modules {sorted(card_modules)}; pass --module N to pick one"
+            ]
+        else:
+            return {}, ["cannot determine module number from cards; pass --module N"]
+
+    cards = [c for c in all_cards if (_module_num(c) == module or _module_num(c) is None)]
     if not cards:
         return {}, [
-            f"no cards for wave {wave} (found waves: "
-            f"{sorted({_wave_of(c) for c in all_cards if _wave_of(c) is not None})})"
+            f"no cards for module {module} (found modules: {sorted(card_modules)})"
         ]
 
-    def cid(c):
-        return ddl._cid(c)
+    problems: list[str] = []
 
-    schema_tasks, consume_tasks = [], []
+    # Order videos by their video number (the continuity chain). Cards missing a number sort last.
+    def _sort_key(c: dict):
+        v = _video_num(c)
+        return (v is None, v if v is not None else 0, str(c.get("id", "")))
+
+    cards.sort(key=_sort_key)
+
+    videos: list[dict] = []
+    seen_ids: set[str] = set()
     for c in cards:
-        phase = str(c.get("phase", "consume")).strip()
-        (schema_tasks if phase == "schema" else consume_tasks).append(cid(c))
-        # INTEGRITY: a consume card must NOT carry ddl_intents (the planner should have folded them).
-        if phase != "schema" and ddl._intents(c):
-            problems.append(
-                f"INTEGRITY: card {cid(c)} is phase=consume but still declares ddl_intents "
-                f"{[i.get('object') for i in ddl._intents(c)]} — re-run `ddl_plan.py --apply` to "
-                f"fold it onto a schema-owner before executing."
-            )
+        vobj = _video_object(c)
+        vid = vobj["id"]
+        if not vid:
+            problems.append(f"card with slug {vobj.get('slug') or '?'} has no id")
+        elif vid in seen_ids:
+            problems.append(f"duplicate video id {vid}")
+        else:
+            seen_ids.add(vid)
+        if not vobj["research_plan"]:
+            problems.append(f"video {vid or '?'} has no research_plan (must exist + pass verify)")
+        if not vobj["files_owned"]:
+            problems.append(f"video {vid or '?'} declares no files_owned")
+        videos.append(vobj)
 
-    # If the planner left a HARD CONFLICT in the report, the wave is not safe to run.
-    report = plan_dir / "ddl_conflict_report.md"
-    if report.exists() and "HARD CONFLICT" in report.read_text(encoding="utf-8"):
+    # overlaps: any file path listed in files_owned by >= 2 videos. Video folders are disjoint, so
+    # this is normally {}; a non-empty result is an invariant violation (e.g. a copied asset that
+    # should live once under repo-root assets/), and makes the module unsafe to run.
+    owners: dict[str, list[str]] = defaultdict(list)
+    for v in videos:
+        for f in v["files_owned"]:
+            owners[f].append(v["id"])
+    overlaps = {f: sorted(ts) for f, ts in owners.items() if len(ts) > 1}
+    if overlaps:
         problems.append(
-            "HARD CONFLICT present in ddl_conflict_report.md — the human must reconcile it in "
-            "/workflow-plan (Gate 2) before /workflow-execute runs this wave."
+            "files_owned overlap across videos (folders must be disjoint - parallel-unsafe): "
+            f"{overlaps}"
         )
 
-    lock_groups: dict[str, list[str]] = defaultdict(list)
-    deps: dict[str, list[str]] = {}
-    files_by_task: dict[str, list[str]] = {}
-    for c in cards:
-        i = cid(c)
-        for lock in c.get("shared_resources") or []:
-            lock = str(lock).strip()
-            if lock and lock != "none":
-                lock_groups[lock].append(i)
-        deps[i] = [str(d).strip() for d in (c.get("depends_on") or [])]
-        files_by_task[i] = [str(f).strip() for f in (c.get("files_touched") or [])]
-
-    # overlaps: which files ≥2 tasks touch (merge-conflict sites the master must resolve)
-    file_owners: dict[str, list[str]] = defaultdict(list)
-    for t, fs in files_by_task.items():
-        for f in fs:
-            file_owners[f].append(t)
-    overlaps = {f: sorted(ts) for f, ts in file_owners.items() if len(ts) > 1}
-
-    # the DDL objects this wave's cards touch — to filter the GLOBAL ordering-edge report to this wave
-    wave_objects = {
-        str(it.get("object", "")).strip()
-        for c in cards
-        for it in ddl._intents(c)
-        if str(it.get("object", "")).strip()
-    }
+    merge_order = [v["id"] for v in videos if v["id"]]
 
     plan = {
-        "wave": wave,
-        "schema_tasks": sorted(schema_tasks),
-        "consume_tasks": sorted(consume_tasks),
-        "expect_migrations": bool(schema_tasks),
-        "lock_groups": {k: sorted(v) for k, v in lock_groups.items() if len(v) > 1},
-        "ordering_edges": _ordering_edges(plan_dir, wave_objects),
+        "module": module,
+        "videos": videos,
+        "merge_order": merge_order,
         "overlaps": overlaps,
-        "merge_order": _toposort([cid(c) for c in cards], deps),
-        "dod_tests": {cid(c): (c.get("dod_tests") or []) for c in cards},
     }
     return plan, problems
 
 
 def _print_text(plan: dict, problems: list[str]) -> None:
-    print(f"# Wave {plan.get('wave')} execution plan (from the cards)\n")
+    print(f"# Module {plan.get('module')} execution plan (from the per-video cards)\n")
     if problems:
-        print("## ❌ UNSAFE TO RUN — fix in /workflow-plan first")
+        print("## UNSAFE TO RUN - fix in the planner first")
         for p in problems:
             print(f"- {p}")
         print()
-    print(f"schema-phase tasks ({len(plan.get('schema_tasks', []))}): {plan.get('schema_tasks')}")
-    print(
-        f"consume-phase tasks ({len(plan.get('consume_tasks', []))}): {plan.get('consume_tasks')}"
-    )
-    print(f"expect_migrations (→ reconciler --expect-migrations): {plan.get('expect_migrations')}")
-    if plan.get("lock_groups"):
-        print("\nshared-resource lock groups (SERIALIZE within these — do NOT run concurrently):")
-        for lock, ids in plan["lock_groups"].items():
-            print(f"  {lock}: {ids}")
-    if plan.get("ordering_edges"):
-        print("\nschema-phase ordering edges (build predecessor BEFORE dependent):")
-        for a, b in plan["ordering_edges"]:
-            print(f"  {a}  →  {b}")
+    videos = plan.get("videos", [])
+    print(f"videos ({len(videos)}), in continuity-chain order:")
+    for v in videos:
+        print(f"  {v['id']}  [{v['slug']}]  {v['build_command']}")
+        print(f"      research_plan : {v['research_plan']}")
+        print(f"      app_artifact  : in={v['app_artifact_in']}  out={v['app_artifact_out']}")
+        print(f"      files_owned   : {v['files_owned']}")
     if plan.get("overlaps"):
-        print("\nfile overlaps (master resolves these at merge):")
+        print("\nfile overlaps (INVARIANT VIOLATION - video folders must be disjoint):")
         for f, ts in plan["overlaps"].items():
             print(f"  {f}: {ts}")
-    print(f"\nmerge order (depends_on topo): {plan.get('merge_order')}")
+    print(f"\nmerge order (video order): {plan.get('merge_order')}")
 
 
 def main(argv: list[str]) -> int:
-    args = [a for a in argv[1:] if not a.startswith("--")]
     as_json = "--json" in argv
-    wave = None
-    if "--wave" in argv:
-        i = argv.index("--wave")
+    module = None
+    if "--module" in argv:
+        i = argv.index("--module")
         if i + 1 < len(argv):
             try:
-                wave = int(argv[i + 1])
+                module = int(argv[i + 1])
             except ValueError:
-                wave = None
-    if not args or wave is None:
-        print("usage: load_wave.py <plan-dir> --wave N [--json]", file=sys.stderr)
-        return 3
-    plan_dir = Path(args[0])
-    # accept either the plan/ dir or its parent (docs/<epic>/)
-    if not (plan_dir / "tasks").is_dir() and (plan_dir / "plan" / "tasks").is_dir():
-        plan_dir = plan_dir / "plan"
-    if not plan_dir.is_dir():
-        print(f"ERROR: {plan_dir} is not a plan directory", file=sys.stderr)
+                module = None
+    # Positionals = everything that is not a flag and not the --module value.
+    positionals: list[str] = []
+    skip_next = False
+    for a in argv[1:]:
+        if skip_next:
+            skip_next = False
+            continue
+        if a == "--module":
+            skip_next = True
+            continue
+        if a.startswith("--"):
+            continue
+        positionals.append(a)
+
+    if not positionals:
+        print("usage: load_wave.py <module-plan-dir> [--module N] [--json]", file=sys.stderr)
         return 3
 
-    plan, problems = build_plan(plan_dir, wave)
+    module_dir = Path(positionals[0])
+    # Accept either plans/module<N>/ (holds tasks/) or a parent that contains module<N>/.
+    if not (module_dir / "tasks").is_dir():
+        # If a module number is known, try <dir>/module<N>/.
+        if module is not None and (module_dir / f"module{module}" / "tasks").is_dir():
+            module_dir = module_dir / f"module{module}"
+        else:
+            # Try a single module<N> child.
+            children = sorted(module_dir.glob("module*")) if module_dir.is_dir() else []
+            child_dirs = [c for c in children if (c / "tasks").is_dir()]
+            if len(child_dirs) == 1:
+                module_dir = child_dirs[0]
+    if not module_dir.is_dir():
+        print(f"ERROR: {module_dir} is not a module plan directory", file=sys.stderr)
+        return 3
+
+    plan, problems = build_plan(module_dir, module)
     if not plan:
         for p in problems:
             print(f"ERROR: {p}", file=sys.stderr)

@@ -1,0 +1,143 @@
+{
+  "contract": "module/video before-after toolkit retarget — FROZEN",
+  "produced_by": "CONTRACT agent (write-nothing role; this file written only because the harness StructuredOutput tool was not provisioned and the Stop hook looped)",
+  "authoritative_sources": [
+    "/Users/axelsirota/repos/chatbots-with-genai/CLAUDE.md",
+    "/Users/axelsirota/repos/chatbots-with-genai/plans/2026-06-21-toolkit-retarget-video-model.md",
+    "/Users/axelsirota/repos/chatbots-with-genai/.claude/skills/workflow-plan/skill.md",
+    "/Users/axelsirota/repos/chatbots-with-genai/.claude/skills/workflow-execute/skill.md",
+    "/Users/axelsirota/repos/pocs/ticket-ocr/.claude/workflows/wave-execute.js",
+    "/Users/axelsirota/repos/chatbots-with-genai/.claude/skills/workflow-execute/scripts/load_wave.py"
+  ],
+  "card_schema": {
+    "file_location": "plans/module_<N>/tasks/video_<K>.card.yaml",
+    "fields": [
+      {"key": "id", "type": "string", "required": true, "format": "m<N>-v<K>"},
+      {"key": "title", "type": "string", "required": true, "format": "Video <K>: <Title>"},
+      {"key": "type", "type": "string", "required": true, "const": "video"},
+      {"key": "module", "type": "int", "required": true},
+      {"key": "video", "type": "int", "required": true},
+      {"key": "slug", "type": "string", "required": true, "format": "snake_case"},
+      {"key": "research_plan", "type": "path", "required": true, "value": "plans/module<N>/video_<K>.md", "note": "MUST exist + passed /verify-research"},
+      {"key": "build_command", "type": "string", "required": true, "value": "/build-video <K>"},
+      {"key": "files_owned", "type": "list[path]", "required": true, "value": ["module_<N>/video_<K>/before/", "module_<N>/video_<K>/after/", "plans/module<N>/video_<K>/diagrams/"]},
+      {"key": "app_artifact_in", "type": "list[string]", "required": true, "note": "[] for module's first content video"},
+      {"key": "app_artifact_out", "type": "list[string]", "required": true},
+      {"key": "sub_folders", "type": "list[string]", "required": true, "domain": ["app", "notebooks", "slides"], "note": "build ONLY these"},
+      {"key": "depends_on", "type": "list[string]", "required": true, "const": [], "note": "always empty; continuity carried by app_artifact_*"},
+      {"key": "dod", "type": "list[string]", "required": true}
+    ],
+    "removed_fields": ["topic", "chatbot_artifact_in", "chatbot_artifact_out", "phase", "ddl_intents", "shared_resources", "files_touched", "dod_tests", "expect_migrations", "lock_groups", "type:notebook"],
+    "example_full": {
+      "id": "m1-v2",
+      "title": "Video 2: Semantic search over the medical corpus",
+      "type": "video",
+      "module": 1,
+      "video": 2,
+      "slug": "semantic_search",
+      "research_plan": "plans/module1/video_2.md",
+      "build_command": "/build-video 2",
+      "files_owned": ["module_1/video_2/before/", "module_1/video_2/after/", "plans/module1/video_2/diagrams/"],
+      "app_artifact_in": ["medassist_app", "keyword_search"],
+      "app_artifact_out": ["medassist_app", "semantic_search"],
+      "sub_folders": ["app", "notebooks", "slides"],
+      "depends_on": [],
+      "dod": [
+        "before/app == prior video after/app (full runnable copy; byte-equality owned by the engine master)",
+        "after/app advances the app to add: semantic_search; full self-contained runnable copy",
+        "before/notebooks and after/notebooks cell-for-cell identical except bare # None (before) vs filled+runnable (after)",
+        "every concept has all 4 beats (problem, diagram, isolated # None, project-build # None)",
+        "every concept has one diagram placeholder; diagram-first",
+        "Beat 4 references app_artifact_in by exact name",
+        "before/slides HTML deck present (slides on BEFORE side only)",
+        "setup cells (pip/imports/key) fully runnable in both before and after",
+        "only the sub_folders listed exist; no invented sub-folders",
+        "AI-tells scan clean (ASCII: no em/en dash, no Unicode multiplication sign, no bare --- separator)"
+      ]
+    },
+    "example_slides_only": {
+      "id": "m1-v1",
+      "title": "Video 1: See the finished MedAssist",
+      "type": "video",
+      "module": 1,
+      "video": 1,
+      "slug": "finished_product_demo",
+      "research_plan": "plans/module1/video_1.md",
+      "build_command": "/build-video 1",
+      "files_owned": ["module_1/video_1/before/", "module_1/video_1/after/", "plans/module1/video_1/diagrams/"],
+      "app_artifact_in": [],
+      "app_artifact_out": [],
+      "sub_folders": ["slides"],
+      "depends_on": [],
+      "dod": ["before/slides HTML deck present; no notebooks, no app (slides-only demo video)", "AI-tells scan clean"]
+    }
+  },
+  "load_wave_plan_shape": {
+    "emitter": "load_wave.py <plans/module_<N> dir> --module <N> [--json]",
+    "envelope": "{ \"plan\": <plan>, \"problems\": [...] }",
+    "consumed_by": "wave-execute.js via args.plan",
+    "top_level_fields": [
+      {"key": "module", "type": "int", "note": "replaces old `wave`"},
+      {"key": "videos", "type": "list[object]", "note": "all videos equivalent; no schema/consume split"},
+      {"key": "merge_order", "type": "list[string]", "note": "video ids in master merge order (video order / continuity chain)"},
+      {"key": "overlaps", "type": "object", "note": "{path:[ids]} for any path >=2 videos own; expected {} (disjoint); non-empty => STOP, invariant violated"}
+    ],
+    "video_fields": [
+      {"key": "id", "type": "string"},
+      {"key": "slug", "type": "string"},
+      {"key": "research_plan", "type": "path"},
+      {"key": "build_command", "type": "string"},
+      {"key": "files_owned", "type": "list[path]"},
+      {"key": "app_artifact_in", "type": "list[string]"},
+      {"key": "app_artifact_out", "type": "list[string]"}
+    ],
+    "removed_fields": ["wave", "schema_tasks", "consume_tasks", "expect_migrations", "lock_groups", "ordering_edges", "dod_tests"],
+    "cross_video_continuity_rule": "for adjacent pair in merge_order: videos[k].before/app == videos[k-1].after/app byte-for-byte AND videos[k].app_artifact_in satisfied by videos[k-1].app_artifact_out; enforced by master at merge, NOT a depends_on edge",
+    "example_2_video_module": {
+      "module": 1,
+      "videos": [
+        {"id": "m1-v1", "slug": "finished_product_demo", "research_plan": "plans/module1/video_1.md", "build_command": "/build-video 1", "files_owned": ["module_1/video_1/before/", "module_1/video_1/after/", "plans/module1/video_1/diagrams/"], "app_artifact_in": [], "app_artifact_out": []},
+        {"id": "m1-v2", "slug": "semantic_search", "research_plan": "plans/module1/video_2.md", "build_command": "/build-video 2", "files_owned": ["module_1/video_2/before/", "module_1/video_2/after/", "plans/module1/video_2/diagrams/"], "app_artifact_in": ["medassist_app", "keyword_search"], "app_artifact_out": ["medassist_app", "semantic_search"]}
+      ],
+      "merge_order": ["m1-v1", "m1-v2"],
+      "overlaps": {}
+    }
+  },
+  "path_map": [
+    {"old": "topic_<N> / week_<N>", "new": "module_<N> / video_<K>"},
+    {"old": "plans/topic_<N>_<slug>.md", "new": "plans/module<N>/video_<K>.md"},
+    {"old": "plans/topic_<N>_<slug>/diagrams/*.mmd", "new": "plans/module<N>/video_<K>/diagrams/*.mmd"},
+    {"old": "exercises/topic_<N>/...ipynb", "new": "module_<N>/video_<K>/before/notebooks/*.ipynb"},
+    {"old": "solutions/topic_<N>/...ipynb", "new": "module_<N>/video_<K>/after/notebooks/*.ipynb"},
+    {"old": "(new) before/app, after/app", "new": "module_<N>/video_<K>/{before,after}/app/ (full runnable copy each)"},
+    {"old": "(new) before/slides", "new": "module_<N>/video_<K>/before/slides/ (HTML deck, before only)"},
+    {"old": "chatbot_artifact_in/out (by exact name)", "new": "app_artifact_in/out (before->after, and video K-1 after -> video K before)"},
+    {"old": "worktree wf/module_<N>/topic_<N>", "new": "wf/module_<N>/video_<K>"},
+    {"old": "/build-topic-notebook <N>", "new": "/build-video <K>"},
+    {"old": "/run-research-topic", "new": "/run-research-video"},
+    {"old": "/run_research_week (alias)", "new": "/run-research-module (MODULE ORCHESTRATOR: drives /workflow-plan)"},
+    {"old": "/build-week-notebook (alias)", "new": "/build-module (MODULE ORCHESTRATOR: drives /workflow-execute)"},
+    {"old": "status index plans/TOPICS.md", "new": "plans/module<N>/INDEX.md (per-module, owned by orchestrators)"}
+  ],
+  "command_names": [
+    {"filename": "run-research-video.md", "slash": "/run-research-video", "purpose": "Research ONE video; emit cell-by-cell build plan at plans/module<N>/video_<K>.md", "renamed_from": "run-research-topic.md"},
+    {"filename": "build-video.md", "slash": "/build-video", "purpose": "Build ONE video's before/after (app + notebooks) and before/slides; cell-by-cell, 5-cell checkpoints", "renamed_from": "build-topic-notebook.md"},
+    {"filename": "verify-research.md", "slash": "/verify-research", "purpose": "Gate ONE video's research plan against course standards before build", "renamed_from": null},
+    {"filename": "validate-notebooks.md", "slash": "/validate-notebooks", "purpose": "Gate ONE video's built before/after notebooks (+ app smoke) after build", "renamed_from": null},
+    {"filename": "run-research-module.md", "slash": "/run-research-module", "purpose": "MODULE ORCHESTRATOR: research every video in the module + create the workflow; drives /workflow-plan; owns module-level loop only", "renamed_from": "run_research_week.md", "is_orchestrator": true},
+    {"filename": "build-module.md", "slash": "/build-module", "purpose": "MODULE ORCHESTRATOR: execute the workflow as the parallel video-build swarm; drives /workflow-execute; owns module-level loop only", "renamed_from": "build-week-notebook.md", "is_orchestrator": true}
+  ],
+  "worktree_naming": "wf/module_<N>/video_<K>",
+  "path_family_distinction": {
+    "engine_output_contract_dir": "plans/module_<N>/ (UNDERSCORE before N): tasks/video_<K>.card.yaml, transitions/video_<K>.md, INDEX.md",
+    "research_and_diagrams": "plans/module<N>/ (NO underscore before N): plans/module<N>/video_<K>.md, plans/module<N>/video_<K>/diagrams/",
+    "content_tree": "module_<N>/ (UNDERSCORE before N): module_<N>/video_<K>/{before,after}/{app,notebooks,slides}",
+    "note": "All three spellings are intentional and verbatim from CLAUDE.md + locked plan; downstream emitters MUST preserve the distinction"
+  },
+  "reconciliation_guarantee": [
+    "build_command in card_schema == videos[].build_command == command_names slash == /build-video <K>",
+    "research_plan in card == videos[].research_plan == plans/module<N>/video_<K>.md, gated by /verify-research",
+    "files_owned identical in card and load_wave video entry; matches wf/module_<N>/video_<K> worktree tree",
+    "app_artifact_in/out are the ONLY continuity carriers; depends_on always []"
+  ]
+}

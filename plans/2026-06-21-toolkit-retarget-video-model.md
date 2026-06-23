@@ -18,16 +18,33 @@ To honor #2, the engines themselves must also move to the video model, or the wi
 (a card pointing at /build-topic-notebook + exercises/topic_N/ would be stale). So this pass covers
 the commands AND the two engine skill markdown files.
 
-## Locked decisions (from Axel, this session)
+## Locked decisions (from Axel, this session) - FINAL, all 4 answered
 - Vocabulary depth: WIRE + RETARGET. Convert topic/week -> video/module, and the exercise/solution
   pair model -> the before/after model (before/after x app/notebooks/slides).
-- File scope: the 4 named commands + verify/validate/audit. With the engine-ripple decision below,
-  the concrete edited set this pass is the 6 commands + 2 engine skills (audit deferred - see C).
-- Engine ripple (option C): retarget the 6 command .md files + the 2 engine skill .md files NOW.
-  DEFER (flag precisely, do not touch): the helper scripts (worktree.sh, load_wave.py,
-  gen_transition.py, migration_reconcile.py, validate_notebooks.py) AND the two audit files
-  (audit.md, audit-notebook.md). Tightest reviewable diff on the core build/research/verify/validate
-  chain + engines.
+- [1] RENAME the 6 command files (git mv to video/module names) AND update content. Confirmed.
+- [2] The two "week" files become MODULE ORCHESTRATORS (NOT thin aliases, NOT deleted):
+  - run_research_week -> run-research-module: researches every video in the module and CREATES the
+    Claude workflow (drives /workflow-plan). User-facing entry to research a whole module.
+  - build-week-notebook -> build-module: EXECUTES that workflow (drives /workflow-execute). User-facing
+    entry to run the parallel video-build swarm for a whole module.
+  Both are thin user-facing wrappers over the generic engines - they own the module-level loop only.
+- [3] Status index: per-module plans/module<N>/INDEX.md (matches the engine output contract), owned
+  and updated by the module orchestrators. NOT a global plans/TOPICS.md.
+- [4] PORT wave-execute.js + its load_wave.py CONTRACT NOW (pulled OUT of the deferred bucket):
+  - .claude/workflows/wave-execute.js: copy from ticket-ocr, strip ALL SDD/kryla specifics (alembic
+    migrations, kryla.specify/clarify/skeleton/implement/tests/dod-test ritual, firm_id tenancy,
+    tests/skeletons/, .env.worktree schema/consume split), substitute the video model: build agent
+    runs /build-video <K> in blanket-go; review agent checks before/after notebook+app structure;
+    cross-task seam check becomes before/app == prior after/app. Keep pipeline() build->review,
+    serial merge loop in MERGE_ORDER with is-ancestor post-condition, final codex o3 wave audit.
+  - load_wave.py: port its .plan shape from { schema_tasks[], consume_tasks[], merge_order[],
+    overlaps{}, expect_migrations, lock_groups{}, dod_tests{} } to { videos[], merge_order[],
+    overlaps{}, module } where each video = { id, slug, research_plan, build_command, files_owned,
+    app_artifact_in, app_artifact_out }. No schema/consume split - all videos are equivalent.
+- Engine ripple (option C, AMENDED by [4]): retarget the 6 command .md + 2 engine skill .md NOW,
+  PLUS port wave-execute.js + load_wave.py NOW. Edited set this pass = 8 markdown + 2 ported scripts.
+  STILL DEFER (flag precisely, do not touch): worktree.sh, gen_transition.py, migration_reconcile.py,
+  validate_notebooks.py, audit.md, audit-notebook.md, build-diagrams.md.
 
 ## The model translation (OLD -> NEW), applied uniformly
 | Concept | OLD (topic/Colab pair) | NEW (module/video before-after) |
@@ -182,19 +199,13 @@ keep-filenames-change-content-only, say so and I drop the git mv steps (lower bl
 (Renames: `git mv` old -> new, then edit content. One file per response block. Read-before-edit is
 already done for all 8 via this session's reads + the Explore digest.)
 
-## Open items to confirm WITH Axel (some block, some do not)
-1. [SUB-DECISION] Rename the 6 command files (git mv to video/module names) vs keep filenames and
-   only change content? Plan assumes RENAME. (Earlier answer: "rename to video/module + adapt".)
-2. [DECISION] run_research_week.md + build-week-notebook.md fate. build-week-notebook.md was in the
-   original 4 you named, but "week" has no place in the module/video model. PROPOSAL: collapse both
-   "week" files into thin video aliases (or delete). Confirm: thin-alias (default) or delete?
-   NOTE: this affects whether the edited set is 8 files or fewer.
-3. [INDEX] Status tracking file: commands update plans/TOPICS.md today. The video model uses
-   plans/module<N>/. Keep TOPICS.md as a global index, or switch status tracking into
-   plans/module<N>/INDEX.md? (Lean: per-module INDEX.md, matching the engine output contract.)
-4. [FLAG, non-blocking] .claude/workflows/wave-execute.js is referenced by workflow-execute.md but
-   does NOT exist on disk. The .md will keep referencing it with a "named workflow pending" note;
-   creating it belongs to the deferred scripts pass.
+## Open items - ALL RESOLVED (answers folded into Locked decisions above)
+1. [RESOLVED] Rename the 6 command files -> YES, git mv to video/module names + update content.
+2. [RESOLVED] "week" files fate -> NOT aliases/delete; they become MODULE ORCHESTRATORS
+   (run-research-module drives /workflow-plan; build-module drives /workflow-execute).
+3. [RESOLVED] Status index -> per-module plans/module<N>/INDEX.md, owned by the module orchestrators.
+4. [RESOLVED] wave-execute.js missing on disk -> PORT it now from ticket-ocr (+ load_wave.py contract),
+   no longer deferred. It is created and video-modeled in THIS pass.
 
 ## Verification at end of this pass
 - grep the 8 edited files: NO remaining "topic_"/"week_"/"exercises/"/"solutions/" path references

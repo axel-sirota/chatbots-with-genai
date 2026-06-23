@@ -1,143 +1,229 @@
 #!/usr/bin/env python3
-"""Generate TRANSITION.md into each Wave-0 worktree.
+"""gen_transition.py - write TRANSITION.md into each video worktree (the VIDEO model).
 
-Each transition file is the atomic agent's complete, autonomous brief: the task text
-extracted from the section plan.md + the files to touch + context pointers + the hard
-rules (no SDD, no markers, no human approval, TDD-only, commit-don't-merge).
+Each TRANSITION.md is the build agent's complete, autonomous brief for ONE video: the video id and
+slug, its branch, pointers to its research plan and card, the build command, the files it owns, the
+before/after app continuity note, and the video hard rules + definition of done. This is a recorded
+video course: there is no backing database and no spec-driven pipeline ceremony to carry here.
+
+Where the video facts come from
+-------------------------------
+This script does NOT re-implement card parsing. It shells out to the FROZEN reader load_wave.py
+(its sibling) with --json and consumes the exact plan it emits:
+    { "plan": { "module", "videos": [ {id, slug, research_plan, build_command, files_owned,
+                 app_artifact_in, app_artifact_out}, ... ], "merge_order", "overlaps" },
+      "problems": [...] }
+That is the same plan wave-execute.js drives from, so the transition briefs and the runner agree by
+construction. If load_wave.py reports problems (a non-empty `problems`), the module is unsafe to run
+and this script refuses (the plan must be fixed in the planner first).
+
+Worktree path (matches the frozen runner)
+------------------------------------------
+wave-execute.js places each video worktree at  <repo>/wf/module_<N>/video_<K>  and cd's the build
+agent there. We write TRANSITION.md to that same path so the agent finds it where the runner expects.
+
+Usage:
+    gen_transition.py <module-plan-dir> [--module N]
+        <module-plan-dir> is plans/module<N>/ (the dir load_wave.py reads tasks/ from). Whatever
+        load_wave.py accepts here, this script accepts (it passes the args straight through).
+
+Exit:
+    0  all transition files written
+    2  load_wave.py reported the plan is unsafe to run (problems non-empty), or a worktree is missing
+    3  bad input / could not run load_wave.py
 """
 from __future__ import annotations
+
+import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path("/Users/axelsirota/repos/pocs/ticket-ocr")
-BASE = ROOT / "docs/mvp/first_test"
-WT_PARENT = ROOT.parent
+HERE = Path(__file__).resolve().parent
 
-# task-slug -> (section-dir, [task-id-prefixes to extract from plan.md])
-TASKS = {
-    "w0-01t1": ("01-auth-onboarding-approval", ["T1 "]),
-    "w0-01t2": ("01-auth-onboarding-approval", ["T2 "]),
-    "w0-02t1": ("02-superadmin-console", ["T1 "]),
-    "w0-02t4": ("02-superadmin-console", ["T4 "]),
-    "w0-03t0": ("03-home-dashboard", ["T0 "]),
-    "w0-03t6": ("03-home-dashboard", ["T6 "]),
-    "w0-06t1": ("06-upload-flow", ["T1 "]),
-    "w0-06t2": ("06-upload-flow", ["T2 "]),
-    "w0-05t1": ("05-sidebar-seats", ["T1 "]),
-    "w0-04t1": ("04-company-selection-workspace", ["T1 "]),
-    "w0-04t2": ("04-company-selection-workspace", ["T2 "]),
-    "w0-04t3": ("04-company-selection-workspace", ["T3 "]),
-    "w0-04t11": ("04-company-selection-workspace", ["T11 "]),
-    "w0-08t1": ("08-review-workstation", ["T1 ", "T2 ", "T11 "]),
-}
+
+def _repo_root() -> Path:
+    out = subprocess.run(
+        ["git", "rev-parse", "--show-toplevel"],
+        capture_output=True, text=True,
+    )
+    if out.returncode != 0:
+        raise SystemExit("ERROR: not inside a git repository (git rev-parse --show-toplevel failed)")
+    return Path(out.stdout.strip())
+
+
+def _load_plan(passthrough_args: list[str]) -> dict:
+    """Run the sibling load_wave.py --json and return its parsed {plan, problems} object."""
+    cmd = [sys.executable, str(HERE / "load_wave.py"), *passthrough_args, "--json"]
+    res = subprocess.run(cmd, capture_output=True, text=True)
+    if res.returncode == 3:
+        sys.stderr.write(res.stderr)
+        raise SystemExit("ERROR: load_wave.py could not read the module plan (bad input).")
+    if not res.stdout.strip():
+        sys.stderr.write(res.stderr)
+        raise SystemExit("ERROR: load_wave.py produced no JSON output.")
+    try:
+        data = json.loads(res.stdout)
+    except json.JSONDecodeError as e:
+        sys.stderr.write(res.stdout)
+        raise SystemExit(f"ERROR: could not parse load_wave.py JSON: {e}")
+    # load_wave.py exit 2 means problems non-empty (unsafe to run); surface it.
+    if res.returncode == 2:
+        data["_unsafe"] = True
+    return data
+
+
+def _video_num(vid: str) -> str | None:
+    m = re.search(r"v(\d+)", vid)
+    return m.group(1) if m else None
+
+
+def _module_num(plan: dict, vid: str) -> str | None:
+    mod = plan.get("module")
+    if mod is not None:
+        return str(mod)
+    m = re.search(r"m(\d+)", vid)
+    return m.group(1) if m else None
+
 
 RULES = """\
-## Hard rules (read first — you are an ATOMIC, AUTONOMOUS task agent)
-- You own exactly ONE functionality (this task). You are **NOT in the SDD / kryla pipeline.**
-- Do **NOT** run any `/kryla.*` step. Do **NOT** create, touch, or `git add` anything under
-  `.claude/markers/`. The override marker is already laid for you.
-- **Do NOT ask for human approval. Do NOT pause for confirmation or clarification.** Everything you
-  need is in THIS file — the task already went through the full research → code-map → codex-audit
-  pipeline. There is nothing left to clarify. Execute end-to-end and finish.
-- Develop **TDD-style**: write the failing test(s) for THIS task first (red), then implement until
-  they pass (green). Honor the repo Test Constitution layers relevant to your change (unit / HP /
-  UP / smoke / ui / e2e as the task implies).
-- Run tests with the venv: `.venv/bin/python3 -m pytest ...` (symlinked in this worktree).
-- **Commit** your work on THIS branch with `ALLOW_DIRECT_MAIN=1 git commit` (branch_guard
-  false-fires inside worktrees). Do **NOT** push. Do **NOT** merge — the master merges your branch.
-- Stay within your task's files where possible; if you must touch a shared file, that's fine — the
-  master resolves overlap at merge. Do not refactor unrelated code.
-- When done, report: green/red, the branch name, the list of files you changed, and any note the
-  master needs for merging (especially shared-file edits).
+## Hard rules (read first - you are an ATOMIC, AUTONOMOUS video-build agent)
+- You own exactly ONE video (this one). This is a recorded video course, NOT a spec-driven
+  pipeline. Do NOT run any /request, /specify, /skeleton, /clarify, /implement, /tests, /dod-test or
+  /finish-feature step. Do NOT create or touch anything under a markers directory.
+- Do NOT ask for human approval. Do NOT pause for confirmation or clarification. Everything you need
+  is in THIS file plus the research plan and card it points to (both already passed verification).
+  Execute the build end to end and finish.
+- Build ONLY the sub-folders this video actually has (before/after x app/notebooks/slides). A video
+  OMITS any sub-folder it does not use; never invent one. The card / research plan is authoritative
+  for which sub-folders exist.
+- Notebooks are a RECORDING SCAFFOLD, not an exercise: before/notebooks teaching cells are a bare
+  `# None` the instructor fills live on camera; setup cells (pip install, imports, key load) are
+  ALWAYS fully runnable in both before and after. after/notebooks fills EVERY `# None` and stays
+  cell-for-cell identical to before/notebooks otherwise. Each `# None` has a short markdown lead-in
+  and an on-camera narration cue above it. Concept notebooks are diagram-first (a Mermaid diagram
+  before the code).
+- Run Python with the worktree venv: `.venv/bin/python3 ...` (symlinked into this worktree, along
+  with .env and the shared assets/ corpus).
+- COMMIT your work on THIS branch. Do NOT push. Do NOT merge - the master merges your branch into
+  the module integration branch.
+- Plain ASCII only in all authored content: no em dash, no en dash, no Unicode multiplication sign,
+  no bare three-hyphen separators. Emojis in headers are fine.
+- If you are hard-blocked, STOP and report the exact blocker. Never fake or stub a deliverable.
 """
 
 
-def extract_task(plan_text: str, prefixes: list[str]) -> str:
-    """Pull the block(s) for the given task IDs out of plan.md."""
-    out = []
-    lines = plan_text.splitlines()
-    # Tasks are headed by lines like '**T1 — ...** | ...' or '## T0 — ...'
-    i = 0
-    while i < len(lines):
-        line = lines[i]
-        # a task head matches the prefix as: **T1 — / ### T1 — / ## T1 — / - **T1 —
-        def _is_task_head(text: str, p: str) -> bool:
-            t = text.strip()
-            pp = re.escape(p.strip())
-            return bool(
-                re.match(rf"^\*\*{pp}\b", t)
-                or re.match(rf"^#+\s*{pp}\b", t)
-                or re.match(rf"^-\s*\*\*{pp}\b", t)
-            )
+def _transition_text(v: dict, mod: str, vk: str, wt: Path) -> str:
+    branch = f"wf/module_{mod}/video_{vk}"
+    research_plan = v.get("research_plan") or f"plans/module{mod}/video_{vk}.md"
+    card = f"plans/module{mod}/tasks/video_{vk}.card.yaml"
+    build_command = v.get("build_command") or f"/build-video {vk}"
+    files_owned = v.get("files_owned") or []
+    a_in = v.get("app_artifact_in") or []
+    a_out = v.get("app_artifact_out") or []
 
-        # ANY task head (to detect the boundary to the NEXT task)
-        def _is_any_task_head(text: str) -> bool:
-            t = text.strip()
-            return bool(
-                re.match(r"^\*\*T\d+\b", t)
-                or re.match(r"^#+\s*T\d+\b", t)
-                or re.match(r"^-\s*\*\*T\d+\b", t)
-            )
+    files_block = "\n".join(f"- {f}" for f in files_owned) if files_owned else "- (none listed)"
 
-        is_head = any(_is_task_head(line, p) for p in prefixes)
-        if is_head:
-            block = [line]
-            i += 1
-            while i < len(lines):
-                nxt = lines[i]
-                # stop at the next task head (that is NOT one of our wanted prefixes) or a top section
-                if (_is_any_task_head(nxt) and not any(_is_task_head(nxt, p) for p in prefixes)) \
-                   or nxt.strip().startswith("## Codex audit deltas") \
-                   or re.match(r"^##\s+(Test|Cross|Open|Summary)", nxt.strip()):
-                    break
-                block.append(nxt)
-                i += 1
-            out.append("\n".join(block).rstrip())
-        else:
-            i += 1
-    return "\n\n".join(out) if out else "(task block not auto-extracted — read the section plan.md directly)"
+    if a_in:
+        in_note = (
+            f"app_artifact_in (carried IN from the prior video after/app, by exact name): "
+            f"{', '.join(a_in)}.\n"
+            f"before/app MUST equal the prior video after/app byte for byte and contain these."
+        )
+    else:
+        in_note = (
+            "app_artifact_in: none (module's first video; before/app may be empty or a bare scaffold)."
+        )
+    out_note = (
+        f"app_artifact_out (this video produces OUT in its after/app, by exact name): "
+        f"{', '.join(a_out)}." if a_out else "app_artifact_out: none declared."
+    )
 
+    return f"""# TRANSITION - {v.get('id', '')}  ({v.get('slug', '')})
 
-def main() -> int:
-    repo = ROOT.name
-    written = 0
-    for slug, (sec, prefixes) in TASKS.items():
-        wt = WT_PARENT / f"{repo}-{slug}"
-        if not wt.exists():
-            print(f"!! worktree missing for {slug}: {wt}", file=sys.stderr)
-            continue
-        plan = (BASE / sec / "plan.md").read_text(encoding="utf-8")
-        task_block = extract_task(plan, prefixes)
-        content = f"""# TRANSITION — {slug}  (Wave 0, section {sec})
-
-You are the build agent for **{slug}**. Work ONLY inside this worktree:
-`{wt}` (branch `wf/first-mvp-test-doc/{slug}`).
+You are the build agent for video **{v.get('id', '')}** ({v.get('slug', '')}).
+Work ONLY inside this worktree:
+`{wt}` (branch `{branch}`).
 
 {RULES}
 
-## Context to read (in this worktree — paths are repo-relative)
-- `docs/mvp/first_test/{sec}/plan.md` — your section's full plan (your task block is below).
-- `docs/mvp/first_test/{sec}/index_of_code_and_test.md` — behaviour → code → tests map (file:line).
-- `docs/mvp/first_test/{sec}/codex_audit.md` — the adversarial audit; honor its corrections.
-- `docs/mvp/first_test/FIRST_MVP_TEST.md` — the original finding.
-- Repo roots: backend `apps/api/` + `packages/core/`; frontend `apps/web-next/app/`; tests
-  `tests/{{unit,integration,smoke,ui,e2e,skeletons}}/` (TS under `apps/web-next/tests/`).
+## Context to read (paths are repo-relative)
+- `{research_plan}` - this video's research / build plan (read it IN FULL before building).
+- `{card}` - this video's task card (id, slug, build command, files_owned, app artifacts).
+- `CLAUDE.md` - the course model (module -> video, before/after x app/notebooks/slides).
 
-## YOUR TASK (atomic — verbatim from the codex-audited plan)
-{task_block}
+## Build command
+Run in blanket-go mode: `{build_command}`  (== /build-video {vk}).
+
+## Files you own (write ONLY these)
+{files_block}
+
+## App spine continuity
+{in_note}
+{out_note}
 
 ## Definition of done
-The failing test(s) you write for this task pass (green), the task's behaviour is implemented as
-specified above, the relevant Test Constitution layers are covered, and you have committed on this
-branch. Then report back to the master. Do not push, do not merge, do not ask for approval.
+- before/app and after/app present and runnable (both import / smoke-run), IF this video has an app.
+- before/notebooks teaching cells are bare `# None` with runnable setup cells; after/notebooks fills
+  every `# None` and runs; before and after are cell-for-cell identical except the filled cells - IF
+  this video has notebooks.
+- before/slides present as an HTML concept deck - IF the card lists slides (slides are before-side
+  only; there is no after/slides).
+- AI-tells clean: plain ASCII throughout the authored content.
+- Committed on `{branch}`. Not pushed, not merged. Then report back to the master.
 """
-        (wt / "TRANSITION.md").write_text(content, encoding="utf-8")
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) < 2 or argv[1].startswith("--") and "--module" not in argv[1]:
+        sys.stderr.write("usage: gen_transition.py <module-plan-dir> [--module N]\n")
+        return 3
+
+    root = _repo_root()
+    passthrough = argv[1:]
+    data = _load_plan(passthrough)
+    plan = data.get("plan") or {}
+    problems = data.get("problems") or []
+    videos = plan.get("videos") or []
+
+    if data.get("_unsafe") or problems:
+        sys.stderr.write("REFUSING: load_wave.py reports the module is UNSAFE to run:\n")
+        for p in problems:
+            sys.stderr.write(f"  - {p}\n")
+        sys.stderr.write("Fix the plan in the planner, then re-run.\n")
+        return 2
+
+    if not videos:
+        sys.stderr.write("ERROR: load_wave.py returned no videos.\n")
+        return 3
+
+    written = 0
+    missing = 0
+    for v in videos:
+        vid = str(v.get("id", ""))
+        vk = _video_num(vid)
+        mod = _module_num(plan, vid)
+        if vk is None or mod is None:
+            sys.stderr.write(f"!! cannot derive module/video number from id '{vid}'; skipping\n")
+            missing += 1
+            continue
+        wt = root / "wf" / f"module_{mod}" / f"video_{vk}"
+        if not wt.is_dir():
+            sys.stderr.write(
+                f"!! worktree missing for {vid}: {wt} (bring it up first: "
+                f"worktree.sh up video_{vk} module_{mod})\n"
+            )
+            missing += 1
+            continue
+        (wt / "TRANSITION.md").write_text(_transition_text(v, mod, vk, wt), encoding="utf-8")
         written += 1
-        print(f"✓ {slug}: TRANSITION.md ({len(task_block)} chars of task text)")
-    print(f"\n{written}/{len(TASKS)} transition files written")
-    return 0
+        print(f"wrote {wt / 'TRANSITION.md'}  ({vid})")
+
+    print(f"\n{written}/{len(videos)} transition files written"
+          + (f"; {missing} worktree(s) missing" if missing else ""))
+    return 2 if missing else 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main(sys.argv))

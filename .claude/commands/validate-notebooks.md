@@ -1,43 +1,66 @@
 # Validate Notebooks
 
-Run comprehensive validation on exercise and/or solution notebooks.
+Built-artifact gate for ONE video. Runs comprehensive validation on a video's BEFORE notebook,
+AFTER notebook, and the BEFORE/AFTER app, for the MedAssist course (module -> video model).
 
 This course is recorded on camera: every teaching code cell is a bare `# None` the instructor
-fills live, and the solution notebook is the filled on-camera reference, cell-for-cell identical
-to the exercise. The checks below enforce that contract.
+fills live, and the AFTER notebook is the filled on-camera reference, cell-for-cell identical
+to the BEFORE notebook. The checks below enforce that contract.
 
-> Note: `validate_notebooks.py` is present at the repo root. Run it directly (see invocations
-> below). The markdown checks in this file describe what the script enforces; if a check is not
-> yet covered by the script, apply it by reading the notebook JSON.
+> SCRIPT PORT PENDING: `validate_notebooks.py` exists at the repo root but is still topic-pathed
+> (it expects `exercises/topic_<N>/...` and `solutions/topic_<N>/...`). It has NOT been ported to
+> the `module_<N>/video_<K>/{before,after}/notebooks/` layout. Until it is ported, THIS MARKDOWN
+> CHECKLIST IS AUTHORITATIVE for the video model: apply the checks by reading the notebook JSON
+> directly. The script invocations below show the intended interface after the port.
 
 ## What This Command Checks
 
-### Exercise notebooks
+A video only has `notebooks/` (and/or `slides/`, `app/`) when its card `sub_folders` lists them.
+A slides-only opening demo has no notebooks to validate; a pure Gradio-wiring video has app only.
+Validate ONLY the sub-folders that exist for this video; never invent sub-folders.
+
+### BEFORE notebook (module_<N>/video_<K>/before/notebooks/)
 - Every teaching code cell is a bare `# None` placeholder and is GENUINELY blank (no working
-  solution leaked into the exercise)
-- Setup cells (install, imports, OpenAI client + getpass, dataset load) are FULLY runnable, not
-  `# None`
-- Every concept has all 4 beats: problem, diagram, isolated-demo `# None`, chatbot `# None`
+  solution leaked into the BEFORE notebook)
+- Setup cells (install, imports, OpenAI client + getpass, dataset load from repo-root `assets/`)
+  are FULLY runnable, not `# None`
+- Every concept has all 4 beats: problem, diagram, isolated-demo `# None`, project-build `# None`
 - Every concept has a `<!-- DIAGRAM: -->` placeholder (diagrams are the primary teaching device)
 - Each `# None` teaching cell has a markdown lead-in above it and an HTML-comment narration cue
-- Beat 4 cells reference the prior chatbot artifact by exact name (for topic N > 1)
+  (`<!-- on camera: ... -->`)
+- Beat 4 cells reference the prior video's app artifact by exact name (the `app_artifact_in` names
+  from this video's card; applies for video K > 1)
 - NO leaked solutions, NO `# YOUR CODE`, NO "Tier"/"stretch" language, NO student safety-net cells
 - No branding (no Datatrainers, no Pluralsight)
 - First-person instructor voice
 
-### Solution notebooks
-- Every teaching cell that is `# None` in the exercise is FILLED and runnable in the solution
+### AFTER notebook (module_<N>/video_<K>/after/notebooks/)
+- Every teaching cell that is `# None` in the BEFORE notebook is FILLED and runnable in the AFTER
+  notebook
 - No bare `# None` left in any teaching cell
-- Solution is cell-for-cell identical to the exercise except the filled teaching cells: same cell
-  count, same cell types, same markdown, same diagrams, same order
+- AFTER notebook is cell-for-cell identical to the BEFORE notebook except the filled teaching
+  cells: same cell count, same cell types, same markdown, same diagrams, same order
 - Filled cells include brief explanation comments
+
+### APP check (module_<N>/video_<K>/before/app/ and after/app/)
+- `before/app/` exists and is a full, self-contained, runnable copy: it imports and smoke-runs
+- `after/app/` exists and is a full, self-contained, runnable copy: it imports and smoke-runs
+- `after/app/` reflects this video's `app_artifact_out` (the artifact names the card declares OUT)
+- `before/app/` of video K equals `after/app/` of video K-1, byte-for-byte.
+  NOTE: the byte-equality assertion is OWNED and enforced by the workflow-execute engine master
+  (the sole merger), which checks before/app of video K == after/app of video K-1 across the
+  continuity chain. This command records the expectation and performs the local import/smoke-run;
+  it does NOT itself reach into video K-1 to diff bytes.
+- Datasets/corpora are referenced from repo-root `assets/`, NOT copied into the app (the one
+  exception to the full-copy rule)
 
 ### Both notebooks
 - Cell order is correct (cell IDs chain correctly)
 - No AI-tells (em dash, en dash, Unicode multiplication, bare --- separator in markdown)
 - Setup uses `getpass` for the OpenAI key (no hardcoded keys)
-- Stack alignment: OpenAI as the LLM; HF transformers/datasets, torch, pandas, PEFT, LangGraph,
-  FAISS as needed (Bedrock / boto3 only in deploy topics). No SageMaker.
+- Stack alignment: OpenAI as the LLM (via LiteLLM from Module 2 on); HF transformers/datasets,
+  torch, pandas, PEFT, LangGraph, FAISS as needed (Bedrock / boto3 only in epilogue videos). No
+  SageMaker in the main track.
 
 ## CRITICAL: Cell Order Verification
 
@@ -53,36 +76,39 @@ an id. Steps:
 If cell order looks wrong after an edit, re-read the notebook to confirm actual order before
 making further edits.
 
-## What the checks verify (the script enforces these; apply by hand for anything it misses)
+## What the checks verify (the script enforces these once ported; apply by hand for anything it misses)
 
 Read the notebook JSON and verify:
 - Python syntax correctness in all code cells (a bare `# None` is just a comment - valid Python)
-- Exercise teaching cells are bare `# None` and blank; setup cells are runnable
-- Solution teaching cells are filled and runnable; no `# None` left
-- Paired notebooks have matching cell count, types, markdown, and order
+- BEFORE notebook teaching cells are bare `# None` and blank; setup cells are runnable
+- AFTER notebook teaching cells are filled and runnable; no `# None` left
+- Paired notebooks (before/after) have matching cell count, types, markdown, and order
 
-## Usage Patterns (intended script interface)
+## Usage Patterns (intended script interface, AFTER the port)
 
-### After each 5-cell batch (during /build-topic-notebook)
+SCRIPT PORT PENDING: the invocations below assume `validate_notebooks.py` has been ported to the
+module/video before/after paths. Until then, apply the checklist by reading the notebook JSON.
+
+### After each 5-cell batch (during /build-video)
 ```bash
-python validate_notebooks.py exercises/topic_<N>_<slug>/topic_<N>_<slug>.ipynb --type exercise
+python validate_notebooks.py module_<N>/video_<K>/before/notebooks/<slug>.ipynb --type before
 ```
 
-### After completing the exercise notebook
+### After completing the BEFORE notebook
 ```bash
-python validate_notebooks.py exercises/topic_<N>_<slug>/topic_<N>_<slug>.ipynb --type exercise
+python validate_notebooks.py module_<N>/video_<K>/before/notebooks/<slug>.ipynb --type before
 ```
 
-### After completing the solution notebook
+### After completing the AFTER notebook
 ```bash
-python validate_notebooks.py solutions/topic_<N>_<slug>/topic_<N>_<slug>.ipynb --type solution
+python validate_notebooks.py module_<N>/video_<K>/after/notebooks/<slug>.ipynb --type after
 ```
 
 ### Final pair check
 ```bash
 python validate_notebooks.py --pair \
-    exercises/topic_<N>_<slug>/topic_<N>_<slug>.ipynb \
-    solutions/topic_<N>_<slug>/topic_<N>_<slug>.ipynb
+    module_<N>/video_<K>/before/notebooks/<slug>.ipynb \
+    module_<N>/video_<K>/after/notebooks/<slug>.ipynb
 ```
 
 ## AI-Tells Scan (MANDATORY before marking any notebook done)
@@ -116,35 +142,37 @@ else:
 " <notebook_path>
 ```
 
-Replace `<notebook_path>` with the actual path. Run on both exercise and solution notebooks.
+Replace `<notebook_path>` with the actual path. Run on both BEFORE and AFTER notebooks.
 
-**If hits are found**: use `/fixes` to log and correct them before marking the topic done.
+**If hits are found**: use `/fixes` to log and correct them before marking the video done.
 
 Note: emojis are allowed and will NOT be flagged. Only the banned characters above are checked.
 
 ## Pass Criteria
 
 - No syntax errors in code cells
-- Exercise: every teaching code cell is a bare `# None`; setup cells runnable
-- Solution: no `# None` left in teaching cells; every teaching cell filled and runnable
+- BEFORE notebook: every teaching code cell is a bare `# None`; setup cells runnable
+- AFTER notebook: no `# None` left in teaching cells; every teaching cell filled and runnable
 - Pair: cell count, types, markdown, and order match exactly
 - Every concept has a diagram placeholder and all 4 beats
-- Beat 4 references the prior chatbot artifact by exact name (topic N > 1)
+- Beat 4 references the prior video's app artifact by exact name (`app_artifact_in`, video K > 1)
+- APP: before/app and after/app import and smoke-run; after/app reflects `app_artifact_out`;
+  before/app == prior video after/app byte-for-byte (enforced by the engine master)
 - AI-tells scan: clean
 
 ## When to Run
 
-- After every 5-cell batch during /build-topic-notebook (mandatory)
-- After completing the full exercise notebook
-- After completing the full solution notebook
+- After every 5-cell batch during /build-video (mandatory)
+- After completing the full BEFORE notebook
+- After completing the full AFTER notebook
+- After building before/app and after/app (import/smoke-run + continuity expectation)
 - Before recording
 
 ## See Also
 
-- `validate_notebooks.py` - the validation script at the repo root. Supports `--type exercise`,
-  `--type solution`, `--pair EXERCISE SOLUTION`, and `--requirements`. Exits non-zero on failure.
-
----
+- `validate_notebooks.py` - the validation script at the repo root. SCRIPT PORT PENDING: still
+  topic-pathed; once ported it will support `--type before`, `--type after`,
+  `--pair BEFORE AFTER`, and `--requirements`, and will exit non-zero on failure.
 
 ## Notebook Edit Protocol (awareness)
 
