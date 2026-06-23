@@ -51,16 +51,13 @@ is per-video research at `plans/module<N>/video_<K>.md` when present; else FALLB
 focused per-video web-validation (warns). Web-validates every NEW library. Modules 2-8 were all
 FALLBACK mode (only module1 has research).
 
-## Open review item
+## Review status: ALL video lists ratified
 
-Modules 7 and 8 DoDs were written single-shot by subagents WITHOUT the interactive GATE 1 video-list
-confirmation (user said "do 7 and 8"). They follow the outlines faithfully and are committed, but the
-two video lists have not been ratified by the user. Quick after-the-fact review is optional.
-- m7 videos: v1 what-a-space-is (slide), v2 prepare-app, v3 create+push, v4 secrets, v5 hardware+
-  persistence, v6 multi-user+uploads, v7 docker-space, v8 go-live-scored, + Bedrock-backed Space epilogue.
-- m8 videos: v1 moving-parts (slide), v2 dockerize, v3 push-to-ECR, v4 terraform-basics, v5 network+
-  cluster, v6 service+task+ALB, v7 secrets+IAM, v8 apply+go-live, v9 grafana, v10 update/rollback/
-  teardown, v11 scored+observed, + in-account capstone epilogue (E1/E2/E3).
+Modules 7 and 8 video lists were reviewed and RATIFIED by the user (2026-06-23):
+- m7: ratified as-is (8 videos + Bedrock-backed Space epilogue).
+- m8: ratified as-is, 11 videos (the 4-way Terraform split v4-v7 + the added v10 update/rollback/
+  teardown were explicitly kept). No changes.
+All 9 module DoDs are now both committed AND GATE-1 ratified.
 
 ## Inherited symbols by module (reference by EXACT name)
 - M1: config.get_settings, llm/client.chat, memory/conversation (SYSTEM_PROMPT, new_conversation,
