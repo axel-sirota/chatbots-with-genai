@@ -1,0 +1,15 @@
+id: m1-v2
+title: "Video 2: Your First Call to OpenAI, Automated"
+type: video
+module: 1
+video: 2
+slug: first-call-automation
+research_plan: plans/module1/video_2.md
+build_command: "/build-video 2"
+files_owned:
+  - module_1/video_2/before/
+  - module_1/video_2/after/
+  - plans/module1/video_2/diagrams/
+app_artifact_in: []
+app_artifact_out: [medassist_script]
+sub_folders: [app, notebooks, slides]

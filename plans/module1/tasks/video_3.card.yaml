@@ -1,0 +1,15 @@
+id: m1-v3
+title: "Video 3: A Conversation in Gradio"
+type: video
+module: 1
+video: 3
+slug: gradio-chat
+research_plan: plans/module1/video_3.md
+build_command: "/build-video 3"
+files_owned:
+  - module_1/video_3/before/
+  - module_1/video_3/after/
+  - plans/module1/video_3/diagrams/
+app_artifact_in: [medassist_script]
+app_artifact_out: [medassist_app]
+sub_folders: [app, notebooks]

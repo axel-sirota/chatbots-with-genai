@@ -1,0 +1,15 @@
+id: m1-epilogue
+title: "Epilogue: The Same Calls on Bedrock"
+type: video
+module: 1
+video: epilogue
+slug: bedrock-same-calls
+research_plan: plans/module1/video_epilogue.md
+build_command: "/build-video epilogue"
+files_owned:
+  - module_1/epilogue/before/
+  - module_1/epilogue/after/
+  - plans/module1/video_epilogue/diagrams/
+app_artifact_in: [medassist_app, messages, SYSTEM_PROMPT, call_model, web_search, file_search]
+app_artifact_out: [medassist_app, messages, SYSTEM_PROMPT, call_model, web_search, file_search]
+sub_folders: [app, notebooks, slides]

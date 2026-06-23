@@ -1,0 +1,15 @@
+id: m1-v5
+title: "Video 5: Build a Web Search Function with serper.dev"
+type: video
+module: 1
+video: 5
+slug: web-search-serper
+research_plan: plans/module1/video_5.md
+build_command: "/build-video 5"
+files_owned:
+  - module_1/video_5/before/
+  - module_1/video_5/after/
+  - plans/module1/video_5/diagrams/
+app_artifact_in: [medassist_app, messages, SYSTEM_PROMPT]
+app_artifact_out: [medassist_app, web_search]
+sub_folders: [app, notebooks, slides]

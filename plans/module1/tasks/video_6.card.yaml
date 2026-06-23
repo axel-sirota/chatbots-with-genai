@@ -1,0 +1,15 @@
+id: m1-v6
+title: "Video 6: Build a File Search Function over the Medical Files"
+type: video
+module: 1
+video: 6
+slug: file-search
+research_plan: plans/module1/video_6.md
+build_command: "/build-video 6"
+files_owned:
+  - module_1/video_6/before/
+  - module_1/video_6/after/
+  - plans/module1/video_6/diagrams/
+app_artifact_in: [medassist_app, web_search]
+app_artifact_out: [medassist_app, web_search, file_search]
+sub_folders: [app, notebooks, slides]
