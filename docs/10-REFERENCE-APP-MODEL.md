@@ -4,6 +4,22 @@ This supersedes the build half of the earlier pipeline. Docs 03 and 06 describe 
 per-video research plans drive the build directly. We changed that. This doc is the current model
 for how the MedAssist app gets built.
 
+## The canonical per-module pipeline
+
+```
+/run-research-module N  ->  /audit  ->  /iterative-app-building N  ->  /workflow-plan  ->  build
+   per-video research       gate        research+outline -> DoD        cards / waves      builder phase
+```
+
+- /run-research-module N produces the per-video research at `plans/module<N>/video_<K>.md`.
+- /audit gates that research.
+- /iterative-app-building N reads that research (primary input) plus the outline and writes the
+  by-video DoD at `reference_app/module<N>/plans/DEFINITION_OF_DONE_module<N>.md`. If research is
+  absent it falls back to outline + a focused per-video web-validation pass (and warns).
+- /workflow-plan turns the DoD into cards/waves.
+- build is the builder phase, much later: build the per-module app sequentially against the DoD, then
+  slice the course before/after from it.
+
 ## Why we changed it
 
 The videos are incremental slices of ONE app. If each video's `after/app` is built independently

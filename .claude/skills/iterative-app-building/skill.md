@@ -6,11 +6,24 @@ disable-model-invocation: false
 user-invocable: true
 ---
 
-# iterative-app-building (outline -> by-video DoD)
+# iterative-app-building (research + outline -> by-video DoD)
 
-The FRONT DOOR of the per-module pipeline. It turns a module OUTLINE into the by-video Definition of
-Done for that module, so research, audit, and build all run on the same rails: they start from one
-agreed DoD that already encodes the reference-app model. One DoD per module.
+Turns a module's RESEARCH (and outline) into the by-video Definition of Done for that module, so
+research, audit, and build all run on the same rails: they start from one agreed DoD that already
+encodes the reference-app model. One DoD per module.
+
+## Where this sits in the pipeline (canonical order)
+
+```
+/run-research-module N  ->  /audit  ->  /iterative-app-building N  ->  /workflow-plan  ->  build
+   per-video research       gate        research+outline -> DoD        cards / waves      builder phase
+```
+
+This skill runs AFTER research and audit, and BEFORE /workflow-plan. Its primary input is the
+per-video research at `plans/module<N>/video_<K>.md` (produced by /run-research-module). It folds
+that validated research into the DoD. If the research is absent it FALLS BACK to the outline plus a
+focused per-video web-validation pass, and WARNS that it fell back (run /run-research-module N for
+the deeper version).
 
 `$ARGUMENTS` = `<module-number | path/to/outline.md>`. The DoD lands at
 `reference_app/module<N>/plans/DEFINITION_OF_DONE_module<N>.md`.
@@ -44,14 +57,25 @@ rollup. Module N inherits module N-1's finished app and grows the brain behind t
 5. The PRIOR module's DoD `reference_app/module<N-1>/plans/DEFINITION_OF_DONE_module<N-1>.md` - to read
    the inherited app's exact symbols, so this module references them by name (rollup item M<N>-I).
 6. `plans/CORE_TECHNOLOGIES_AND_DECISIONS.md` - the pinned stack + corpus decision.
+7. PRIMARY INPUT - the per-video RESEARCH at `plans/module<N>/video_<K>.md` (produced by
+   /run-research-module). When present, this is the richest source: validated library specifics,
+   felt-pain framing, exact artifacts, cited sources. Fold it into the DoD. When ABSENT, fall back to
+   the outline + a focused per-video web-validation pass (Step 2), and WARN that you fell back.
 
 ## The process (interactive, gated)
 
-### Step 0 - GUARD
+### Step 0 - GUARD + locate research
 Resolve the module number `<N>` from the argument. Confirm the outline exists. Confirm the prior
 module's DoD exists (or `N == 1`). If the prior module's APP is not built yet, WARN that the build
 order is Module N-1 then Module N - the DoD may still be written now; build order is enforced later,
-not here. Read all the grounding files above before proceeding.
+not here.
+
+LOCATE RESEARCH: check for `plans/module<N>/video_<K>.md`. If present, this module is RESEARCH-BACKED:
+read every research plan and use it as the primary source for the DoD (the canonical pipeline is
+/run-research-module -> /audit -> THIS skill, so research normally exists). If absent, this module is
+FALLBACK mode: state clearly "no research found for module <N>, falling back to outline + focused
+per-video web-validation (run /run-research-module <N> for the deeper version)", and proceed from the
+outline. Read all the grounding files above before proceeding.
 
 ### Step 1 - Derive the video list  [HUMAN GATE 1]
 From the outline, list the videos in order: `id` (`m<N>-v<K>`), `slug`, `title` (the teaching beat,
@@ -60,12 +84,23 @@ and which are slide-only (NO APP DELTA). Show the list. The user confirms or edi
 the DoD until the list is ratified. Video counts per module are NOT fixed in advance - do not
 hardcode them.
 
-### Step 2 - Web-validate every new library's API (pre-planning protocol)
-For each NEW library this module introduces (e.g. LangGraph, LiteLLM, mem0, FAISS, PEFT, Langfuse,
-boto3/Bedrock), run a web search to confirm its CURRENT call shape. Never write a framework pattern
-from memory. Record the validated import/call shape and the source URL; that becomes the DoD's
-"Stack (web-validated, this slice)" section. Libraries already validated in a prior module's DoD can
-be reused as-is, but re-confirm anything whose version may have moved.
+### Step 2 - Get the validated facts (research-backed OR fallback)
+
+RESEARCH-BACKED mode (research found in Step 0): pull the validated library specifics, exact
+artifacts, felt-pain framing, and cited sources straight from `plans/module<N>/video_<K>.md` into the
+DoD (Stack section + per-video deltas). Only run a fresh web search for a NEW library that the
+research did not already validate. The research is the source of truth; do not re-derive thinner
+content from the outline when richer research exists.
+
+FALLBACK mode (no research): for each NEW library this module introduces (LangGraph, LiteLLM, mem0,
+FAISS, PEFT, Langfuse, Pinecone/Haystack, DeepEval, boto3/Bedrock), run a FOCUSED per-video web
+search to confirm its CURRENT call shape - never write a framework pattern from memory. Record the
+validated import/call shape + source URL. This per-video focused research pass is what enriches a
+fallback DoD beyond the bare outline.
+
+Either way: libraries already validated in a prior module's DoD can be reused as-is; re-confirm
+anything whose version may have moved. The result fills the DoD's "Stack (web-validated, this slice)"
+section.
 
 ### Step 3 - Map each video to its app delta
 For each video, state the exact files/symbols it adds to `medassist/`, referencing prior-module
