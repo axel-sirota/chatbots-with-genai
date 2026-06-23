@@ -49,10 +49,29 @@ backward dependency on a later module.
 
 ## Stack (this slice)
 
-No NEW libraries. Module 4 is wiring, policy, and refinement over what Modules 2-3 already built and
-web-validated: LangGraph (`create_react_agent`/`build_agent`), LiteLLM (`completion`), mem0, FAISS,
-Pinecone + Haystack, the tracing hooks, the guardrails, Gradio. pytest for the unit layer. (Step 2
-web-validation is a no-op for this module; nothing new to confirm.)
+No NEW libraries; this slice is wiring over Modules 2-3. Module 4 is wiring, policy, and refinement
+over what Modules 2-3 already built and web-validated: LangGraph (`create_react_agent`/`build_agent`),
+LiteLLM (`completion`), mem0, FAISS, Pinecone + Haystack, the tracing hooks, the guardrails, Gradio.
+pytest for the unit layer.
+
+Step 2 web-validation (June 2026) - confirmed, nothing new to install, two mechanisms sharpened:
+
+- LangGraph tool registration + selection (v3, v4): tools are passed as a plain Python list to
+  `create_react_agent(model, tools)`; each tool's NAME and DESCRIPTION (from the `@tool` decorator,
+  or inferred from the function name + docstring) is exactly what the model reads to choose a tool,
+  so v4's "fix tool selection with better descriptions" is done by editing those name/description
+  strings, not by adding any selector library. Validated nuance: `create_react_agent` can drop
+  per-ARGUMENT descriptions that a direct `.bind_tools([tool])` would keep, so to make an argument's
+  description reach the model, declare it on an explicit `args_schema` (a Pydantic model) on the
+  `@tool`, not only in the docstring. No new dependency. (langchain-ai issue #31070;
+  reference.langchain.com create_react_agent; docs.langchain.com tools.)
+
+- Cost / latency / token accounting (v11): NOT hand-rolled for cost - LiteLLM already returns a
+  per-call `response_cost` and exposes `litellm.completion_cost(completion_response=...)` and
+  `litellm.token_counter(model=..., messages=...)`; the budget guard reads those plus the response
+  `usage` (prompt_tokens / completion_tokens / total_tokens). LATENCY is hand-rolled with
+  `time.perf_counter()` around each call; no new library for either. (docs.litellm.ai
+  completion/token_usage.)
 
 ---
 
@@ -108,7 +127,9 @@ Registers every capability on the one agent: web search, local RAG, remote RAG, 
 and OPTIONAL specialist slots (Module 5 fills them).
 
 - [ ] V3.1  `build_medassist()` registers `web_search`, `retrieve` (local), `remote_retrieve`, and
-       the utilities (`calculator`, `now`, `bmi`) via `tool_spec`, all by exact Module 2/3 names.
+       the utilities (`calculator`, `now`, `bmi`) via `tool_spec`, all by exact Module 2/3 names,
+       collected into the single `tools=[...]` list passed to `create_react_agent(model, tools)`
+       (validated: tools are a plain list; no per-tool registry object is required).
 - [ ] V3.2  optional specialist slots: if a summarizer/classifier specialist is present it is
        registered; if absent the agent runs without it (no error).
 - [ ] V3.3  test (model mocked): the agent can reach each registered tool; a missing specialist slot
@@ -121,7 +142,10 @@ Tightens each tool's name, description, and argument schema (the description is 
 so selection becomes reliable.
 
 - [ ] V4.1  every registered tool has a clear name + description + typed args in `tool_spec`
-       (retrieve vs web_search vs utility are unambiguous).
+       (retrieve vs web_search vs utility are unambiguous). The description the model reads comes from
+       the `@tool` name/description (or function name + docstring); where an ARGUMENT's meaning must
+       reach the model, it is declared on an explicit `args_schema` Pydantic model on the tool (not
+       only in the docstring), since `create_react_agent` can drop docstring-only arg descriptions.
 - [ ] V4.2  test (model mocked with realistic tool-choice): three questions select the correct tool
        (retrieve / web / utility); a previously-misrouted case now routes right.
 - [ ] V4.3  manual Gradio check: a corpus question retrieves (does not web-search); a "latest" question
@@ -202,7 +226,11 @@ Measures end-to-end cost and latency and sets budgets/caps so the integrated age
 and responsive.
 
 - [ ] V11.1 `agent/budget.py` exposes `budget_guard()` measuring per-request cost + latency and
-       capping calls (model/retrieval/specialist) against a configured budget.
+       capping calls (model/retrieval/specialist) against a configured budget. Cost/tokens are read
+       from LiteLLM, not re-derived: the per-call `response_cost` plus the response `usage`
+       (prompt_tokens / completion_tokens / total_tokens), with `litellm.completion_cost(...)` /
+       `litellm.token_counter(...)` as fallbacks; LATENCY is hand-rolled with `time.perf_counter()`.
+       No new library.
 - [ ] V11.2 test: a request over budget is capped/halted gracefully; a normal request passes with its
        cost/latency recorded.
 - [ ] V11.3 manual Gradio check: the bot stays responsive; cost/latency are visible (trace or panel).

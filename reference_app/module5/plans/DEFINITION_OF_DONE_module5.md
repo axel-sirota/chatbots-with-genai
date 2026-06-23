@@ -49,13 +49,26 @@ mocked/smoke-only in the unit layer; no live calls in tests.
 
 ## Stack (web-validated 2026-06-23, this slice)
 
-- PEFT / LoRA: `from peft import LoraConfig, get_peft_model, PeftModel`. Summarizer:
-  `LoraConfig(r=, lora_alpha=, target_modules=["q","v"], task_type="SEQ_2_SEQ_LM")` over a FLAN-T5
-  base; classifier: `task_type="SEQ_CLS"` over a compact encoder. Train with HF `transformers`
-  `Trainer` (only adapters update); `save_pretrained()` writes the small adapter artifact;
-  `PeftModel.from_pretrained(base, adapter_dir)` reloads it.
-- Hugging Face `transformers` (FLAN-T5 seq2seq + encoder-with-classification-head) and `datasets`
-  (load/format the medical summarization + classification sets).
+- PEFT / LoRA: `from peft import LoraConfig, get_peft_model, PeftModel, TaskType`.
+  - Summarizer (seq2seq): base via `AutoModelForSeq2SeqLM.from_pretrained("google/flan-t5-base")`
+    (or `flan-t5-small` for the smoke fixture), then `LoraConfig(task_type=TaskType.SEQ_2_SEQ_LM,
+    target_modules=["q","v"], r=16, lora_alpha=32, lora_dropout=0.05, bias="none")` wrapped with
+    `model = get_peft_model(model, config)`. `model.print_trainable_parameters()` shows only a small
+    adapter fraction trains. T5's attention exposes `q` and `v` projections, so `target_modules=["q","v"]`
+    is the standard FLAN-T5 LoRA target.
+  - Classifier (encoder + head): base via `AutoModelForSequenceClassification.from_pretrained(<encoder>,
+    num_labels=N)`, then `LoraConfig(task_type=TaskType.SEQ_CLS, r=8, lora_alpha=16, lora_dropout=0.1)`
+    + `get_peft_model`. For `SEQ_CLS` PEFT keeps the classification head trainable (`modules_to_save`)
+    alongside the LoRA adapters, so the new head is learned even though the encoder body is frozen.
+  - Save / reload: `model.save_pretrained(out_dir)` writes only the small adapter artifact
+    (`adapter_config.json` + `adapter_model.safetensors`); reload with
+    `PeftModel.from_pretrained(base_model, out_dir)` against a freshly loaded base.
+- Hugging Face `transformers` + `datasets`:
+  - seq2seq training: `AutoTokenizer`, `DataCollatorForSeq2Seq(tokenizer, model, label_pad_token_id=-100)`,
+    `Seq2SeqTrainingArguments` + `Seq2SeqTrainer(model, args, train_dataset, data_collator, ...)`,
+    `trainer.train()`; tokenize via `dataset.map(preprocess, batched=True)` (inputs + `text_target` labels).
+  - classifier training: `AutoTokenizer`, `DataCollatorWithPadding`, `TrainingArguments` + `Trainer`,
+    `trainer.train()`; `datasets` `load_dataset`/`Dataset.from_dict` then `.map(tokenize, batched=True)`.
 - DeepEval reused from Module 3 (`rag/eval.py` `run_eval`) for the v11 specialist-vs-generalist
   comparison.
 - LangGraph / LiteLLM / mem0 / RAG / Gradio inherited from Modules 2-4 (no version change here).
@@ -113,7 +126,9 @@ problem that motivates specialists.
 Adds `medassist/specialists/data_summ.py`: load and format a medical summarization dataset
 (MeQSum or a PubMed set) into input/target pairs.
 
-- [ ] V3.1  `data_summ.py` exposes `load_summ_data() -> Dataset` of input/target pairs (HF `datasets`).
+- [ ] V3.1  `data_summ.py` exposes `load_summ_data() -> Dataset` of input/target pairs via HF
+       `datasets` (`load_dataset(...)` then `.map(preprocess, batched=True)` producing tokenized
+       `input_ids` + `text_target` labels for the seq2seq trainer).
 - [ ] V3.2  a few formatted pairs are inspectable; the format matches what the trainer expects.
 - [ ] V3.3  test (tiny fixture): the loader returns correctly-shaped input/target pairs.
 
@@ -122,10 +137,14 @@ Adds `medassist/specialists/data_summ.py`: load and format a medical summarizati
 Adds `medassist/specialists/train_summarizer.py`: fine-tune a small FLAN-T5 with LoRA adapters
 (SEQ_2_SEQ_LM), base frozen, adapters trained, saved.
 
-- [ ] V4.1  `train_summarizer.py` exposes `train_summarizer(data, out_dir)` using `LoraConfig(
-       task_type="SEQ_2_SEQ_LM", target_modules=["q","v"])` + `get_peft_model` + HF `Trainer`.
-- [ ] V4.2  only the adapters train (base frozen); `save_pretrained(out_dir)` writes the adapter
-       artifact; it reloads via `PeftModel.from_pretrained`.
+- [ ] V4.1  `train_summarizer.py` exposes `train_summarizer(data, out_dir)`:
+       `AutoModelForSeq2SeqLM.from_pretrained("google/flan-t5-base")` (small for the fixture),
+       `LoraConfig(task_type=TaskType.SEQ_2_SEQ_LM, target_modules=["q","v"], r=16, lora_alpha=32)`
+       + `get_peft_model`, then `Seq2SeqTrainer` with `Seq2SeqTrainingArguments` and
+       `DataCollatorForSeq2Seq(tokenizer, model, label_pad_token_id=-100)`; `trainer.train()`.
+- [ ] V4.2  only the adapters train (base frozen, verifiable via `print_trainable_parameters()`);
+       `model.save_pretrained(out_dir)` writes the adapter artifact (`adapter_config.json` +
+       `adapter_model.safetensors`); it reloads via `PeftModel.from_pretrained(base, out_dir)`.
 - [ ] V4.3  test (smoke-train on a tiny fixture, a few steps): adapters save and reload; no full GPU
        run in the unit layer.
 
@@ -134,7 +153,9 @@ Adds `medassist/specialists/train_summarizer.py`: fine-tune a small FLAN-T5 with
 Adds `medassist/specialists/summarizer.py`: load the trained adapters and summarize held-out medical
 passages, read for faithful, concise output.
 
-- [ ] V5.1  `summarizer.py` exposes `summarize(text) -> str` loading the LoRA summarizer.
+- [ ] V5.1  `summarizer.py` exposes `summarize(text) -> str` loading the LoRA summarizer
+       (`PeftModel.from_pretrained(AutoModelForSeq2SeqLM.from_pretrained(base), adapter_dir)`) and
+       calling `model.generate(...)` then `tokenizer.decode(..., skip_special_tokens=True)`.
 - [ ] V5.2  test (adapters stubbed/tiny): `summarize` returns a string for a fixture passage.
 - [ ] V5.3  manual check: summaries on held-out passages are faithful/concise (read by eye; failure
        patterns noted).
@@ -144,7 +165,9 @@ passages, read for faithful, concise output.
 Adds `medassist/specialists/data_clf.py`: load and format a medical text classification dataset into
 text/label pairs; the label set is concrete.
 
-- [ ] V6.1  `data_clf.py` exposes `load_clf_data() -> (Dataset, labels)` of text/label pairs.
+- [ ] V6.1  `data_clf.py` exposes `load_clf_data() -> (Dataset, labels)` of text/label pairs via HF
+       `datasets` (`.map(tokenize, batched=True)` with an integer `label` column and an explicit
+       `id2label`/`label2id` mapping for the classification head).
 - [ ] V6.2  the label set is explicit and inspectable.
 - [ ] V6.3  test (tiny fixture): the loader returns correctly-shaped text/label pairs + the label set.
 
@@ -153,9 +176,14 @@ text/label pairs; the label set is concrete.
 Adds `medassist/specialists/train_classifier.py`: fine-tune a compact encoder with a classification
 head using LoRA (SEQ_CLS) - the other main fine-tuning shape.
 
-- [ ] V7.1  `train_classifier.py` exposes `train_classifier(data, labels, out_dir)` using
-       `LoraConfig(task_type="SEQ_CLS")` + `get_peft_model` + HF `Trainer` on an encoder + head.
-- [ ] V7.2  only adapters + head train; `save_pretrained(out_dir)` writes the artifact; it reloads.
+- [ ] V7.1  `train_classifier.py` exposes `train_classifier(data, labels, out_dir)`:
+       `AutoModelForSequenceClassification.from_pretrained(<encoder>, num_labels=len(labels),
+       id2label=..., label2id=...)`, `LoraConfig(task_type=TaskType.SEQ_CLS, r=8, lora_alpha=16,
+       lora_dropout=0.1)` + `get_peft_model`, then `Trainer` with `TrainingArguments` and
+       `DataCollatorWithPadding`; `trainer.train()`.
+- [ ] V7.2  only the LoRA adapters plus the classification head train (the head is kept via PEFT's
+       `modules_to_save` for `SEQ_CLS`; encoder body frozen); `model.save_pretrained(out_dir)` writes
+       the artifact (adapters + saved head); it reloads via `PeftModel.from_pretrained`.
 - [ ] V7.3  test (smoke-train on a tiny fixture): adapters save and reload; no full GPU run.
 
 ### Video 8 - check-classifier  (adds: isolated classifier inference)
@@ -164,7 +192,9 @@ Adds `medassist/specialists/classifier.py`: load the trained classifier and pred
 confidence on sample questions.
 
 - [ ] V8.1  `classifier.py` exposes `classify(text) -> (label, confidence)` loading the LoRA
-       classifier.
+       classifier (`PeftModel.from_pretrained(AutoModelForSequenceClassification.from_pretrained(base,
+       num_labels=N), adapter_dir)`), running a forward pass, `softmax(logits)` for the score, and
+       `id2label[argmax]` for the label.
 - [ ] V8.2  test (adapters stubbed/tiny): `classify` returns a label from the label set + a score.
 - [ ] V8.3  manual check: labels + confidence on sample questions read sensibly; error patterns noted.
 
@@ -249,11 +279,15 @@ the FLAN-T5 summarizer fits Bedrock Custom Model Import, but the encoder classif
 supported import architecture, so it is served from a SageMaker endpoint. Nothing runs on the laptop;
 nothing leaves the account.
 
-- [ ] VE.1  `specialists/aws_serving.py` merges the summarizer LoRA into the FLAN-T5 base, saves
-       safetensors, uploads to S3, and runs a Bedrock Custom Model Import job; the agent calls it via
-       the same model API.
-- [ ] VE.2  the encoder classifier is deployed as a SageMaker endpoint (not Bedrock-importable); the
-       agent calls it as a tool. test (boto3 + SageMaker mocked): both paths resolve.
+- [ ] VE.1  `specialists/aws_serving.py` merges the summarizer LoRA into the FLAN-T5 base
+       (`PeftModel.from_pretrained(...).merge_and_unload()`), saves Safetensors (the required Custom
+       Model Import format), uploads to S3, and runs a Bedrock Custom Model Import job (`bedrock`
+       `create_model_import_job`); FLAN-T5 is a supported import architecture (Flan = encoder-decoder
+       T5). The agent calls it via the same model API (`bedrock-runtime` `invoke_model`).
+- [ ] VE.2  the encoder classifier is NOT a Bedrock-importable architecture (Custom Model Import
+       supports Llama, Mistral/Mixtral, Flan, Granite - decoder/seq2seq generative families, not a
+       bare encoder + classification head), so it is deployed as a SageMaker endpoint; the agent calls
+       it as a tool. test (boto3 + SageMaker mocked): both paths resolve.
 - [ ] VE.3  config points the agent at the Bedrock summarizer + SageMaker classifier; both run
        in-account; the agent behaves the same.
 

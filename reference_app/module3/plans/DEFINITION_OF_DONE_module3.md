@@ -43,16 +43,38 @@ Paths are relative to `reference_app/module3/`. "test" items live under `tests/`
 ## Stack (web-validated 2026-06-23, this slice)
 
 - sentence-transformers `all-MiniLM-L6-v2` (384-dim) + FAISS `IndexFlatIP` with `faiss.normalize_L2`
-  (cosine). Reused from Module 1's validated stack.
-- Pinecone + Haystack (remote RAG for the public corpus): `PineconeDocumentStore` (namespace per
-  index, metric cosine, serverless spec, `PINECONE_API_KEY` from env) from
-  `haystack_integrations.document_stores.pinecone`; indexing pipeline with
-  `SentenceTransformersDocumentEmbedder` + `DocumentWriter`; retrieval via
-  `PineconeEmbeddingRetriever`.
-- DeepEval (RAG eval): `from deepeval.metrics import FaithfulnessMetric, AnswerRelevancyMetric,
-  ContextualPrecisionMetric, ContextualRecallMetric, ContextualRelevancyMetric`;
-  `LLMTestCase(input=, actual_output=, retrieval_context=)`; `evaluate(...)` or `assert_test(...)`
-  in pytest.
+  (cosine). Reused from Module 1's validated stack. Confirmed current shape:
+  `from sentence_transformers import SentenceTransformer`;
+  `model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")`;
+  `vecs = model.encode(texts)` -> float32 ndarray shape `(n, 384)`. For cosine, either pass
+  `model.encode(texts, normalize_embeddings=True)` OR call `faiss.normalize_L2(vecs)` in place before
+  `index.add(vecs)`; build with `index = faiss.IndexFlatIP(384)`. On unit-normalized vectors,
+  `IndexFlatIP` inner product equals cosine, so `index.search(q, k)` returns cosine-ranked neighbors.
+  (Validated 2026-06-23, sentence-transformers docs + FAISS semantic-search guides.)
+- Pinecone + Haystack (remote RAG for the public corpus). Confirmed import paths and call shape:
+  `from haystack_integrations.document_stores.pinecone import PineconeDocumentStore`;
+  `from haystack_integrations.components.retrievers.pinecone import PineconeEmbeddingRetriever`;
+  `from haystack.components.embedders import SentenceTransformersDocumentEmbedder,
+  SentenceTransformersTextEmbedder`; `from haystack.components.writers import DocumentWriter`;
+  `from haystack import Pipeline`. Store:
+  `PineconeDocumentStore(index="...", metric="cosine", dimension=384,
+  spec={"serverless": {"region": "us-east-1", "cloud": "aws"}})` (one namespace per index;
+  `PINECONE_API_KEY` read from env). Indexing pipeline: splitter ->
+  `SentenceTransformersDocumentEmbedder` -> `DocumentWriter(document_store)`, wired with
+  `pipe.connect("embedder", "writer")`. Query pipeline: `SentenceTransformersTextEmbedder` ->
+  `PineconeEmbeddingRetriever(document_store=document_store)` (accepts `top_k`, `filters`), wired
+  `pipe.connect("text_embedder.embedding", "retriever.query_embedding")`. Use the SAME embedding model
+  (384-dim) on both sides so it matches the store dimension. (Validated 2026-06-23,
+  haystack.deepset.ai Pinecone integration page.)
+- DeepEval (RAG eval). Confirmed imports (note `LLMTestCase` is from `deepeval.test_case`, `evaluate`
+  from `deepeval`, NOT from `deepeval.metrics`): `from deepeval.metrics import FaithfulnessMetric,
+  AnswerRelevancyMetric, ContextualPrecisionMetric, ContextualRecallMetric, ContextualRelevancyMetric`;
+  `from deepeval.test_case import LLMTestCase`; `from deepeval import evaluate`. Test case:
+  `LLMTestCase(input=..., actual_output=..., retrieval_context=[...])` (`retrieval_context` is a list
+  of strings; ContextualPrecision/Recall additionally need `expected_output`). Metrics take
+  `threshold` (default 0.5) and `model` (judge). Run via `evaluate(test_cases=[tc], metrics=[m])`, or
+  standalone `m.measure(tc); m.score; m.reason`; in pytest use `assert_test(tc, [m])`
+  (`from deepeval import assert_test`). (Validated 2026-06-23, deepeval.com metrics + RAG-eval docs.)
 - LangGraph / LiteLLM / mem0 / Gradio inherited from Module 2 (no version change here).
 - pytest for the unit layer.
 
@@ -95,9 +117,13 @@ Adds `medassist/rag/__init__.py` and `medassist/rag/embeddings.py`: turn text in
 sentence-transformers and score similarity by meaning.
 
 - [ ] V2.1  `medassist/rag/embeddings.py` exposes `embed(texts: list[str]) -> ndarray` using
-       sentence-transformers `all-MiniLM-L6-v2` (384-dim).
+       sentence-transformers `all-MiniLM-L6-v2` (384-dim):
+       `SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2").encode(texts)` -> float32
+       ndarray of shape `(len(texts), 384)` (use `normalize_embeddings=True` if cosine is wanted
+       directly from the vectors).
 - [ ] V2.2  `cosine_sim(a, b) -> float` returns cosine similarity; related phrases score higher than
-       unrelated ones even with no shared words.
+       unrelated ones even with no shared words. (On L2-normalized vectors this is just the dot
+       product `float(a @ b)`.)
 - [ ] V2.3  test (model loaded or stubbed): a fixture sentence pair scores as expected.
 - [ ] V2.4  manual Gradio check: not user-facing yet; verified by the unit test only this video.
 
@@ -106,8 +132,10 @@ sentence-transformers and score similarity by meaning.
 Adds `medassist/rag/faiss_store.py`: chunk + embed the corpus into a FAISS index and return nearest
 passages.
 
-- [ ] V3.1  `faiss_store.py` exposes `build_index(corpus_dir) -> Index` (chunk, embed, FAISS
-       `IndexFlatIP` with `faiss.normalize_L2`) and `search(index, query, k=5) -> list[dict]`.
+- [ ] V3.1  `faiss_store.py` exposes `build_index(corpus_dir) -> Index` (chunk, embed, then
+       `faiss.normalize_L2(vecs)` in place and `index = faiss.IndexFlatIP(384); index.add(vecs)` so
+       inner product == cosine) and `search(index, query, k=5) -> list[dict]` (normalize the query
+       vector the same way, then `scores, ids = index.search(q, k)`).
 - [ ] V3.2  `search` returns at most k passages, each with source textbook id/title + text.
 - [ ] V3.3  corpus referenced from the course repo `assets/medical_textbooks/`, never copied into
        reference_app/.
@@ -132,10 +160,17 @@ Adds `medassist/rag/retrieve.py` and swaps the agent's keyword `file_search` for
 Adds `medassist/rag/remote.py`: a Haystack indexing + query pipeline backed by Pinecone for the
 public corpus. The privacy line is stated: public references can live remote, PII stays local.
 
-- [ ] V5.1  `rag/remote.py` builds a `PineconeDocumentStore` (cosine, serverless,
-       `PINECONE_API_KEY` from env) and a Haystack indexing pipeline
-       (`SentenceTransformersDocumentEmbedder` + `DocumentWriter`).
-- [ ] V5.2  `remote_retrieve(query, k=5) -> list[dict]` uses `PineconeEmbeddingRetriever`.
+- [ ] V5.1  `rag/remote.py` builds a `PineconeDocumentStore(index=..., metric="cosine",
+       dimension=384, spec={"serverless": {"region": "us-east-1", "cloud": "aws"}})` (from
+       `haystack_integrations.document_stores.pinecone`; `PINECONE_API_KEY` from env) and a Haystack
+       indexing `Pipeline`: splitter -> `SentenceTransformersDocumentEmbedder` (same
+       `all-MiniLM-L6-v2`, 384-dim) -> `DocumentWriter(document_store)`, wired
+       `pipe.connect("embedder", "writer")`.
+- [ ] V5.2  `remote_retrieve(query, k=5) -> list[dict]` uses a query `Pipeline` of
+       `SentenceTransformersTextEmbedder` ->
+       `PineconeEmbeddingRetriever(document_store=document_store)` (from
+       `haystack_integrations.components.retrievers.pinecone`; pass `top_k=k`), wired
+       `pipe.connect("text_embedder.embedding", "retriever.query_embedding")`.
 - [ ] V5.3  `config` selects retrieval source (local FAISS vs remote Pinecone) for the public corpus.
 - [ ] V5.4  test (Pinecone + Haystack mocked): the query pipeline returns fixture passages; no live
        calls.
@@ -173,11 +208,16 @@ Adds `medassist/rag/eval.py` and a DeepEval test layer. This video's done-criter
 manual: the RAG is scored on real metrics.
 
 - [ ] V8.1  `rag/eval.py` exposes `run_eval(cases) -> report` using DeepEval metrics
-       `FaithfulnessMetric`, `AnswerRelevancyMetric`, `ContextualPrecisionMetric`,
-       `ContextualRecallMetric` over `LLMTestCase(input, actual_output, retrieval_context)`.
+       (`from deepeval.metrics import FaithfulnessMetric, AnswerRelevancyMetric,
+       ContextualPrecisionMetric, ContextualRecallMetric`) over
+       `LLMTestCase(input=..., actual_output=..., retrieval_context=[...])`
+       (`from deepeval.test_case import LLMTestCase`; ContextualPrecision/Recall also need
+       `expected_output`), each metric constructed with a `threshold` and a judge `model`.
 - [ ] V8.2  a fixture medical question set lives under `tests/eval/` with expected contexts.
 - [ ] V8.3  `tests/eval/test_rag_deepeval.py` runs the metrics and asserts each meets its threshold
-       (the eval-judge model mocked/stubbed so the unit layer makes no live calls).
+       via `assert_test(test_case, [metric])` (`from deepeval import assert_test`), or
+       `evaluate(test_cases=..., metrics=...)` for a batch report; the eval-judge model is
+       mocked/stubbed so the unit layer makes no live calls.
 - [ ] V8.4  the report records per-metric scores per question (faithfulness, relevancy, precision,
        recall).
 

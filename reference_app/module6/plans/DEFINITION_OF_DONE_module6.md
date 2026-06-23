@@ -40,12 +40,23 @@ Paths are relative to `reference_app/module6/`. "test" items live under `tests/`
 ## Stack (web-validated 2026-06-23, this slice)
 
 - LangGraph subagents pattern (validated): the chatbot (a `create_react_agent` / `build_agent`)
-  calls the researcher (another `create_react_agent`) AS A TOOL. `langgraph-supervisor`
-  (`create_supervisor`, `create_handoff_tool`) exists, but Module 6 uses the simpler agent-as-tool
-  shape (wrap the researcher in a `tool_spec` the chatbot delegates to) to match the outline's
-  "expose the researcher as a single tool". Source: LangGraph multi-agent / subagents docs.
-- Typed handoff contract: Pydantic models (or dataclasses) for the request the chatbot passes and the
-  structured cited brief the researcher returns.
+  calls the researcher (another `create_react_agent`) AS A TOOL. The current subagents shape wraps
+  the researcher in a `@tool`-decorated function whose body calls the researcher agent with
+  `researcher.invoke({"messages": [{"role": "user", "content": query}]})` and returns
+  `result["messages"][-1].content` to the chatbot. Subagents are stateless by default (fresh state
+  per `invoke`, clean context window), which is exactly the context-isolation Module 6 wants.
+  `langgraph-supervisor` (`create_supervisor`, `create_handoff_tool` -> the supervisor passes the
+  conversation history to the destination agent) exists for full supervisor topologies, but Module 6
+  uses the simpler agent-as-tool shape (wrap the researcher in a `tool_spec` the chatbot delegates
+  to) to match the outline's "expose the researcher as a single tool". Sources: LangChain subagents
+  docs (https://docs.langchain.com/oss/python/langchain/multi-agent/subagents); langgraph-supervisor
+  (https://github.com/langchain-ai/langgraph-supervisor-py).
+- Typed handoff contract (validated, Pydantic v2): `ResearchRequest` and `ResearchBrief` subclass
+  `pydantic.BaseModel`. The chatbot builds a `ResearchRequest`, serializes it to dict with
+  `model_dump()` (or `model_dump(mode="json")` for JSON-safe types) before handing off; the
+  researcher returns a `ResearchBrief` parsed via `ResearchBrief.model_validate(...)`, which raises
+  `pydantic.ValidationError` on a malformed brief so it is rejected, not silently used. Source:
+  Pydantic v2 docs (https://pydantic.dev/docs/validation/latest/concepts/models/).
 - LiteLLM / mem0 / RAG / guardrails / observability / budget inherited from Modules 2-5 (no version
   change here). pytest for the unit layer.
 
@@ -102,9 +113,11 @@ Adds `medassist/agents/contract.py`: the typed boundary between the chatbot and 
 before any wiring (request in, brief out).
 
 - [ ] V3.1  `agents/contract.py` defines `ResearchRequest` (what the chatbot passes) and
-       `ResearchBrief` (what the researcher returns: synthesized text + citations), as typed models.
+       `ResearchBrief` (what the researcher returns: synthesized text + citations) as Pydantic v2
+       `BaseModel` subclasses.
 - [ ] V3.2  the contract is documented (fields + meaning); both agents will use it by exact name.
-- [ ] V3.3  test: the models validate a well-formed request/brief and reject a malformed one.
+- [ ] V3.3  test: `model_validate` accepts a well-formed request/brief and raises
+       `pydantic.ValidationError` on a malformed one (missing required field / wrong type).
 
 ### Video 4 - researcher-in-isolation  (adds: the standalone researcher agent)
 
@@ -126,7 +139,10 @@ Exposes the researcher to the chatbot as a single tool, so the conversational ag
 calls the researcher only when needed, folding the returned brief into its reply.
 
 - [ ] V5.1  `agents/medassist.py` registers `delegate_to_researcher` (via `tool_spec`) on the chatbot
-       agent; the tool calls `researcher.research` and returns the brief.
+       agent; the tool is the agent-as-tool wrapper -> its body calls `researcher.research` (which
+       internally calls `researcher.invoke({"messages": [...]})`) and returns the `ResearchBrief`.
+       The researcher runs stateless per call (clean context window), so the chatbot's context does
+       not bloat.
 - [ ] V5.2  the chatbot weaves the brief (with citations) into its conversational answer.
 - [ ] V5.3  test (researcher mocked): a deep question triggers the delegate tool and the answer
        includes the brief's citations.
@@ -147,8 +163,10 @@ ended ones go to the researcher - tuned so simple chats are not slowed.
 Makes the chatbot pass a structured `ResearchRequest` and the researcher return a structured
 `ResearchBrief`, so the two agents exchange typed data, not loose prose.
 
-- [ ] V7.1  the delegate path constructs a `ResearchRequest` and consumes a `ResearchBrief` (no
-       free-text handoff); a malformed brief is rejected, not silently used.
+- [ ] V7.1  the delegate path constructs a `ResearchRequest` (serialized with `model_dump()` across
+       the boundary) and consumes a `ResearchBrief` parsed via `ResearchBrief.model_validate(...)`
+       (no free-text handoff); a malformed brief raises `pydantic.ValidationError` and is rejected,
+       not silently used.
 - [ ] V7.2  test: a typed round-trip works; a contract violation raises/handles cleanly.
 - [ ] V7.3  manual Gradio check: the brief's citations show in the chatbot's answer (structured data
        survived the handoff).
