@@ -1,0 +1,32 @@
+%% chatbot_vs_agent_loop
+%% Side by side: a chatbot is one call and a stop; an agent is the same model
+%% placed in a reason-act-observe loop with a done condition and a max steps cap.
+flowchart TB
+    subgraph CHATBOT["CHATBOT (Module 1): one call, then stop"]
+        direction TB
+        cu["User message"] --> cm["Model"]
+        cm --> ca["Answer"]
+        ca --> cs(["STOP"])
+    end
+
+    subgraph AGENT["AGENT (Module 2): a model in a loop"]
+        direction TB
+        au["User message"] --> ar["Model reasons"]
+        ar --> ad{"Need to act?"}
+        ad -- "YES" --> aact["Act: call a tool<br/>web_search / file_search"]
+        aact --> aobs["Observe the result"]
+        aobs -- "feed result back" --> ar
+        ad -- "NO" --> afin["Final answer"]
+        afin --> astop(["STOP: done condition"])
+        cap["Guard: max steps cap<br/>so it cannot loop forever"] -. limits .-> ad
+    end
+
+    note["With no tools wired in yet, the loop can only talk to itself.<br/>That is what Video 2 builds; Video 3 gives it hands."]
+    AGENT -.-> note
+
+    classDef stopNode fill:#fde2e2,stroke:#c0392b,color:#7b241c;
+    classDef guardNode fill:#fff3cd,stroke:#b8860b,color:#7d6608;
+    classDef noteNode fill:#eef6fb,stroke:#5499c7,color:#1b4f72;
+    class cs,astop stopNode;
+    class cap guardNode;
+    class note noteNode;
