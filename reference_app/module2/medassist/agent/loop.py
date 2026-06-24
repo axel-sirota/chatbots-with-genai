@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 
+from medassist.agent.hardening import safe_tool
 from medassist.llm import client
 from medassist.memory import conversation
 from medassist.tools import file_search as file_search_mod
@@ -56,7 +57,8 @@ def _run_tool(name: str, arguments: str) -> str:
         kwargs = json.loads(arguments) if arguments else {}
     except json.JSONDecodeError:
         kwargs = {}
-    result = fn(**kwargs)
+    # video 10: a raising tool must not crash the run - wrap it so it returns a clean error string.
+    result = safe_tool(fn)(**kwargs)
     return json.dumps(result) if not isinstance(result, str) else result
 
 
