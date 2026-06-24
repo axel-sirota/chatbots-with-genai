@@ -32,3 +32,36 @@ def chat(messages: list[dict]) -> str:
         messages=messages,
     )
     return response.choices[0].message.content
+
+
+def chat_with_tools(messages: list[dict], tools: list[dict]) -> dict:
+    """Send messages plus tool schemas; return the raw assistant message.
+
+    Video 3 needs the model to be ABLE to request a tool, so the hand loop can detect it. This
+    returns the assistant message as a dict with "content" and optional "tool_calls" (each
+    {"id", "name", "arguments"}), so the loop can dispatch. chat() above stays text-only.
+    """
+    settings = get_settings()
+    if not settings.openai_api_key:
+        raise RuntimeError(
+            "OPENAI_API_KEY is not set. Copy .env.example to .env and fill it in, "
+            "or export OPENAI_API_KEY before running MedAssist."
+        )
+
+    client = OpenAI(api_key=settings.openai_api_key)
+    response = client.chat.completions.create(
+        model=settings.model_id,
+        messages=messages,
+        tools=tools,
+    )
+    msg = response.choices[0].message
+    tool_calls = []
+    for call in msg.tool_calls or []:
+        tool_calls.append(
+            {
+                "id": call.id,
+                "name": call.function.name,
+                "arguments": call.function.arguments,
+            }
+        )
+    return {"content": msg.content or "", "tool_calls": tool_calls}

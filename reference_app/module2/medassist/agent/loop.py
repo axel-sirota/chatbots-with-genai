@@ -1,48 +1,80 @@
 """medassist.agent.loop - the hand-rolled reason-act-observe loop.
 
-Video 2 builds the agent mechanic by hand: a model placed in a while loop that keeps running until
-it decides it is done or a hard step cap is hit. This is deliberately simple and a little clunky;
-video 5 replaces it with a LangGraph react agent. We keep loop.py as the teaching reference.
-
-In video 2 there are no tools yet: each step calls the model with the running messages and the loop
-stops when the model returns a normal answer (no tool request) or max_steps is reached. Videos 3-4
-add tool detection and dispatch on top of this same loop shape.
+Video 2 built the bare loop (model calls itself until done or a step cap). Video 3 gives the loop
+HANDS: it exposes a tool (web_search) to the model, detects when the model asks to call it, runs the
+real Module 1 function, feeds the result back, and loops. Video 4 adds a second tool and lets the
+model choose. Video 5 replaces this whole file with a LangGraph react agent; loop.py stays as the
+teaching reference.
 """
 
 from __future__ import annotations
 
+import json
+
 from medassist.llm import client
 from medassist.memory import conversation
+from medassist.tools import web_search as web_search_mod
+from medassist.tools.schemas import tool_spec
 
 # Default safety cap so the loop can never run forever.
 DEFAULT_MAX_STEPS = 6
+
+# The tools the loop exposes to the model, by exact Module 1 name. Video 4 adds file_search here.
+TOOLS = {
+    "web_search": web_search_mod.web_search,
+}
+
+
+def _tool_specs() -> list[dict]:
+    """Build the model tool schemas for every registered tool."""
+    return [tool_spec(fn) for fn in TOOLS.values()]
+
+
+def _run_tool(name: str, arguments: str) -> str:
+    """Execute a tool call by exact name and return a string result.
+
+    arguments is the JSON string the model produced. An unknown tool is reported cleanly rather
+    than crashing the loop (this matters more in video 4 with multiple tools).
+    """
+    fn = TOOLS.get(name)
+    if fn is None:
+        return f"Error: unknown tool '{name}'."
+    try:
+        kwargs = json.loads(arguments) if arguments else {}
+    except json.JSONDecodeError:
+        kwargs = {}
+    result = fn(**kwargs)
+    return json.dumps(result) if not isinstance(result, str) else result
 
 
 def run_loop(user_message: str, max_steps: int = DEFAULT_MAX_STEPS) -> str:
     """Run the agent loop for one user message and return the final answer.
 
-    The model is called repeatedly with the growing messages list. Each step, if the model returns
-    a plain answer the loop is done; otherwise it would act on a tool (added in video 3) and loop
-    again. A hard max_steps cap guarantees termination.
+    Each step the model is called WITH the tool schemas. If it requests a tool, the loop runs the
+    tool, appends the result, and loops. If it returns a plain answer, the loop is done. A hard
+    max_steps cap guarantees termination.
     """
     messages = conversation.new_conversation()
     conversation.add_user(messages, user_message)
 
     last = ""
     for _ in range(max_steps):
-        reply = client.chat(messages)
-        last = reply
-        conversation.add_assistant(messages, reply)
-        if _is_done(reply):
-            return reply
-    # Hit the cap without a clean stop: return the best we have.
+        msg = client.chat_with_tools(messages, _tool_specs())
+        last = msg["content"]
+
+        if not msg["tool_calls"]:
+            # plain answer -> done
+            conversation.add_assistant(messages, msg["content"])
+            return msg["content"]
+
+        # record the assistant's tool request, then run each tool and feed results back
+        messages.append(
+            {"role": "assistant", "content": msg["content"], "tool_calls_raw": msg["tool_calls"]}
+        )
+        for call in msg["tool_calls"]:
+            result = _run_tool(call["name"], call["arguments"])
+            messages.append(
+                {"role": "user", "content": f"[tool:{call['name']}] {result}"}
+            )
+
     return last
-
-
-def _is_done(reply: str) -> bool:
-    """Stop condition for video 2: a plain text answer (no tool request) means done.
-
-    Videos 3-4 extend this to recognize tool-call requests and keep looping; for now any reply that
-    is not an empty string ends the loop after one model turn.
-    """
-    return bool(reply and reply.strip())
