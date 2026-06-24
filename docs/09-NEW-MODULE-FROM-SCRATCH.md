@@ -14,25 +14,28 @@ The build half is still UNPROVEN end to end; read the caveat in
   SOURCE DESIGN                         new_version/plans/MedAssist_Module_2.md   (already exists)
        |
        v
-  [0] PRECONDITIONS         manifest committed + engines committed + corpus + scaffold + clean git
+  [0] DoD (THE SPINE)       /iterative-app-building 2  -> reference_app/module2/plans/DEFINITION_OF_DONE_module2.md
+       |                   inherits module 1 DoD rollup (M1-I) by exact name; HUMAN GATE: approve DoD
+       v
+  [0b] PRECONDITIONS        DoD exists + manifest committed + engines committed + corpus + scaffold + clean git
        |
        v
-  [1] CONFIRM VIDEO LIST    -------- HUMAN GATE 1 -------- (you ratify the videos)
+  [1] CONFIRM VIDEO LIST    -------- HUMAN GATE 1 -------- (you ratify the videos; must MATCH the DoD)
        |
        v
   [2] RESEARCH             one worktree per video (worktree.sh, HEAD-based), batches of 3
        |                   each agent: /run-research-video K  ->  /verify-research K  (loop to PASS)
-       |                   commit plans/module2/video_K.md on its wf branch
+       |                   reads the DoD; commit plans/module2/video_K.md on its wf branch
        v
   [3] MERGE + AUDIT         orchestrator merges disjoint plan files to main
        |                   continuity chain holds (K in == K-1 out) + AI-tells clean
        |                   write plans/module2/INDEX.md (research [x] verified [x])
        v
   [4] CARDS                 /workflow-plan 2   -------- HUMAN GATE 2 -------- (you approve cards)
-       |                   emits tasks/video_K.card.yaml + transitions/video_K.md + INDEX update
+       |                   validates cards against the DoD; emits tasks/*.card.yaml + transitions/*.md
        v
   [5] BUILD                 /build-module 2  ->  /workflow-execute (worktree per video, blanket-go
-       |                   /build-video K, master is sole merger to the feature branch)
+       |                   /build-video K checks this video's DoD V-rows; master merges to feature branch)
        v
   [6] DIAGRAMS + AUDIT     /build-diagrams 2, reconcile, adversarial module audit
        |
@@ -40,21 +43,26 @@ The build half is still UNPROVEN end to end; read the caveat in
   DONE                      module_2/video_K/before+after full + runnable, spine byte-identical
 ```
 
-Phases [1]-[3] are the PROVEN research half. Phase [4] is the planner. Phases [5]-[6] are the build
-half (UNPROVEN; expect a shakeout).
+Phase [0] writes the DoD spine (done for all 9 modules). Phases [1]-[3] are the PROVEN research half.
+Phase [4] is the planner. Phases [5]-[6] are the build half (UNPROVEN; expect a shakeout). Every
+phase from [1] on is pinned to the DoD as a hard gate.
 
 ## Step 0 - Preconditions (do not skip)
 
 These are the exact things that, when missing, caused the Module 1 failures (see
-[08-LESSONS-LEARNED.md](08-LESSONS-LEARNED.md)). All five must be true before any agent runs:
+[08-LESSONS-LEARNED.md](08-LESSONS-LEARNED.md)). All six must be true before any agent runs:
 
 ```
+[ ] DoD exists (the spine)          ls reference_app/module2/plans/DEFINITION_OF_DONE_module2.md
 [ ] manifest committed on main      ls plans/CORE_TECHNOLOGIES_AND_DECISIONS.md   (and git-tracked)
 [ ] engines committed on main       run-research-video, verify-research, build-video, etc. tracked
 [ ] corpus present                  assets/medical_textbooks/  (gitignored; only needed for RAG videos)
 [ ] git is clean                    only main; no leftover wf/ worktrees or wf/module_* branches
 [ ] source design exists            new_version/plans/MedAssist_Module_2.md
 ```
+
+If the DoD is missing, run `/iterative-app-building 2` first (it inherits Module 1's DoD rollup). The
+DoD is the spine; research, workflow-plan, and build all refuse to run without it.
 
 Why "committed on main" matters: every research worktree is a fresh checkout of committed `main`
 HEAD. Anything sitting uncommitted in your working tree is INVISIBLE to the agents. For Module 1
@@ -215,12 +223,14 @@ re-running that one video in its worktree, then re-reconcile and re-audit.
 ## The one-page command sequence (copy-paste order)
 
 ```
-# preconditions: confirm clean git, manifest + engines committed on main
-/run-research-module 2          # GATE 1 (confirm videos) -> research + verify every video
-                                #   (one worktree per video via worktree.sh, batches of 3)
+# preconditions: confirm clean git, DoD + manifest + engines committed on main
+/iterative-app-building 2       # SPINE: write reference_app/module2/plans/DEFINITION_OF_DONE_module2.md
+                                #   (inherits module 1 DoD rollup; approve the DoD)
+/run-research-module 2          # GATE 1 (confirm videos, must match DoD) -> research + verify every video
+                                #   reads the DoD; one worktree per video via worktree.sh, batches of 3
                                 # -> merge plans to main -> write plans/module2/INDEX.md
-/workflow-plan 2                # GATE 2 (approve cards) -> tasks/*.card.yaml + transitions/*.md
-/build-module 2                 # build swarm -> /workflow-execute -> master merges to feature branch
+/workflow-plan 2                # GATE 2 (approve cards) -> validates cards vs DoD -> tasks/*.card.yaml + transitions/*.md
+/build-module 2                 # build swarm -> /workflow-execute -> /build-video checks DoD V-rows -> master merges
 /build-diagrams 2               # fill the .mmd diagrams
                                 # -> module reconcile + adversarial audit -> done
 ```

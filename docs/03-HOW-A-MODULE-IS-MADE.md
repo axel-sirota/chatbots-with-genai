@@ -11,24 +11,31 @@ just ran it; where the build phase is concerned, read the caveat in
 
 See `diagrams/pipeline.mmd` for the whole flow on one page.
 
-## Step 0 - Inputs exist
+## Step 0 - Inputs exist (the DoD is the spine)
 
-Confirm the five inputs from [00-OVERVIEW.md](00-OVERVIEW.md):
+Confirm the six inputs from [00-OVERVIEW.md](00-OVERVIEW.md):
 
-1. Source design `new_version/plans/MedAssist_Module_<N>.md` exists.
-2. Manifest `plans/CORE_TECHNOLOGIES_AND_DECISIONS.md` exists AND is committed on `main`.
-3. Corpus present under `assets/medical_textbooks/` (gitignored).
-4. Scaffold `module_<N>/video_<K>/...` exists.
-5. The engine commands are committed on `main` (worktrees inherit only committed HEAD).
+1. DoD (spine) `reference_app/module<N>/plans/DEFINITION_OF_DONE_module<N>.md` exists. Research,
+   workflow-plan, and build all read it as a HARD GATE and refuse to run without it. Written by
+   `/iterative-app-building N` (for N>1 it inherits module N-1's DoD rollup, DoD-to-DoD).
+2. Source design `new_version/plans/MedAssist_Module_<N>.md` exists.
+3. Manifest `plans/CORE_TECHNOLOGIES_AND_DECISIONS.md` exists AND is committed on `main`.
+4. Corpus present under `assets/medical_textbooks/` (gitignored).
+5. Scaffold `module_<N>/video_<K>/...` exists.
+6. The engine commands are committed on `main` (worktrees inherit only committed HEAD).
 
-If the manifest does not exist, run `/init-course` first; every engine command hard-stops without
-it. This is not optional bookkeeping; it is a precondition.
+If the DoD does not exist, run `/iterative-app-building N` first. If the manifest does not exist, run
+`/init-course` first; every engine command hard-stops without these. These are not optional
+bookkeeping; they are preconditions.
 
-## Step 1 - Confirm the video list (HUMAN GATE 1)
+## Step 1 - Confirm the video list (HUMAN GATE 1, matched against the DoD)
 
-Derive the ordered video list from the source design and confirm it. Video counts per module are NOT
-fixed in advance; derive them. For each video record: id (`m<N>-v<K>`), slug, the concept it teaches,
-`app_artifact_in`, `app_artifact_out`, and which of `{app, notebooks, slides}` it uses.
+Derive the ordered video list from the DoD (authoritative) and confirm it. The DoD's by-video summary
+table is the source of truth for the video list, titles, NO-APP-DELTA flags, and the continuity chain;
+cross-check the source design and flag any disagreement (the DoD wins). Video counts per module are
+NOT fixed in advance; take them from the DoD. For each video record: id (`m<N>-v<K>`), slug, the
+concept it teaches, `app_artifact_in`, `app_artifact_out`, and which of `{app, notebooks, slides}` it
+uses. The list must MATCH the DoD; a mismatch stops the phase to reconcile.
 
 Module 1's confirmed list:
 

@@ -10,39 +10,53 @@ first demo video.
 The instructor records on camera. For each video the instructor presents concept slides, explains
 the concept in a notebook (filling code cells live), then builds the next slice of the app live.
 
-## The three phases
+## The DoD spine, then the phases
 
-Producing a module is three phases, in order. See `diagrams/pipeline.mmd`.
+The per-module Definition of Done is the SPINE. It is written FIRST and every downstream phase is
+pinned to it: research, workflow-plan, and build each READ it as a HARD GATE (they refuse to run if
+it is missing, and stop to reconcile if their video list or app_artifact in/out disagree with it).
+See `diagrams/pipeline.mmd`.
 
 ```
-RESEARCH  ->  AUDIT  ->  BUILD
+DoD (SPINE)            ->  RESEARCH  ->  AUDIT  ->  CARDS          ->  BUILD
+/iterative-app-building    /run-research-module  /audit  /workflow-plan  /build-module
+DEFINITION_OF_DONE_N       reads the DoD                  reads the DoD   checks V-rows
 ```
 
-- RESEARCH produces a per-video build plan (`plans/module<N>/video_<K>.md`) for every video. Each
-  plan is a cell-by-cell specification: the slide content, the concept notebook cell by cell, the
-  exact app delta in and out. It is rich enough that the build phase fills it without inventing.
+- DoD: `/iterative-app-building N` writes the by-video Definition of Done at
+  `reference_app/module<N>/plans/DEFINITION_OF_DONE_module<N>.md`. For N>1 it inherits module N-1's
+  DoD rollup (M<N-1>-I) by exact name, so Module N builds ON TOP of Module N-1 (DoD-to-DoD).
+- RESEARCH produces a per-video build plan (`plans/module<N>/video_<K>.md`) for every video, reading
+  the DoD as the authoritative video list + continuity chain. Each plan is a cell-by-cell
+  specification: the slide content, the concept notebook cell by cell, the exact app delta in and out.
 - AUDIT gates the research: each plan must PASS `/verify-research`, the continuity chain must hold
   across all videos, and the AI-tells scan must be clean. The module status index
   (`plans/module<N>/INDEX.md`) records what passed.
-- BUILD turns the plans into artifacts: the before/after app, the concept notebook (unsolved and
-  solved), and the slides, under `module_<N>/video_<K>/`.
+- CARDS: `/workflow-plan N` validates the per-video plans against the DoD and emits the build cards.
+- BUILD turns the plans into artifacts (the before/after app, the concept notebook unsolved and
+  solved, and the slides, under `module_<N>/video_<K>/`), with `/build-module` and `/build-video`
+  checking each video's DoD V-rows as the build acceptance criteria.
 
-This handbook documents all three, but be honest about maturity: RESEARCH is proven, AUDIT is
-proven for the gate and reconcile, BUILD has not been run end to end yet (see
-[06-WORKFLOW-BUILD.md](06-WORKFLOW-BUILD.md)).
+This handbook documents all of it, but be honest about maturity: DoD is written for all 9 modules,
+RESEARCH is proven, AUDIT is proven for the gate and reconcile, BUILD has not been run end to end yet
+(see [06-WORKFLOW-BUILD.md](06-WORKFLOW-BUILD.md)).
 
-## The five inputs a module needs
+## The six inputs a module needs
 
-Before a module can be researched, five things must exist:
+Before a module can be researched, six things must exist:
 
-1. Source design - `new_version/plans/MedAssist_Module_<N>.md`. The high-level, human-authored
+1. DoD (the spine) - `reference_app/module<N>/plans/DEFINITION_OF_DONE_module<N>.md`. The by-video
+   Definition of Done. Research, workflow-plan, and build all read it as a hard gate and refuse to run
+   if it is missing. Written by `/iterative-app-building N`.
+2. Source design - `new_version/plans/MedAssist_Module_<N>.md`. The high-level, human-authored
    per-video spec (description, what it teaches, before, after, learning objective).
-2. Manifest - `plans/CORE_TECHNOLOGIES_AND_DECISIONS.md`. The course-wide decisions: audience,
+3. Manifest - `plans/CORE_TECHNOLOGIES_AND_DECISIONS.md`. The course-wide decisions: audience,
    stack, the corpus, the continuity rules, the AI-tells rule. Every engine command reads this
    first and hard-stops if it is missing.
-3. Corpus - `assets/medical_textbooks/` (gitignored). The shared medical text the RAG videos use.
-4. Scaffold - the empty `module_<N>/video_<K>/{before,after}/...` folder tree.
-5. A confirmed video list - the ordered set of videos for the module (human gate 1).
+4. Corpus - `assets/medical_textbooks/` (gitignored). The shared medical text the RAG videos use.
+5. Scaffold - the empty `module_<N>/video_<K>/{before,after}/...` folder tree.
+6. A confirmed video list - the ordered set of videos for the module (human gate 1), matched against
+   the DoD.
 
 ## The continuity spine
 

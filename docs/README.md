@@ -1,10 +1,14 @@
 # MedAssist Course Production Docs
 
 These docs describe the PROCESS for producing the MedAssist course: how a module goes from a
-high-level source design to finished before/after artifacts, through three phases:
+high-level source design to finished before/after artifacts. The per-module Definition of Done is the
+SPINE: it is written first and every downstream phase is pinned to it (a hard gate - each phase
+refuses to run if the DoD is missing).
 
 ```
-RESEARCH  ->  AUDIT  ->  BUILD
+DoD (SPINE)            RESEARCH        AUDIT       CARDS            BUILD
+/iterative-app-building ->  /run-research-module -> /audit -> /workflow-plan -> /build-module
+DEFINITION_OF_DONE_N       reads the DoD                     reads the DoD     checks V-rows
 ```
 
 This is the operational handbook. It is not the course content itself (that lives in `plans/` and
@@ -13,7 +17,7 @@ want to understand why the pipeline is shaped the way it is.
 
 ## Read order
 
-1. [00-OVERVIEW.md](00-OVERVIEW.md) - the big picture: one app, built incrementally, three phases.
+1. [00-OVERVIEW.md](00-OVERVIEW.md) - the big picture: one app, built incrementally, the DoD spine.
 2. [01-REPO-STRUCTURE.md](01-REPO-STRUCTURE.md) - the structure of the repo for recording: every
    canonical path and the rules that govern it.
 3. [02-SKELETON-STRATEGY.md](02-SKELETON-STRATEGY.md) - our skeleton strategy: scaffold-first,
@@ -30,9 +34,10 @@ want to understand why the pipeline is shaped the way it is.
 10. [09-NEW-MODULE-FROM-SCRATCH.md](09-NEW-MODULE-FROM-SCRATCH.md) - the copy-paste runbook for
     taking a brand-new module (Module 2 worked example) from nothing to built, with the
     `/workflow-plan` deep-dive and the one-page command sequence.
-11. [10-REFERENCE-APP-MODEL.md](10-REFERENCE-APP-MODEL.md) - CURRENT build model: per-module
-    Definition of Done, build the real app sequentially, then slice the course videos from it.
-    Supersedes the build half of docs 03 and 06.
+11. [10-REFERENCE-APP-MODEL.md](10-REFERENCE-APP-MODEL.md) - CURRENT build model and the DoD-spine
+    pipeline: the per-module Definition of Done is written first, research / workflow-plan / build all
+    read it as a hard gate, then the real app is built sequentially and the course videos are sliced
+    from it. Supersedes the build half of docs 03 and 06.
 
 ## Diagrams
 

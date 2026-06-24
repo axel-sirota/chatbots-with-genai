@@ -1,10 +1,14 @@
 flowchart TD
-    SD[Source design<br/>new_version/plans/MedAssist_Module_N.md] --> MAN[Manifest<br/>plans/CORE_TECHNOLOGIES_AND_DECISIONS.md]
-    COR[Corpus<br/>assets/medical_textbooks/] --> MAN
+    SD[Source design<br/>new_version/plans/MedAssist_Module_N.md] --> DOD
+    COR[Corpus<br/>assets/medical_textbooks/] --> MAN[Manifest<br/>plans/CORE_TECHNOLOGIES_AND_DECISIONS.md]
+
+    DOD[SPINE: DoD<br/>iterative-app-building N<br/>DEFINITION_OF_DONE_module_N.md] --> MAN
+    DOD -. hard gate, read by .-> R
+    DOD -. hard gate, read by .-> B
 
     MAN --> R
 
-    subgraph R[PHASE 1: RESEARCH]
+    subgraph R[PHASE 1: RESEARCH - reads the DoD]
         R1[/run-research-module N/] --> R2[one worktree per video<br/>worktree.sh up]
         R2 --> R3[/run-research-video K/<br/>5 research cycles]
         R3 --> R4[/verify-research K/<br/>14 checks]
@@ -21,10 +25,10 @@ flowchart TD
 
     A --> B
 
-    subgraph B[PHASE 3: BUILD]
-        B1[/workflow-plan N<br/>cards, GATE 2/] --> B2[load_wave validate<br/>overlaps == empty]
+    subgraph B[PHASE 3: BUILD - reads the DoD]
+        B1[/workflow-plan N<br/>cards validated vs DoD, GATE 2/] --> B2[load_wave validate<br/>overlaps == empty]
         B2 --> B3[/build-module N/]
-        B3 --> B4[/workflow-execute swarm<br/>build-video per worktree]
+        B3 --> B4[/workflow-execute swarm<br/>build-video checks DoD V-rows]
         B4 --> B5[/build-diagrams/]
         B5 --> B6[module reconcile + audit]
     end
