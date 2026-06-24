@@ -1,8 +1,8 @@
-"""Light smoke test for the Module 1 call layer (video 2: first-call-automation).
+"""Light smoke test for the LiteLLM call layer (video 6: litellm-provider-swap).
 
-This is an educational reference app: the real proof is the app RUNNING with a real key (manual
-check). These are just a couple of smoke checks so the package does not silently break. OpenAI is
-mocked - no live calls here.
+Educational app: real proof is the app running. These confirm chat() routes through
+litellm.completion with the config model string, and that swapping the provider is a config-only
+change. litellm is mocked - no live calls.
 """
 
 from __future__ import annotations
@@ -13,18 +13,23 @@ from medassist.config import get_settings
 from medassist.llm import client
 
 
-def test_settings_default_model(monkeypatch):
-    """get_settings() returns the manifest model id by default."""
+def test_settings_default_is_litellm_string(monkeypatch):
+    """V6.2: the default model id is a LiteLLM provider-prefixed string."""
     monkeypatch.delenv("MEDASSIST_MODEL_ID", raising=False)
-    assert get_settings().model_id == "gpt-4o-mini"
+    assert get_settings().model_id == "openai/gpt-4o-mini"
 
 
-def test_chat_smoke(monkeypatch):
-    """chat() sends the messages and returns the reply text (OpenAI mocked)."""
-    monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
-    fake = MagicMock()
-    fake.chat.completions.create.return_value.choices = [
-        MagicMock(message=MagicMock(content="Hi from MedAssist."))
-    ]
-    with patch.object(client, "OpenAI", return_value=fake):
-        assert client.chat([{"role": "user", "content": "hi"}]) == "Hi from MedAssist."
+def _mock_completion(text="ok"):
+    resp = MagicMock()
+    resp.choices = [MagicMock(message=MagicMock(content=text, tool_calls=None))]
+    return resp
+
+
+def test_chat_routes_through_litellm_with_config_model(monkeypatch):
+    """V6.1/V6.3: chat() calls litellm.completion with the config model string and returns text."""
+    monkeypatch.setenv("MEDASSIST_MODEL_ID", "anthropic/claude-sonnet-4-6")
+    with patch.object(client, "completion", return_value=_mock_completion("Hi.")) as comp:
+        out = client.chat([{"role": "user", "content": "hi"}])
+    assert out == "Hi."
+    _, kwargs = comp.call_args
+    assert kwargs["model"] == "anthropic/claude-sonnet-4-6"  # provider swap is config-only

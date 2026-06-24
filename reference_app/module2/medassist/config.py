@@ -9,8 +9,10 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 
-# The course manifest model id. Overridable via MEDASSIST_MODEL_ID for local experiments.
-DEFAULT_MODEL_ID = "gpt-4o-mini"
+# The course manifest model, as a LiteLLM model string (provider-prefixed). Module 2 routes every
+# call through LiteLLM, so swapping provider is just changing this string (openai/..., anthropic/...,
+# bedrock/...). Overridable via MEDASSIST_MODEL_ID. (Module 1 used the bare "gpt-4o-mini" form.)
+DEFAULT_MODEL_ID = "openai/gpt-4o-mini"
 
 
 @dataclass(frozen=True)

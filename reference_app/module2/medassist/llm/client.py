@@ -1,62 +1,41 @@
-"""medassist.llm.client - the OpenAI call layer.
+"""medassist.llm.client - the model call layer (LiteLLM from Module 2 video 6 on).
 
-Module 1's whole "brain" is one function: chat(messages) -> str. It turns a list of chat messages
-into a single reply string via the OpenAI Chat Completions API. Later modules swap this for LiteLLM
-(provider-agnostic) and wrap it in an agent loop; the chat(messages) -> str contract stays.
+Module 1 called OpenAI directly. Video 6 routes every model call through LiteLLM so the provider is
+just a string: completion(model="openai/gpt-4o-mini", ...). Swapping to "anthropic/..." or
+"bedrock/..." is a config-only change, no code edit. The chat(messages) -> str contract is unchanged
+from Module 1, so everything built on top of it (the loop, the graph) keeps working.
 """
 
 from __future__ import annotations
 
-from openai import OpenAI
+from litellm import completion
 
 from medassist.config import get_settings
 
 
 def chat(messages: list[dict]) -> str:
-    """Send a messages list to the model and return the reply text.
+    """Send a messages list to the model via LiteLLM and return the reply text.
 
-    messages is a list of {"role": ..., "content": ...} dicts (the OpenAI chat format). The model
-    id comes from config.get_settings(), not a hardcoded literal, so the whole app retargets by
-    config. Raises a clear error if the OpenAI API key is missing.
+    The model string comes from config.get_settings() (default openai/gpt-4o-mini). LiteLLM reads
+    the provider API key from the environment (OPENAI_API_KEY for openai/...). Same signature and
+    return type as the Module 1 chat().
     """
     settings = get_settings()
-    if not settings.openai_api_key:
-        raise RuntimeError(
-            "OPENAI_API_KEY is not set. Copy .env.example to .env and fill it in, "
-            "or export OPENAI_API_KEY before running MedAssist."
-        )
-
-    client = OpenAI(api_key=settings.openai_api_key)
-    response = client.chat.completions.create(
-        model=settings.model_id,
-        messages=messages,
-    )
+    response = completion(model=settings.model_id, messages=messages)
     return response.choices[0].message.content
 
 
 def chat_with_tools(messages: list[dict], tools: list[dict]) -> dict:
-    """Send messages plus tool schemas; return the raw assistant message.
+    """Send messages plus tool schemas via LiteLLM; return the raw assistant message.
 
-    Video 3 needs the model to be ABLE to request a tool, so the hand loop can detect it. This
-    returns the assistant message as a dict with "content" and optional "tool_calls" (each
-    {"id", "name", "arguments"}), so the loop can dispatch. chat() above stays text-only.
+    Returns {"content": str, "tool_calls": [{"id","name","arguments"}, ...]} so the hand loop can
+    detect and dispatch tool calls. LiteLLM keeps the OpenAI tool-calling shape across providers.
     """
     settings = get_settings()
-    if not settings.openai_api_key:
-        raise RuntimeError(
-            "OPENAI_API_KEY is not set. Copy .env.example to .env and fill it in, "
-            "or export OPENAI_API_KEY before running MedAssist."
-        )
-
-    client = OpenAI(api_key=settings.openai_api_key)
-    response = client.chat.completions.create(
-        model=settings.model_id,
-        messages=messages,
-        tools=tools,
-    )
+    response = completion(model=settings.model_id, messages=messages, tools=tools)
     msg = response.choices[0].message
     tool_calls = []
-    for call in msg.tool_calls or []:
+    for call in (msg.tool_calls or []):
         tool_calls.append(
             {
                 "id": call.id,
