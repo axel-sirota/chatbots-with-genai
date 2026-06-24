@@ -1,0 +1,193 @@
+export const meta = {
+  name: 'm2-build-sequential',
+  description: 'Build all Module 2 course videos SEQUENTIALLY (one at a time): build -> codex review+audit -> next. before/app[K] carried forward from after/app[K-1] byte-for-byte.',
+  phases: [
+    { title: 'Build', detail: 'per video: slice before/after app + notebook + slides from card/DoD/research/reference app' },
+    { title: 'Review', detail: 'per video: codex adversarial review + continuity audit before moving on' },
+  ],
+}
+
+// All 13 videos IN ORDER. v1 slides-only (no app delta). Build is strictly sequential.
+const VIDEOS = [
+  { k: '1',  slug: 'what-makes-an-agent',   subs: 'slides', appDelta: false },
+  { k: '2',  slug: 'pure-python-loop',      subs: 'app, notebooks, slides', appDelta: true },
+  { k: '3',  slug: 'web-search-tool',       subs: 'app, notebooks, slides', appDelta: true },
+  { k: '4',  slug: 'multi-tool-routing',    subs: 'app, notebooks, slides', appDelta: true },
+  { k: '5',  slug: 'langgraph-react-agent', subs: 'app, notebooks, slides', appDelta: true },
+  { k: '6',  slug: 'litellm-provider-swap', subs: 'app, notebooks, slides', appDelta: true },
+  { k: '7',  slug: 'mem0-memory',           subs: 'app, notebooks, slides', appDelta: true },
+  { k: '8',  slug: 'small-tools',           subs: 'app, notebooks, slides', appDelta: true },
+  { k: '9',  slug: 'guardrails',            subs: 'app, notebooks, slides', appDelta: true },
+  { k: '10', slug: 'error-handling',        subs: 'app, notebooks, slides', appDelta: true },
+  { k: '11', slug: 'observability',         subs: 'app, notebooks, slides', appDelta: true },
+  { k: '12', slug: 'gradio-scorecard',      subs: 'app, notebooks, slides', appDelta: true },
+  { k: 'epilogue', slug: 'bedrock-agent',   subs: 'app, notebooks, slides', appDelta: true },
+]
+
+const REPO = '/Users/axelsirota/repos/chatbots-with-genai'
+const VENV = '/Users/axelsirota/.venv/ai-global/bin/python3'
+
+const BUILD_SCHEMA = {
+  type: 'object', additionalProperties: false,
+  required: ['video', 'built_subfolders', 'committed', 'summary'],
+  properties: {
+    video: { type: 'string' },
+    built_subfolders: { type: 'string' },
+    committed: { type: 'boolean' },
+    summary: { type: 'string' },
+  },
+}
+
+const REVIEW_SCHEMA = {
+  type: 'object', additionalProperties: false,
+  required: ['video', 'verdict', 'continuity_ok', 'findings'],
+  properties: {
+    video: { type: 'string' },
+    verdict: { type: 'string', enum: ['PASS', 'FAIL'] },
+    continuity_ok: { type: 'boolean', description: 'before/app[K] == after/app[K-1] byte-for-byte' },
+    findings: { type: 'string', description: 'what must be fixed if FAIL; empty if PASS' },
+  },
+}
+
+function dirName(k) { return k === 'epilogue' ? 'epilogue' : `video_${k}` }
+function priorDirName(prevK) { return prevK === 'epilogue' ? 'epilogue' : `video_${prevK}` }
+
+function buildPrompt(v, prevK, repairFindings) {
+  const dir = dirName(v.k)
+  const slidesOnly = !v.appDelta
+  // carry-forward source: the prior video's after/app (already built this run), or M1 for v2, or none for v1
+  let carry
+  if (v.k === '1') {
+    carry = `This video is SLIDES-ONLY (NO APP DELTA). Do NOT build any app folder. before/app == after/app == the inherited Module 1 app conceptually, but you create NO app files this video.`
+  } else if (v.k === '2') {
+    carry = `before/app[v2] = the FINISHED Module 1 app, carried forward byte-for-byte. Copy it:
+  cp -R ${REPO}/reference_app/module1/medassist  ${REPO}/module_2/video_2/before/app/medassist
+  cp ${REPO}/reference_app/module1/{pyproject.toml,requirements.txt,.env.example,README.md} ${REPO}/module_2/video_2/before/app/
+  cp -R ${REPO}/reference_app/module1/tests ${REPO}/module_2/video_2/before/app/tests
+(do NOT copy .venv or __pycache__).`
+  } else {
+    const pdir = priorDirName(prevK)
+    carry = `before/app[${v.k}] = after/app of the PRIOR video, carried forward BYTE-FOR-BYTE. Copy it:
+  cp -R ${REPO}/module_2/${pdir}/after/app/.  ${REPO}/module_2/${dir}/before/app/
+(this is the sequential carry - the prior after/app already exists this run; do NOT reconstruct it,
+do NOT copy __pycache__. Use: cp -R then delete any __pycache__.)`
+  }
+
+  const appBuild = slidesOnly ? '' : `
+APP (slice from the reference app, the source of truth):
+- ${carry}
+- after/app[${v.k}] = before/app[${v.k}] PLUS exactly this video's delta. The delta files come from
+  ${REPO}/reference_app/module2/medassist/ at this video's state. The research plan's "App Delta"
+  section names exactly which files/symbols this video ADDS or CHANGES. Apply ONLY that delta:
+  cp -R ${REPO}/module_2/${dir}/before/app/.  ${REPO}/module_2/${dir}/after/app/   then add/modify the delta files.
+- Take delta file CONTENT verbatim from reference_app/module2 (do not hand-write app code). If a
+  delta file is the LATER form in reference_app (e.g. loop.py has tools that arrive in a later video),
+  slice it back to THIS video's form per the research plan's App Delta description.
+- after/app must import clean under ${VENV} (no live calls).`
+
+  const nbBuild = slidesOnly ? '' : `
+NOTEBOOKS (from the research plan's cell-by-cell content):
+- module_2/${dir}/before/notebooks/${v.slug.replace(/-/g, '_')}.ipynb : teaching code cells are bare
+  \`# None\`; setup cells runnable; each # None preceded by a markdown lead-in + an HTML-comment
+  on-camera narration cue; 4-beat arc per concept; a diagram placeholder per concept.
+- module_2/${dir}/after/notebooks/<same>.ipynb : every # None filled with the plan's AFTER-fill code,
+  runnable; cell-for-cell identical to before (same count, types, order, markdown).`
+
+  const slidesBuild = `
+SLIDES: module_2/${dir}/before/slides/ : the HTML concept deck from the research plan's Slides
+Outline (problem-first, diagram-first; no # None; before-side only).`
+
+  return `You are the BUILD step for ONE MedAssist course video in a SEQUENTIAL build. Module 2, video
+${v.k} (slug: ${v.slug}). You build directly in the main working tree at ${REPO} on branch
+build/module-2 (NO worktree - the build is sequential, one tree).
+${repairFindings ? `\nThis is a REPAIR pass. The codex review FAILED with these findings - fix them:\n${repairFindings}\n` : ''}
+SAFETY: create + edit your video's files only; commit; never delete outside module_2/${dir}; no push.
+
+THE FOUR GROUNDING INPUTS (read first):
+1. CARD: ${REPO}/plans/module_2/tasks/video_${v.k}.card.yaml (sub_folders, app_artifact in/out)
+2. DoD: ${REPO}/reference_app/module2/plans/DEFINITION_OF_DONE_module2.md (video ${v.k} section + V-rows)
+3. RESEARCH: ${REPO}/plans/module2/video_${v.k}.md (cell-by-cell notebook, slides outline, App Delta, diagrams)
+4. REFERENCE APP: ${REPO}/reference_app/module2/ (built app = app-code source of truth) and
+   ${REPO}/reference_app/module1/ (finished prior module = v2's before/app base)
+
+BUILD video ${v.k}. sub_folders to build: [${v.subs}]. Build ONLY these. Course dir: module_2/${dir}/
+${appBuild}${nbBuild}${slidesBuild}
+
+DIAGRAMS: fill the research plan's <!-- DIAGRAM --> placeholders as Mermaid .mmd under
+plans/module2/video_${v.k}/diagrams/.
+
+RULES: plain ASCII, zero AI-tells (no em/en dash, no Unicode x, no bare --- in prose). Use ${VENV}
+(Python 3.12) for any import smoke; NO live API calls. Never commit __pycache__:
+  find ${REPO}/module_2/${dir} -name '__pycache__' -type d -exec rm -rf {} + 2>/dev/null
+
+COMMIT on build/module-2:
+  find ${REPO}/module_2/${dir} -name '__pycache__' -type d -exec rm -rf {} + 2>/dev/null
+  git -C ${REPO} add module_2/${dir} plans/module2/video_${v.k}/diagrams 2>/dev/null
+  git -C ${REPO} commit -m "build(m2 v${v.k}): ${v.slug}"
+
+Return: video, built_subfolders, committed (bool), one-line summary.`
+}
+
+function reviewPrompt(v, prevK) {
+  const dir = dirName(v.k)
+  const slidesOnly = !v.appDelta
+  const continuityCheck = (v.k === '1' || v.k === '2')
+    ? (v.k === '2'
+       ? `Continuity: module_2/video_2/before/app/medassist must equal reference_app/module1/medassist byte-for-byte (ignore __pycache__).`
+       : `Continuity: v1 is slides-only, no app to check.`)
+    : `Continuity (THE KEY INVARIANT): module_2/${dir}/before/app must equal module_2/${priorDirName(prevK)}/after/app byte-for-byte (ignore __pycache__). Run:
+  diff -rq --exclude=__pycache__ ${REPO}/module_2/${priorDirName(prevK)}/after/app ${REPO}/module_2/${dir}/before/app`
+
+  return `You are the REVIEW + AUDIT step for ONE MedAssist course video in a sequential build. Module 2,
+video ${v.k} (${v.slug}), built on branch build/module-2 at ${REPO}/module_2/${dir}/.
+
+Run an adversarial review using the codex CLI, then audit the continuity + course invariants. Do NOT
+fix anything; just judge and report.
+
+1. CODEX REVIEW: run the repo's codex adversarial review over this video's diff. Invoke:
+     cd ${REPO} && codex exec --model gpt-5.5 -C ${REPO} "Adversarially review module_2/${dir} for the MedAssist course video '${v.slug}'. Check: app slices correct, notebook 4-beat arc + bare # None in before + filled in after + cell-for-cell parity, slides present, AI-tells (no em/en dash). List every real problem; if none, say SHIP." 2>&1 | tail -40
+   (If the codex binary is missing or errors, note it and do the audit yourself as a strong reviewer.)
+
+2. AUDIT these invariants yourself (authoritative):
+   - ${continuityCheck}
+   ${slidesOnly ? '- ONLY before/slides exists for this video; no app, no notebooks, no after/slides.' : `- after/app = before/app + exactly this video's delta (per the research plan App Delta); after/app imports clean under ${VENV}.
+   - before notebook: teaching cells bare # None, setup runnable, 4-beat arc, diagram placeholder per concept, lead-in + cue per # None.
+   - after notebook: every # None filled + runnable; before/after cell-for-cell identical.`}
+   - AI-tells clean across module_2/${dir} (grep for em dash, en dash, Unicode multiplication).
+   - ONLY the card's sub_folders [${v.subs}] built; no __pycache__ committed.
+
+Verdict PASS only if continuity holds AND the audit is clean (codex SHIP or only-cosmetic). Otherwise
+FAIL with specific, actionable findings.
+
+Return: video, verdict (PASS|FAIL), continuity_ok (bool), findings (what to fix if FAIL; empty if PASS).`
+}
+
+// ---- SEQUENTIAL DRIVER ----
+const summary = []
+let prevK = null
+for (const v of VIDEOS) {
+  phase('Build')
+  let build = await agent(buildPrompt(v, prevK), { label: `build:m2-v${v.k}`, phase: 'Build', schema: BUILD_SCHEMA })
+
+  phase('Review')
+  let review = await agent(reviewPrompt(v, prevK), { label: `review:m2-v${v.k}`, phase: 'Review', schema: REVIEW_SCHEMA })
+
+  // one repair attempt on FAIL
+  if (review && review.verdict === 'FAIL') {
+    log(`v${v.k} review FAILED: ${review.findings} -- repairing once`)
+    await agent(buildPrompt(v, prevK, review.findings), { label: `repair:m2-v${v.k}`, phase: 'Build', schema: BUILD_SCHEMA })
+    review = await agent(reviewPrompt(v, prevK), { label: `re-review:m2-v${v.k}`, phase: 'Review', schema: REVIEW_SCHEMA })
+  }
+
+  const ok = review && review.verdict === 'PASS'
+  summary.push({ video: v.k, built: !!(build && build.committed), verdict: review ? review.verdict : 'NONE', continuity: !!(review && review.continuity_ok) })
+  log(`v${v.k}: built=${!!(build && build.committed)} verdict=${review ? review.verdict : 'NONE'}`)
+
+  if (!ok) {
+    log(`STOPPING: v${v.k} did not pass review after repair. Sequential chain cannot continue safely.`)
+    return { stoppedAt: v.k, summary }
+  }
+  prevK = v.k
+}
+
+return { done: true, total: VIDEOS.length, summary }

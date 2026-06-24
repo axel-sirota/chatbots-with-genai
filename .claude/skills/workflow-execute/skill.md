@@ -1,6 +1,6 @@
 ---
 name: workflow-execute
-description: EXECUTE one course MODULE's plan (the plans/module_<N>/ directory produced by /workflow-plan) as a parallel swarm of video builds. One git worktree per video; each agent runs /build-video in blanket-go mode then self-verifies (AI-tells clean, before notebook teaching cells bare # None, after notebook filled+runnable, cell-for-cell parity, before/app == prior after/app, Beat-4 app-artifact continuity). Videos own disjoint files so the combine is a trivial union with no conflicts. After all videos merge - one codex audit of the whole module, then run verify again across all videos. HARD GATE: refuses to run if research/cards are missing (research happens in /workflow-plan). This is the RUNNER half; /workflow-plan is the PLANNER. Usage: /workflow-execute <plans/module_N dir> [--only video_K] [--dry-run]
+description: EXECUTE one course MODULE's plan (the plans/module_<N>/ directory produced by /workflow-plan) as a SEQUENTIAL build, one video at a time in continuity order: build video K, then codex review + audit video K, and only on PASS advance to video K+1. The course app is a SEQUENTIAL CHAIN, so before/app[K] is carried forward from after/app[K-1] BYTE-FOR-BYTE (not re-sliced or guessed) - this is why the build is sequential, not a parallel swarm. Each video slices its before/after app from the built reference_app/module<N>/ (the source of truth) plus the card, DoD, and research plan. After all videos pass - one codex audit of the whole module. HARD GATE: refuses to run if research/cards or the built reference app are missing. This is the RUNNER half; /workflow-plan is the PLANNER. Usage: /workflow-execute <plans/module_N dir> [--only video_K] [--dry-run]
 argument-hint: "<plans/module_N | INDEX.md> [--only video_K] [--dry-run]"
 disable-model-invocation: false
 user-invocable: true
@@ -29,30 +29,49 @@ The first thing this skill does is confirm the plan dir exists and that EVERY vi
 video's research plan is missing, **STOP** and tell the user to run `/workflow-plan <module>` first.
 Research is done in the planner, never here. The cards ARE the proof research happened; no cards -> no run.
 
-## The mental model - one worktree per VIDEO, master is the merger
+## The mental model - SEQUENTIAL, one video at a time (build -> review -> next)
 
-**One git worktree per video. The worktree IS the isolation.** All videos in a module fan out in
-parallel. Unlike a software epic, the videos here write DISJOINT files:
+**The course app is a SEQUENTIAL CHAIN.** Each video's `before/app` is the previous video's
+`after/app`, byte-for-byte. That invariant CANNOT be satisfied by building videos in parallel: a
+parallel agent would have to GUESS the intermediate app state, and independent guesses drift (we
+proved this - most `before[K]` did not equal `after[K-1]`). So the build is SEQUENTIAL: video K is
+built and reviewed before video K+1 starts, and `before/app[K]` is COPIED forward from the
+just-built `after/app[K-1]` (deterministic carry, never reconstructed).
 
+This is ONE working tree (or a single feature branch like `build/module-2`), built in
+continuity-chain order. No per-video worktrees, no parallel fan-out, no merge step - continuity is
+satisfied by construction because each video literally consumes the prior video's output.
+
+Each video writes its own disjoint course folder:
 ```
 module_<N>/video_<K>/before/    (before/app, before/notebooks, before/slides - whichever exist)
 module_<N>/video_<K>/after/     (after/app, after/notebooks - whichever exist; no after/slides)
 plans/module<N>/video_<K>/diagrams/*.mmd
 ```
 
-No two videos touch the same path, so the combine step is a trivial UNION - there are no merge
-conflicts to resolve. The worktree is still used (clean isolation, easy resume, clean per-video
-diffs), but merging back is mechanical.
+The four grounding inputs for each video: the CARD (sub_folders, app_artifact in/out), the DoD
+(this video's V-rows), the RESEARCH plan (cell-by-cell notebook + slides outline + App Delta), and
+the built REFERENCE APP (`reference_app/module<N>/` is the app-code source of truth; the prior
+module's finished app is video 1's before/app base).
 
-The per-video pipeline (all videos of the module run this concurrently):
+The per-video pipeline, run STRICTLY IN ORDER (v1, v2, ... epilogue):
 ```
-create worktree  ->  hand the agent its transition prompt  ->  agent runs /build-video
-   (blanket-go)  ->  agent SELF-VERIFIES the built artifacts  ->  MASTER merges the (disjoint) video folder into feat
+BUILD video K
+   before/app[K] = after/app[K-1] carried forward byte-for-byte (v2: the finished prior-module app)
+   after/app[K]  = before/app[K] + this video's delta, taken from the reference app by exact name
+   notebooks (before bare # None / after filled), slides, diagrams  ->  commit
+REVIEW video K  (codex adversarial + continuity audit: before[K] == after[K-1]; delta correct;
+   notebook 4-beat + # None discipline; AI-tells clean; only the card's sub_folders built)
+   FAIL  ->  repair this video, re-review.  Still FAIL  ->  STOP (do not let drift propagate).
+   PASS  ->  advance to video K+1.
 ```
-After ALL videos are merged into feat:
+After ALL videos pass:
 ```
-->  CODEX AUDIT of the whole module  ->  run the VERIFY again across all videos  ->  done
+->  one CODEX AUDIT of the whole merged module  ->  done
 ```
+
+This whole loop is driven by ONE gigantic workflow (a sequential for-loop over the videos), e.g.
+`.claude/workflows/m2-build-sequential.js`.
 
 Two audit points: (1) per-video self-verify, gating each branch before it merges; (2) module-level
 codex audit + a final verify sweep, reviewing the combined whole.
@@ -84,81 +103,56 @@ Module <N>  (one parallel wave - videos own disjoint files)
 The plan is loaded by `load_wave.py --json`, which emits `{ "plan": <PLAN>, "problems": [...] }`.
 A non-empty `problems` list means UNSAFE TO RUN - do NOT start the swarm; surface the problems and STOP.
 
-## Step 1 - Create worktrees + hand over the transition (one per video)
-For each video, create its worktree off the feature branch HEAD and give the agent its transition
-prompt (already written by `/workflow-plan` at `plans/module_<N>/transitions/video_<K>.md`):
-```bash
-.claude/skills/workflow-execute/scripts/worktree.sh up video_<K> module_<N>
-```
-SCRIPT PORT PENDING: worktree.sh still takes topic-style args - the intended call above uses
-`video_<K> module_<N>`; port the helper before relying on it as-is.
+## Step 1 - SEQUENTIAL loop: build each video, commit it, review it, then advance
+Build directly on the feature branch (e.g. `build/module-2`) in ONE working tree. Loop over the
+videos in continuity-chain order. For each video K, run a BUILD step then a REVIEW step; advance to
+K+1 only when K passes review.
 
-The transition prompt is the agent's entire brief (it is self-contained - the agent gets only its
-worktree + its transition). It instructs the agent to, IN ITS OWN WORKTREE:
+BUILD step (one agent per video, grounded in the four inputs: card, DoD, research plan, reference app):
+1. Read the research plan `plans/module<N>/video_<K>.md`, the card, and this video's DoD section.
+2. **Carry forward the app (deterministic):** `before/app[K]` = the just-built `after/app[K-1]`,
+   copied byte-for-byte (`cp -R`). For video 2, `before/app` = the finished prior-module app
+   (`reference_app/module<N-1>/`). Video 1 is slides-only: no app.
+3. **Add this video's delta:** `after/app[K]` = `before/app[K]` plus exactly the files/symbols this
+   video adds, taken from the built `reference_app/module<N>/` by exact name (the research plan's App
+   Delta says precisely what to add; if a reference file is a later form, slice it back to this
+   video's form per the plan). Never hand-invent app code; the reference app is the source of truth.
+4. Build the concept notebook: `before/notebooks/` (bare `# None` teaching cells, runnable setup)
+   and `after/notebooks/` (every `# None` filled+runnable, cell-for-cell parity). Build CELL BY CELL
+   (one cell per NotebookEdit, verify cell-id ordering before each edit, never batch cells). Build
+   `before/slides/` (before side only). Fill the plan's diagram placeholders as `.mmd`.
+5. Build ONLY the `sub_folders` the card declares; touch ONLY this video's `files_owned`; reference
+   repo-root `assets/`, never copy them. No `__pycache__` committed; use the module venv for smoke.
+6. **COMMIT this video immediately** (commit-per-video rule): `git add module_<N>/video_<K> ...` then
+   `git commit -m "build(m<N> v<K>): <slug>"`. One commit per video.
 
-1. Read its research plan `plans/module<N>/video_<K>.md`.
-2. Run `/build-video <K>` in **BLANKET-GO mode** - this is an autonomous swarm agent, so it does NOT
-   pause for the human 5-cell approval checkpoints; it builds straight through. It STILL runs the
-   per-batch validation and the AI-tells scan at every 5-cell boundary, and STILL invokes
-   `/save-state` at every 10-cell boundary. **It STILL builds CELL BY CELL - exactly one cell per
-   NotebookEdit, verifying the cell-id ordering before every single NotebookEdit.** Blanket-go skips
-   ONLY the human-approval pause; it does NOT relax the one-cell-at-a-time or cell-id-ordering
-   discipline, and it never batches cells.
-3. Build ONLY the `sub_folders` this video declares: the `before/app` and `after/app` (full runnable
-   MedAssist copies), the concept notebook(s) in `before/notebooks/` (unsolved, bare `# None`) and
-   `after/notebooks/` (the same notebook cell-for-cell, every `# None` filled+runnable), and the
-   `before/slides/` HTML deck (before side only, no after/slides). A video omits sub-folders it does
-   not use.
-4. Touch ONLY its `files_owned`. Never edit another video's files or any shared file. The repo-root
-   `assets/` datasets/corpora are referenced, not copied - never modify shared assets.
-5. SELF-VERIFY before reporting done (Step 2 checks, run inside the worktree).
-6. Commit on its branch and report green/red + branch + files-changed (use a structured schema).
-   The agent does NOT merge and does NOT push - the master merges.
+REVIEW step (one reviewer per video, after the commit, before advancing):
+- Run the codex adversarial review over this video's diff, plus the continuity audit:
+  - **`before/app[K]` == `after/app[K-1]` byte-for-byte** (the sequential invariant; for v2,
+    `before/app` == the finished prior-module app). This is the property that drifts under parallel
+    builds; here it holds by construction, and the review confirms it.
+  - `after/app[K]` = `before/app[K]` + exactly this video's delta (by exact name); imports clean.
+  - before notebook: bare `# None` teaching cells + runnable setup + 4-beat arc + diagram placeholder
+    per concept + lead-in/cue per `# None`. after notebook: every `# None` filled+runnable;
+    before/after cell-for-cell identical.
+  - Beat 4 references the `app_artifact_in` by exact name. AI-tells clean. Only the card's
+    `sub_folders` built; no `__pycache__`.
+- **FAIL -> repair this video and re-review.** If it still fails, STOP the run (do not advance - a
+  broken video would corrupt every later video's carry-forward). **PASS -> advance to video K+1.**
 
-The agent does NOT ask the human anything and does NOT pause - everything it needs is in the
-transition + the research plan (which already went through `/run-research-video` -> `/verify-research`
-at plan time).
+## Step 2 - (folded into Step 1) the sequential carry is the reconcile
+There is no separate merge/reconcile step. Because each video's `before/app` is COPIED from the prior
+video's `after/app` and each video is reviewed before the next is built, the cross-video continuity
+(`before/app[K]` == `after/app[K-1]`, and the app-artifact-name chain) is satisfied by construction
+and confirmed per video in the REVIEW step above. There are no worktrees to merge and no union step.
 
-## Step 2 - Per-video SELF-VERIFY (before merge)
-As each build agent reports done, confirm its built artifacts against its worktree branch (this is
-the notebook + app equivalent of the per-task verifier; the checks come from `/validate-notebooks`
-and `/verify-research`):
-- Before notebook: every teaching code cell is a bare `# None` and genuinely blank (no leaked
-  solution); setup cells (pip/imports/key load) fully runnable.
-- After notebook: every teaching cell filled and runnable; no `# None` left in teaching cells.
-- Pair: before and after notebooks are cell-for-cell identical (same count, types, markdown, order).
-- App: `before/app` and `after/app` import + smoke-run; **`before/app` == prior video's `after/app`,
-  byte-for-byte** (the cross-video reconcile property).
-- Every concept has all 4 beats and a diagram placeholder.
-- Beat 4 references the `app_artifact_in` carried from video K-1 by exact name.
-- AI-tells scan: clean (no em/en dash, no Unicode multiplication, no bare `---`).
-If RED -> bounce back to the build agent (same worktree) to fix, then re-verify. Only a green branch
-proceeds to merge.
+## Step 3 - (no parallel merge) - the run is one branch, built in order
+The whole module is built on the single feature branch in video order, one commit per video. Nothing
+to combine. If any video fails review after a repair, the run stops at that video with a clean
+history up to the last passing video (resume by re-running from the failed video).
 
-SCRIPT PORT PENDING: `validate_notebooks.py` (the app/notebook gate runner) is not yet ported to the
-before/after + app-spine model; run the `/validate-notebooks` command checks manually until it lands.
-
-## Step 3 - MASTER combines into feat (trivial union, no conflicts)
-You (the master) are the sole merger. Because videos own disjoint files, each merge is a clean
-fast-forward/union - there are no conflicts to resolve. Merge each video's branch into the feature
-(integration) branch the moment its self-verify passes (incremental, not batched), in `merge_order`:
-```bash
-git checkout <feat-branch>
-git merge --no-ff wf/module_<N>/video_<K>
-```
-If git ever reports a conflict here, something violated the disjoint-files invariant (two videos
-wrote the same path) - STOP and investigate the plan rather than force-resolving. Never let agents
-merge; never push (the user pushes to origin).
-
-The master reconciles TWO cross-video properties as it merges in order:
-1. **`before/app` of video K == `after/app` of video K-1, byte-for-byte** - the app spine is
-   continuous; each video starts from exactly where the prior one ended.
-2. **app-artifact-name continuity**: video K's `app_artifact_in` == video K-1's `app_artifact_out`
-   (the named-artifact chain the Beat-4 references rely on).
-A break in either is a continuity violation - STOP and reconcile before continuing the merge.
-
-## Step 4 - MODULE-LEVEL codex audit + final verify (after ALL videos merged)
-Once every video is merged into feat:
+## Step 4 - MODULE-LEVEL audit (after ALL videos pass their per-video review)
+Once every video has been built, committed, and passed its per-video review:
 1. **Codex audit of the whole module.** Run a codex review over the combined module:
    ```bash
    ~/venvs/global/bin/python3 .claude/skills/codex-consult/scripts/run.py --model o3 \
@@ -180,48 +174,78 @@ Once every video is merged into feat:
    catch anything the combine disturbed. Practically nothing should change (disjoint files), but the
    continuity chain (app spine + app-artifact names) is the one cross-video property worth re-checking
    end to end.
-3. **Fix loop.** Any RED / codex finding -> spawn a fix-agent in that video's worktree, re-verify,
-   re-merge, re-audit. Cap the loop (max ~3 rounds); if it never dries, STOP and escalate to the human.
+3. **Fix loop.** Any RED / codex finding -> rebuild that video in place, re-review, re-audit. Cap the
+   loop (max ~3 rounds); if it never dries, STOP and escalate to the human.
+
+4. **FINAL CROSS-VIDEO DoD-INCREMENT RECONCILE (mandatory, end of run).** Walk the whole module in
+   order and, for EVERY adjacent pair, diff video K's app against video K-1's and confirm the
+   difference is EXACTLY the increment the DoD says video K adds - no more, no less:
+   ```bash
+   # the app increment video K actually added, vs what the DoD's video-K section says it adds
+   diff -rq --exclude=__pycache__ module_<N>/video_<K-1>/after/app  module_<N>/video_<K>/after/app
+   ```
+   For each K, take the resulting added/changed files and check them against the video-K section of
+   `reference_app/module<N>/plans/DEFINITION_OF_DONE_module<N>.md` (its "What after/app must add" /
+   V-rows). Run a codex/reviewer pass that answers: "does the K vs K-1 app diff match the DoD's
+   declared increment for video K, exactly?" The whole module is done ONLY when every K-vs-(K-1) diff
+   equals its DoD increment AND the final video's after/app equals the built `reference_app/module<N>/`
+   app. A diff that adds something the DoD did not list for that video (leakage from a later video),
+   or omits something the DoD requires, is a FAIL -> fix that video and re-reconcile. This is the last
+   gate: it proves the sequential course slices reproduce, increment by increment, exactly the DoD we
+   built the reference app against.
 
 ## Step 5 - Resume / re-run
-Interrupted? Re-run `/workflow-execute plans/module_<N>` - already-merged videos are detected by their
-merge commit and skipped. Use `--only video_K` to rebuild a single video. If you drove the swarm via
-the named `wave-execute.js` workflow, resume with `Workflow({scriptPath, resumeFromRunId:"<runId>"})`
-(cached agents return instantly; stop a stuck run with `TaskStop` first).
+Interrupted? Re-run the sequential workflow with
+`Workflow({scriptPath, resumeFromRunId:"<runId>"})` - already-built videos return cached results and
+the loop continues from the first unbuilt video (stop a stuck run with `TaskStop` first). Because each
+video is its own commit on the feature branch, you can also resume by hand from the last committed
+video. Use `--only video_K` to rebuild a single video.
 
 ## Step 6 - CLEANUP (after the module audit is green)
-```bash
-.claude/skills/workflow-execute/scripts/worktree.sh down video_<K>     # removes worktree + branch
-```
-SCRIPT PORT PENDING: worktree.sh `down` still takes topic-style args; the intended call above passes
-`video_<K>`. Port before relying on it.
+No worktrees to remove - the sequential build runs in one working tree on the feature branch. Cleanup
+is just: confirm the final DoD-increment reconcile (Step 4 item 4) passed, then leave the feature
+branch for the user to review and push. Do not merge to main or push (the user does that).
 
-## Running the swarm via the named workflow (optional but preferred)
-There is a canonical runnable workflow at `.claude/workflows/wave-execute.js` (build -> verify ->
-merge -> audit) - ported this pass, it exists on disk. Drive it by name with the plan as `args`
-rather than hand-authoring a per-module script. For a tiny module (<=2 videos) foreground Agent calls
-are fine. Never background standalone build agents - the 600s watchdog kills them; the Workflow engine
-path avoids it and is resumable.
+## Running the build via the named workflow (required)
+Drive the module build with ONE gigantic SEQUENTIAL workflow (a for-loop over the videos, build ->
+review -> next; NOT a parallel swarm), e.g. `.claude/workflows/m2-build-sequential.js`. Pass the
+module/plan as needed. Never background standalone build agents - the 600s watchdog kills them; the
+Workflow engine path avoids it and is resumable. Sequential means the workflow awaits each video's
+build+review before starting the next, so the carry-forward (`before[K]` = `after[K-1]`) is exact.
 
 ## Hard rules (course-specific)
-1. **No research, no run.** Every video card must point to an existing, verified `research_plan`.
-   Research happens in `/workflow-plan`, never here.
-2. **One worktree per video; videos own disjoint files.** The combine is a union - a real git conflict
-   means the disjoint invariant was violated; STOP, do not force-resolve.
-3. **Single merger.** Exactly one merger (the master), into the integration (feature) branch, never
-   main. Build agents never merge or push. The user pushes feat to origin.
-4. **Blanket-go inside the swarm.** Swarm build agents skip the human 5-cell approval pause but STILL
-   run per-batch validation, the AI-tells scan, and /save-state at 10-cell boundaries. They STILL
-   build cell by cell (one cell per NotebookEdit) and verify cell-id ordering before every edit -
-   blanket-go never relaxes that; it never batches cells.
-5. **Two audit points.** Per-video self-verify gates each branch before merge; the module-level codex
-   audit + final verify sweep reviews the combined whole, the app spine (before/app == prior
-   after/app), and the Beat-4 app-artifact continuity chain.
-6. **Codex audit skips gracefully** if `codex` is missing, but the skip is reported loudly - never
-   counted as a pass.
-7. **One workflow per module.** Do not mix videos from different modules in one run.
-8. **600s watchdog** is background-only - run hand-spawned build agents foreground, or use the
-   Workflow engine.
+1. **No research/reference-app, no run.** Every video card must point to an existing, verified
+   `research_plan`, AND the module's reference app (`reference_app/module<N>/`) must be built green.
+   Research happens in `/workflow-plan`; the app is built by `/build-reference-app`. This runner only
+   slices the course videos from them.
+2. **SEQUENTIAL, one video at a time.** Build videos in continuity-chain order (v1, v2, ...,
+   epilogue). Video K is built AND reviewed before video K+1 starts. NO parallel fan-out, NO
+   per-video worktrees, NO merge step - it is one working tree / one feature branch.
+3. **Carry forward, never reconstruct.** `before/app[K]` is COPIED byte-for-byte from the just-built
+   `after/app[K-1]` (v2's before is the finished prior-module app). `after/app[K]` = that plus this
+   video's delta, taken from the reference app by exact name. Never let an agent guess an intermediate
+   app state - that is what drifts.
+4. **COMMIT PER VIDEO.** Each video is committed on its own, immediately after it is built and BEFORE
+   its review, as `build(m<N> v<K>): <slug>`. One commit per video (a repair pass may add a fixup
+   commit). This keeps a clean per-video history, makes the carry-forward auditable, and lets the run
+   resume from the last committed video. Never batch multiple videos into one commit.
+5. **Build cell by cell.** Build agents build notebooks one cell per NotebookEdit, verify cell-id
+   ordering before every edit, run the AI-tells scan, and never batch cells.
+6. **Review gates each video (codex).** After each video's build+commit, run the codex adversarial
+   review + the continuity audit (before[K] == after[K-1] byte-for-byte; delta correct; notebook
+   4-beat + # None discipline; AI-tells clean; only the card's sub_folders built). On FAIL, repair
+   that video and re-review; if it still fails, STOP the run (do not let drift propagate to later
+   videos). On PASS, advance.
+7. **Codex review skips loudly** if `codex` is missing (fall back to a strong adversarial reviewer);
+   a skip is reported, never counted as a silent pass. After all videos pass, run ONE module-level
+   codex audit of the whole.
+8. **One workflow per module**, driven by one gigantic sequential workflow (a for-loop over the
+   videos, not parallel()). The user pushes the feature branch to origin.
+9. **FINAL DoD-INCREMENT RECONCILE (end of run, mandatory).** Before the module is done, diff every
+   video K's app against video K-1's and confirm the difference equals EXACTLY the increment the DoD
+   declares for video K (no leakage from a later video, nothing missing), and that the last video's
+   after/app equals the built `reference_app/module<N>/`. Any mismatch is a FAIL -> fix + re-reconcile.
+   See Step 4 item 4.
 
 ## Reference files
 - The planner: `.claude/skills/workflow-plan/skill.md` (produces this skill's `plans/module_<N>/` input).
