@@ -1,0 +1,15 @@
+id: m2-v1
+title: "Video 1: What Makes Something an Agent"
+type: video
+module: 2
+video: 1
+slug: what-makes-an-agent
+research_plan: plans/module2/video_1.md
+build_command: "/build-video 1"
+files_owned:
+  - module_2/video_1/before/
+  - module_2/video_1/after/
+  - plans/module2/video_1/diagrams/
+app_artifact_in:  [chat, web_search, file_search, SYSTEM_PROMPT, respond]
+app_artifact_out: [chat, web_search, file_search, SYSTEM_PROMPT, respond]
+sub_folders: [slides]

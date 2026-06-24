@@ -1,0 +1,15 @@
+id: m2-v5
+title: "Video 5: The Hand Loop Gets Clunky, Enter LangGraph"
+type: video
+module: 2
+video: 5
+slug: langgraph-react-agent
+research_plan: plans/module2/video_5.md
+build_command: "/build-video 5"
+files_owned:
+  - module_2/video_5/before/
+  - module_2/video_5/after/
+  - plans/module2/video_5/diagrams/
+app_artifact_in:  [run_loop, TOOLS, _run_tool]
+app_artifact_out: [build_agent, run_agent, DEFAULT_TOOLS]
+sub_folders: [app, notebooks, slides]

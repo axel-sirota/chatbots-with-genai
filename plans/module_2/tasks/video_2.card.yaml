@@ -1,0 +1,15 @@
+id: m2-v2
+title: "Video 2: Build the Agent as a Pure Python Loop"
+type: video
+module: 2
+video: 2
+slug: pure-python-loop
+research_plan: plans/module2/video_2.md
+build_command: "/build-video 2"
+files_owned:
+  - module_2/video_2/before/
+  - module_2/video_2/after/
+  - plans/module2/video_2/diagrams/
+app_artifact_in:  [chat, SYSTEM_PROMPT, new_conversation, add_user, add_assistant]
+app_artifact_out: [run_loop]
+sub_folders: [app, notebooks, slides]

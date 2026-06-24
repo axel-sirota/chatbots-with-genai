@@ -1,0 +1,15 @@
+id: m2-v8
+title: "Video 8: Add a Few Small Tools for Practice"
+type: video
+module: 2
+video: 8
+slug: small-tools
+research_plan: plans/module2/video_8.md
+build_command: "/build-video 8"
+files_owned:
+  - module_2/video_8/before/
+  - module_2/video_8/after/
+  - plans/module2/video_8/diagrams/
+app_artifact_in:  [build_agent, DEFAULT_TOOLS, remember, recall]
+app_artifact_out: [calculator, now, bmi, DEFAULT_TOOLS]
+sub_folders: [app, notebooks, slides]

@@ -1,0 +1,15 @@
+id: m2-v11
+title: "Video 11: See Inside the Agent, Observability"
+type: video
+module: 2
+video: 11
+slug: observability
+research_plan: plans/module2/video_11.md
+build_command: "/build-video 11"
+files_owned:
+  - module_2/video_11/before/
+  - module_2/video_11/after/
+  - plans/module2/video_11/diagrams/
+app_artifact_in:  [build_agent, run_agent, safe_tool, with_retries]
+app_artifact_out: [trace, get_traces, reset_traces]
+sub_folders: [app, notebooks, slides]

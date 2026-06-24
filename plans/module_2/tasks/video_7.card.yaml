@@ -1,0 +1,15 @@
+id: m2-v7
+title: "Video 7: Real Memory with mem0"
+type: video
+module: 2
+video: 7
+slug: mem0-memory
+research_plan: plans/module2/video_7.md
+build_command: "/build-video 7"
+files_owned:
+  - module_2/video_7/before/
+  - module_2/video_7/after/
+  - plans/module2/video_7/diagrams/
+app_artifact_in:  [build_agent, run_agent, get_settings]
+app_artifact_out: [remember, recall]
+sub_folders: [app, notebooks, slides]
