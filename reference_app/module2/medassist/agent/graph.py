@@ -17,6 +17,7 @@ from langgraph.prebuilt import create_react_agent
 from medassist.config import get_settings
 from medassist.memory.conversation import SYSTEM_PROMPT
 from medassist.tools import file_search as file_search_mod
+from medassist.tools import utilities
 from medassist.tools import web_search as web_search_mod
 
 
@@ -32,8 +33,15 @@ def file_search(query: str) -> str:
     return "\n".join(f"[{r['source']}] {r['text'][:300]}" for r in results)
 
 
-# The default toolset for the agent: the two Module 1 functions, by exact name.
-DEFAULT_TOOLS = [web_search, file_search]
+# The default toolset for the agent: the two Module 1 functions plus the small utilities (video 8),
+# all by exact name.
+DEFAULT_TOOLS = [
+    web_search,
+    file_search,
+    utilities.calculator,
+    utilities.now,
+    utilities.bmi,
+]
 
 
 def _model_string() -> str:
