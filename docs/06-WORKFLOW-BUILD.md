@@ -25,6 +25,15 @@ against it, and treat its per-video V-rows as the build acceptance criteria. For
 symbols come from module N-1's DoD rollup (M<N-1>-I). This is the spine: see
 [10-REFERENCE-APP-MODEL.md](10-REFERENCE-APP-MODEL.md).
 
+## Step 0b - Build the reference app FIRST (hard prereq for the swarm)
+
+`/build-reference-app <N>` builds the REAL `reference_app/module<N>/` app sequentially against the DoD
+(the whole app up to that module's point, NOT sliced by video). It is a HARD PREREQUISITE for the
+whole build swarm below: `/workflow-plan`, `/build-module`, and `/build-video` all SLICE the course
+before/after videos FROM this built app and REFUSE to run if it is not built green. The built app is
+the single source of truth - the course videos are checkpoints carved from it, never re-invented from
+research plans. Run it after `/iterative-app-building <N>` (the DoD) and before Step 1.
+
 ## Step 1 - Cards (HUMAN GATE 2): `/workflow-plan <module>`
 
 Reads the verified per-video plans, validates them against the module DoD (the authoritative video

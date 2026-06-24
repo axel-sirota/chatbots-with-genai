@@ -49,6 +49,29 @@ DoD and flag it.
 
 ---
 
+## GUARD: the reference app must be BUILT (slice from it, do not invent)
+
+`/build-reference-app <N>` is a HARD PREREQUISITE. This video's `before/app` and `after/app` are
+CHECKPOINTS sliced from the built `reference_app/module<N>/` app (the app after videos 1..K-1 and
+1..K) - they are NOT invented from the research plan. Confirm the reference app is built and green:
+
+```bash
+ls reference_app/module<N>/medassist/ 2>/dev/null    # real modules, not just __init__.py
+reference_app/module<N>/.venv/bin/python3 -m pytest reference_app/module<N>/tests/unit -q  # passes
+```
+
+If the reference app is NOT built, STOP and say:
+
+> Module <N> reference app is not built. Run `/build-reference-app <N>` first (after
+> `/iterative-app-building <N>` writes the DoD). This video's app is sliced FROM the built reference
+> app; it cannot be built without it.
+
+This is a REFUSAL, not a warning. Build the `before/app` and `after/app` by CARVING the reference
+app's state at this video's checkpoint (copy the relevant package state), not by retyping from the
+plan. The built reference app is the single source of truth for the app code.
+
+---
+
 **CRITICAL INSTRUCTIONS - READ CAREFULLY BEFORE STARTING**
 
 ## What kind of course this is

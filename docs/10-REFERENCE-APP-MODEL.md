@@ -7,9 +7,20 @@ for how the MedAssist app gets built.
 ## The canonical per-module pipeline (the DoD is the SPINE)
 
 ```
-/iterative-app-building N  ->  /run-research-module N  ->  /audit  ->  /workflow-plan N  ->  build
-   write DoD N (the spine)     research READS the DoD     gate        cards READ the DoD    builder phase
+/iterative-app-building N  ->  /build-reference-app N  ->  /workflow-plan N  ->  /build-module N
+   write DoD N (the spine)     build the real app          cards READ the DoD    slice course videos
+                               sequentially, vs the DoD                          FROM the built app
 ```
+
+(Research, `/run-research-module N`, enriches the DoD and is also pinned to it; run it before or after
+the DoD as needed. The invariant that matters: DoD exists -> reference app built -> course videos
+sliced from the built app.)
+
+The build is split into two explicit phases:
+- `/build-reference-app N` builds the REAL app at `reference_app/module<N>/`, the whole app up to that
+  module's point, as ONE coherent codebase (NOT sliced by video). The DoD is its hard prerequisite.
+- `/build-module N` + `/build-video N` then SLICE the course before/after videos FROM that built app.
+  The built reference app is their hard prerequisite and their single source of truth.
 
 The DoD comes FIRST and everything downstream is PINNED to it (a HARD GATE: each phase refuses to run
 if the DoD is missing, and stops to reconcile if its video list / app_artifact in/out disagree with
@@ -22,10 +33,12 @@ the DoD).
 - /run-research-module N produces the per-video research at `plans/module<N>/video_<K>.md`, READING
   DoD N as the authoritative video list + continuity chain (hard gate; refuses if DoD missing).
 - /audit gates that research.
+- /build-reference-app N builds the REAL `reference_app/module<N>/` app sequentially against the DoD
+  (hard gate; refuses if DoD missing; for N>1 starts as a copy of the finished module N-1 app). This
+  is the whole app up to that module's point, NOT sliced by video.
 - /workflow-plan N turns the DoD into cards/waves, validating the cards against DoD N (hard gate).
-- build is the builder phase, much later: build the per-module app sequentially against the DoD
-  (`/build-module` + `/build-video` both read the DoD and check each video's V-rows), then slice the
-  course before/after from it.
+- /build-module N + /build-video N SLICE the course before/after videos FROM the built reference app
+  (hard gate; refuse if the reference app is not built green) and check each video's DoD V-rows.
 
 Note: `/iterative-app-building` can still FALL BACK to outline + focused web-validation when no
 research exists yet (the order above is the from-scratch ideal). Once research exists, the DoD can be

@@ -4,7 +4,8 @@ flowchart TD
 
     DOD[SPINE: DoD<br/>iterative-app-building N<br/>DEFINITION_OF_DONE_module_N.md] --> MAN
     DOD -. hard gate, read by .-> R
-    DOD -. hard gate, read by .-> B
+    DOD ==> APP[BUILD APP<br/>build-reference-app N<br/>real app, sequential, per DoD<br/>NOT sliced by video]
+    APP -. hard gate, read by .-> B
 
     MAN --> R
 
@@ -25,12 +26,12 @@ flowchart TD
 
     A --> B
 
-    subgraph B[PHASE 3: BUILD - reads the DoD]
+    subgraph B[PHASE 3: SLICE - carves course videos FROM the built app]
         B1[/workflow-plan N<br/>cards validated vs DoD, GATE 2/] --> B2[load_wave validate<br/>overlaps == empty]
         B2 --> B3[/build-module N/]
-        B3 --> B4[/workflow-execute swarm<br/>build-video checks DoD V-rows]
+        B3 --> B4[/workflow-execute swarm<br/>build-video slices from built app<br/>checks DoD V-rows]
         B4 --> B5[/build-diagrams/]
         B5 --> B6[module reconcile + audit]
     end
 
-    B --> OUT[module_N/video_K/before+after<br/>app + notebooks + slides]
+    B --> OUT[module_N/video_K/before+after<br/>app + notebooks + slides<br/>checkpoints of the built app]

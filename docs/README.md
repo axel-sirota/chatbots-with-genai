@@ -6,10 +6,13 @@ SPINE: it is written first and every downstream phase is pinned to it (a hard ga
 refuses to run if the DoD is missing).
 
 ```
-DoD (SPINE)            RESEARCH        AUDIT       CARDS            BUILD
-/iterative-app-building ->  /run-research-module -> /audit -> /workflow-plan -> /build-module
-DEFINITION_OF_DONE_N       reads the DoD                     reads the DoD     checks V-rows
+DoD (SPINE)             BUILD APP             CARDS            SLICE
+/iterative-app-building -> /build-reference-app -> /workflow-plan -> /build-module + /build-video
+DEFINITION_OF_DONE_N       the real app per DoD    reads the DoD     slice videos FROM the built app
 ```
+
+(Research and audit enrich the DoD and are pinned to it; run them around the DoD as needed. The hard
+chain: DoD exists -> reference app built green -> course videos sliced from it.)
 
 This is the operational handbook. It is not the course content itself (that lives in `plans/` and
 `module_<N>/`). Read these when you are about to research, audit, or build a module, or when you

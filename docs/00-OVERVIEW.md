@@ -18,10 +18,13 @@ it is missing, and stop to reconcile if their video list or app_artifact in/out 
 See `diagrams/pipeline.mmd`.
 
 ```
-DoD (SPINE)            ->  RESEARCH  ->  AUDIT  ->  CARDS          ->  BUILD
-/iterative-app-building    /run-research-module  /audit  /workflow-plan  /build-module
-DEFINITION_OF_DONE_N       reads the DoD                  reads the DoD   checks V-rows
+DoD (SPINE)            ->  BUILD APP            ->  CARDS          ->  SLICE
+/iterative-app-building    /build-reference-app     /workflow-plan     /build-module + /build-video
+DEFINITION_OF_DONE_N       the real app per DoD     reads the DoD      slice videos FROM the built app
 ```
+
+(Research - `/run-research-module N` - and audit enrich the DoD and are pinned to it; run them around
+the DoD as needed. The hard chain is: DoD exists -> reference app built -> course videos sliced.)
 
 - DoD: `/iterative-app-building N` writes the by-video Definition of Done at
   `reference_app/module<N>/plans/DEFINITION_OF_DONE_module<N>.md`. For N>1 it inherits module N-1's
@@ -32,10 +35,14 @@ DEFINITION_OF_DONE_N       reads the DoD                  reads the DoD   checks
 - AUDIT gates the research: each plan must PASS `/verify-research`, the continuity chain must hold
   across all videos, and the AI-tells scan must be clean. The module status index
   (`plans/module<N>/INDEX.md`) records what passed.
+- BUILD APP: `/build-reference-app N` builds the REAL `reference_app/module<N>/` app sequentially
+  against the DoD - the whole app up to that module's point, NOT sliced by video. The DoD is its hard
+  prerequisite. For N>1 it starts as a copy of the finished module N-1 app.
 - CARDS: `/workflow-plan N` validates the per-video plans against the DoD and emits the build cards.
-- BUILD turns the plans into artifacts (the before/after app, the concept notebook unsolved and
-  solved, and the slides, under `module_<N>/video_<K>/`), with `/build-module` and `/build-video`
-  checking each video's DoD V-rows as the build acceptance criteria.
+- SLICE: `/build-module N` + `/build-video N` carve the course before/after videos (app, concept
+  notebook unsolved and solved, slides, under `module_<N>/video_<K>/`) FROM the built reference app -
+  the built app is the single source of truth, checked against each video's DoD V-rows. They refuse to
+  run if the reference app is not built green.
 
 This handbook documents all of it, but be honest about maturity: DoD is written for all 9 modules,
 RESEARCH is proven, AUDIT is proven for the gate and reconcile, BUILD has not been run end to end yet

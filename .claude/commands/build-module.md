@@ -36,6 +36,27 @@ app + concept notebook + before/slides, the 5-cell / cell_id discipline - belong
 the `plans/module_<N>/` directory it produced (the per-video cards + transition prompts + INDEX.md).
 Do NOT build a module whose research cards do not exist and have not passed `/verify-research`.
 
+## HARD PREREQUISITE: the reference app must be BUILT first
+
+`/build-reference-app <N>` is a HARD PREREQUISITE. `/build-module` SLICES the course before/after
+videos FROM the built `reference_app/module<N>/` app - it does NOT invent each video's app from the
+research plan. Before doing anything, confirm the reference app is built and green:
+
+```bash
+ls reference_app/module<N>/medassist/ 2>/dev/null    # must contain real modules, not just __init__.py
+reference_app/module<N>/.venv/bin/python3 -m pytest reference_app/module<N>/tests/unit -q  # must pass
+```
+
+If the reference app is NOT built (skeleton only, or tests not green), STOP and say:
+
+> Module <N> reference app is not built. Run `/build-reference-app <N>` first (after
+> `/iterative-app-building <N>` writes the DoD). `/build-module` slices the course videos FROM the
+> built app; it cannot run without it.
+
+This is a REFUSAL, not a warning. Each course video's `before/app` and `after/app` are CHECKPOINTS of
+the built reference app (the app after videos 1..K-1 and 1..K), carved from it - the built app is the
+single source of truth, never re-invented.
+
 ## What kind of course this is
 
 MedAssist is recorded on camera. One app, built incrementally module by module, video by video.

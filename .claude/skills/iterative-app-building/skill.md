@@ -15,9 +15,15 @@ encodes the reference-app model. One DoD per module.
 ## Where this sits in the pipeline (canonical order)
 
 ```
-/run-research-module N  ->  /audit  ->  /iterative-app-building N  ->  /workflow-plan  ->  build
-   per-video research       gate        research+outline -> DoD        cards / waves      builder phase
+/iterative-app-building N  ->  /build-reference-app N  ->  /workflow-plan N  ->  /build-module N
+   DoD (spine, THIS skill)     build the real app          cards (vs DoD)        slice course videos
 ```
+
+THIS skill is the FRONT DOOR: it writes the DoD (the spine). It is a HARD PREREQUISITE for the next
+phase, `/build-reference-app N`, which builds the real `reference_app/module<N>/` app against this DoD
+sequentially. After the app is built green, `/workflow-plan` + `/build-module` slice the course
+before/after videos FROM it. (Research, `/run-research-module N`, enriches the DoD and is also pinned
+to it; when present it is the richest input - see Step 0.)
 
 This skill runs AFTER research and audit, and BEFORE /workflow-plan. Its primary input is the
 per-video research at `plans/module<N>/video_<K>.md` (produced by /run-research-module). It folds
@@ -159,5 +165,8 @@ it is considered final.
 - The fixtures it must match in shape: `reference_app/module1/plans/DEFINITION_OF_DONE_module1.md`,
   `reference_app/module2/plans/DEFINITION_OF_DONE_module2.md` (the two hand-written DoDs).
 - The stack/corpus manifest: `plans/CORE_TECHNOLOGIES_AND_DECISIONS.md`.
-- Downstream (NOT run by this skill): research/build/slice of the per-module app and the course
-  before/after materials.
+- THE NEXT PHASE (NOT run by this skill): `/build-reference-app N`
+  (`.claude/skills/build-reference-app/skill.md`) builds the real `reference_app/module<N>/` app
+  against the DoD this skill writes. This DoD is its hard prerequisite.
+- Downstream (NOT run by this skill): `/workflow-plan`, `/build-module`, `/build-video` slice the
+  course before/after materials FROM the built app.
