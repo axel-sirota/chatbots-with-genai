@@ -13,15 +13,28 @@ import json
 
 from medassist.llm import client
 from medassist.memory import conversation
+from medassist.tools import file_search as file_search_mod
 from medassist.tools import web_search as web_search_mod
 from medassist.tools.schemas import tool_spec
 
 # Default safety cap so the loop can never run forever.
 DEFAULT_MAX_STEPS = 6
 
-# The tools the loop exposes to the model, by exact Module 1 name. Video 4 adds file_search here.
+
+def web_search(query: str) -> list:
+    """Search the public web for current information and return top results."""
+    return web_search_mod.web_search(query)
+
+
+def file_search(query: str) -> list:
+    """Search MedAssist's local medical-textbook library for relevant passages."""
+    return file_search_mod.file_search(query)
+
+
+# The tools the loop exposes to the model, by exact Module 1 name. Video 4 added file_search.
 TOOLS = {
-    "web_search": web_search_mod.web_search,
+    "web_search": web_search,
+    "file_search": file_search,
 }
 
 

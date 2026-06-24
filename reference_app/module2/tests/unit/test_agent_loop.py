@@ -54,3 +54,27 @@ def test_loop_respects_max_steps_cap():
          patch.dict(loop.TOOLS, {"web_search": lambda **k: "x"}):
         loop.run_loop("hi", max_steps=3)
     assert m.call_count == 3  # stopped at the cap, not infinite
+
+
+def test_both_tools_registered():
+    """V4.1: both web_search and file_search are available by exact name."""
+    assert "web_search" in loop.TOOLS
+    assert "file_search" in loop.TOOLS
+
+
+def test_unknown_tool_handled_cleanly():
+    """V4.2: an unknown tool name yields a clean error, not a crash."""
+    out = loop._run_tool("does_not_exist", "{}")
+    assert "unknown tool" in out.lower()
+
+
+def test_loop_routes_to_file_search():
+    """V4.3: the model can pick file_search; the loop dispatches it."""
+    calls = [
+        {"content": "", "tool_calls": [{"id": "1", "name": "file_search", "arguments": '{"query": "insulin"}'}]},
+        {"content": "From the textbooks: insulin lowers blood glucose.", "tool_calls": []},
+    ]
+    with patch.object(loop.client, "chat_with_tools", side_effect=calls), \
+         patch.dict(loop.TOOLS, {"file_search": lambda query: [{"source": "Robbins", "text": "insulin..."}]}):
+        out = loop.run_loop("how does insulin work", max_steps=5)
+    assert "insulin" in out.lower()
