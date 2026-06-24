@@ -20,7 +20,26 @@ from sentence_transformers import SentenceTransformer
 
 # Default location of the shared MedQA corpus, relative to the course repo root. file_search reads
 # it in place and never copies it.
-DEFAULT_CORPUS_DIR = "assets/medical_textbooks"
+def _default_corpus_dir() -> str:
+    """Locate the shared MedQA corpus regardless of the current working directory.
+
+    The corpus lives ONCE at the course repo root in assets/medical_textbooks/ (never copied into
+    the app). Walk up from this file until we find that dir; fall back to the bare relative path.
+    """
+    here = os.path.dirname(os.path.abspath(__file__))
+    d = here
+    for _ in range(8):
+        candidate = os.path.join(d, "assets", "medical_textbooks")
+        if os.path.isdir(candidate):
+            return candidate
+        parent = os.path.dirname(d)
+        if parent == d:
+            break
+        d = parent
+    return "assets/medical_textbooks"
+
+
+DEFAULT_CORPUS_DIR = _default_corpus_dir()
 
 # The embedding model from the course manifest: 384-dim, small, fast.
 EMBED_MODEL_ID = "all-MiniLM-L6-v2"
