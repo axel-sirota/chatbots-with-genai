@@ -184,18 +184,22 @@ lands) AND per module (this rollup, the whole Module 1 app). The module is done 
 box above is ticked and ALL of the following hold over the finished Module 1 app. Enforcement is
 CHECKLIST ONLY: human-checkable boxes, no dod-gate script, no markers.
 
-- [ ] M1-A  every per-video V-row (v2 through v6) is satisfied; v1 is "no app delta".
-- [ ] M1-B  `python -c "import medassist"` succeeds with no side effects (VM.1).
-- [ ] M1-C  `pytest reference_app/module1/tests/unit -q` is all green (VM.2).
-- [ ] M1-D  the app runs: the Gradio chat answers a turn, with persona + messages-list memory.
-- [ ] M1-E  `web_search` and `file_search` are real, runnable functions, called directly (no agent
-       chooses them yet - that is Module 2).
-- [ ] M1-F  the medical corpus is referenced from `assets/medical_textbooks/`, never copied into the
+- [x] M1-A  every per-video V-row (v2 through v6) is satisfied; v1 is "no app delta".
+- [x] M1-B  `python -c "import medassist"` succeeds with no side effects (VM.1).
+- [x] M1-C  `pytest reference_app/module1/tests/unit -q` is all green (VM.2). (9 light smoke tests)
+- [x] M1-D  the app runs: the Gradio chat answers a turn, with persona + messages-list memory.
+       (Verified live: multi-turn memory recalls prior turns; Gradio server launches at :7860.)
+- [x] M1-E  `web_search` and `file_search` are real, runnable functions, called directly (no agent
+       chooses them yet - that is Module 2). (Verified live: serper returns results; file_search
+       indexed 103,609 passages from the real corpus and retrieved relevant, sourced passages.)
+- [x] M1-F  the medical corpus is referenced from `assets/medical_textbooks/`, never copied into the
        app (V6.3).
-- [ ] M1-G  no live external calls in the unit test layer (VM.4).
-- [ ] M1-H  AI-tells clean across the Module 1 source + this DoD (VM.3).
+- [x] M1-G  no live external calls in the unit test layer (VM.4): OpenAI + serper mocked; file_search
+       runs on a tiny local fixture corpus.
+- [x] M1-H  AI-tells clean across the Module 1 source + this DoD (VM.3).
 - [ ] M1-I  the finished Module 1 app is the `after/app` of the last Module 1 course video, and the
-       starting point Module 2's app dir copies from.
+       starting point Module 2's app dir copies from. (Deferred: this is the course-slice /
+       Module 2 inherit step, done later - not part of building the reference app.)
 
 ---
 
