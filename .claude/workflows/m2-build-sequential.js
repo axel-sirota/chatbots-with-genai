@@ -190,4 +190,31 @@ for (const v of VIDEOS) {
   prevK = v.k
 }
 
-return { done: true, total: VIDEOS.length, summary }
+// FINAL DoD-INCREMENT RECONCILE (mandatory end-of-run gate): for every adjacent pair, the app diff
+// (video K vs K-1) must equal EXACTLY the increment the DoD declares for video K, and the last
+// after/app must equal the built reference_app/module2.
+phase('Review')
+const reconcilePrompt = `You are the FINAL module-level reconcile for the Module 2 sequential build on
+branch build/module-2 at ${REPO}. Every video v1..v12 + epilogue is built and committed under
+module_2/. Your job: prove the sequential course slices reproduce, increment by increment, EXACTLY the
+DoD we built the reference app against.
+
+For EVERY adjacent app-delta pair (v2..v12, epilogue), run:
+  diff -rq --exclude=__pycache__ ${REPO}/module_2/<prevdir>/after/app ${REPO}/module_2/<dir>/after/app
+and confirm the added/changed files equal EXACTLY the increment the video-K section of
+${REPO}/reference_app/module2/plans/DEFINITION_OF_DONE_module2.md declares ("What after/app must add"
+/ V-rows) - no leakage from a later video, nothing missing. (dir = video_<K> or epilogue; the first
+app-delta pair is v2 vs the finished Module 1 app at ${REPO}/reference_app/module1.)
+Also confirm: module_2/epilogue/after/app (or video_12/after/app for the non-Bedrock state) matches
+the built ${REPO}/reference_app/module2 app, and before/app[K] == after/app[K-1] byte-for-byte for all K.
+
+Use codex if available:
+  cd ${REPO} && codex exec --model gpt-5.5 -C ${REPO} "Reconcile Module 2 course slices vs the DoD increments: for each video, does after/app[K] minus after/app[K-1] equal exactly the DoD's declared video-K app delta? List any leakage or omission." 2>&1 | tail -40
+
+Return: verdict PASS only if every K-vs-(K-1) diff equals its DoD increment AND the final after/app
+matches the reference app; else FAIL with the specific mismatches.`
+
+const reconcile = await agent(reconcilePrompt, { label: 'reconcile:m2-dod-increments', phase: 'Review', schema: REVIEW_SCHEMA })
+log(`final DoD-increment reconcile: ${reconcile ? reconcile.verdict : 'NONE'}`)
+
+return { done: true, total: VIDEOS.length, summary, reconcile: reconcile || null }
