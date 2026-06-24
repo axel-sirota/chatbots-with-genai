@@ -20,6 +20,35 @@ If it exists, read the full file. Use it to inform: the MedAssist app project wo
 
 ---
 
+## GUARD: Read the module DoD (THE SPINE) and locate THIS video's section
+
+This video belongs to a module. Resolve the module number `<N>` (from the card / research plan path
+`plans/module<N>/video_<K>.md`). Confirm the module DoD exists:
+
+```bash
+ls reference_app/module<N>/plans/DEFINITION_OF_DONE_module<N>.md 2>/dev/null   # 6.5 -> module6_5
+```
+
+If it does NOT exist, STOP and say:
+
+> No DoD for module <N>. Run `/iterative-app-building <N>` first. The DoD is the spine; the build is
+> pinned to it and cannot run without it.
+
+This is a REFUSAL, not a warning. If it exists, read the full DoD and locate THIS video's section.
+The build MUST:
+- add exactly the files/symbols THIS video's DoD section names (its app delta), no more, no less;
+- satisfy every V-row for this video (each "file exists" / "named unit test passes with externals
+  mocked" item) - the V-rows are the acceptance criteria for the build;
+- reference the inherited symbols (the video's `app_artifact_in`) by EXACT name from the DoD - never
+  reimplement a prior video's or prior module's symbol;
+- leave `before/app` byte-for-byte equal to the prior video's `after/app`, and make `after/app`
+  contain exactly this video's DoD delta on top of it.
+
+The DoD is authoritative over any looser reading of the research plan: if they disagree, follow the
+DoD and flag it.
+
+---
+
 **CRITICAL INSTRUCTIONS - READ CAREFULLY BEFORE STARTING**
 
 ## What kind of course this is
@@ -114,7 +143,9 @@ ignore the empty-skeleton / from-scratch build steps.
 
 1. **CLAUDE.md** - Teaching philosophy, artifact model, notebook structure, tone, environment, critical rules
 2. **plans/CORE_TECHNOLOGIES_AND_DECISIONS.md** - pinned versions, OpenAI model id, Colab setup, canonical patterns, the medical dataset
-3. **plans/DEFINITION_OF_DONE.md** (if present) - the checklist this build must satisfy
+3. **reference_app/module<N>/plans/DEFINITION_OF_DONE_module<N>.md** (THE SPINE, MANDATORY) - the
+   by-video Definition of Done. Locate THIS video's section: its app delta and V-rows are the
+   acceptance criteria this build must satisfy exactly. (6.5 -> dir `reference_app/module6_5/`.)
 4. **initial_docs/outline.pdf** (already in context from research phase, or re-read)
 5. **plans/module<N>/video_<K>.md** - The per-video build plan produced by `/run-research-video`
 6. If video K > 1: read the prior video's `after/notebooks/` AND `after/app/`:
@@ -471,6 +502,12 @@ partial-run fallback.
 
 ## Checklist (complete before marking done)
 
+- [ ] DoD SPINE: every V-row in THIS video's section of
+      `reference_app/module<N>/plans/DEFINITION_OF_DONE_module<N>.md` is satisfied (each file/symbol
+      added; each named unit test passes with externals mocked); the app delta matches the DoD
+      exactly - no extra files, no missing files
+- [ ] DoD SPINE: inherited symbols (`app_artifact_in`) referenced by EXACT name from the DoD, not
+      reimplemented
 - [ ] Built ONLY the `sub_folders` this video declares; invented no new sub-folder; no after/slides
 - [ ] (app) before/app == prior after/app byte-for-byte; after/app imports + smoke-runs
 - [ ] (app) `app_artifact_out` names exist in after/app by exact name; `app_artifact_in` consumed

@@ -14,15 +14,17 @@ parallel fleet of video builds. One workflow per module.
 ## Where this sits in the module pipeline
 
 ```
-  RESEARCH                 AUDIT                 CARDS              BUILD
-  /run-research-module --> /verify-research  --> /workflow-plan --> /build-module
-  (worktree per video)     (14 checks/plan)      (YOU ARE HERE)     (/workflow-execute)
-                           continuity reconcile  G2: approve cards  master merges
+  DoD (SPINE)              RESEARCH                AUDIT                 CARDS              BUILD
+  /iterative-app-building->/run-research-module -->/verify-research  -->/workflow-plan -->/build-module
+  DEFINITION_OF_DONE_N     (worktree per video)    (14 checks/plan)     (YOU ARE HERE)    (/workflow-execute)
+                           reads the DoD           continuity reconcile reads the DoD     master merges
 ```
 
 This skill runs AFTER every video's research plan exists and passed `/verify-research`, and BEFORE
-the build swarm. It consumes `plans/module<N>/video_<K>.md` and emits the cards + transitions the
-runner needs. It builds NOTHING. For the full from-scratch walkthrough (Module 2 worked example, the
+the build swarm. It READS the module's DoD
+(`reference_app/module<N>/plans/DEFINITION_OF_DONE_module<N>.md`) as the authoritative video list +
+continuity chain, consumes `plans/module<N>/video_<K>.md`, and emits the cards + transitions the
+runner needs. It builds NOTHING. The DoD is the spine: the cards are validated against it. For the full from-scratch walkthrough (Module 2 worked example, the
 one-page command sequence, and a step-by-step of what this skill does), see
 `docs/09-NEW-MODULE-FROM-SCRATCH.md`. For the build-phase caveat see `docs/06-WORKFLOW-BUILD.md`.
 
@@ -86,11 +88,26 @@ per-video diagrams live at `plans/module<N>/video_<K>/diagrams/`.)
 
 ## The pipeline
 
-### Step 1 - Determine the module's videos  [HUMAN GATE 1]
-Read `new_version/plans/MedAssist_Module_*.md` and any existing `plans/module<N>/INDEX.md`. List the
-videos that belong to this module (number, slug, one-line description, and which MedAssist capability
-each adds, in continuity-chain order). Show the list. The user confirms or edits it. Do NOT run any
-research until ratified. Video counts per module are NOT fixed in advance - do not hardcode them.
+### Step 1 - HARD GATE on the DoD, then determine the module's videos  [HUMAN GATE 1]
+FIRST: confirm `reference_app/module<N>/plans/DEFINITION_OF_DONE_module<N>.md` exists (6.5 -> dir
+`reference_app/module6_5/`). If it does NOT, STOP and say:
+
+> No DoD for module <N>. Run `/iterative-app-building <N>` first. The DoD is the spine; the cards are
+> validated against it and cannot be emitted without it.
+
+This is a REFUSAL, not a warning. Read the DoD's by-video summary table - it is AUTHORITATIVE for the
+video list (titles, slugs, NO-APP-DELTA flags) and the continuity chain (each video's app delta +
+app_artifact in/out). For N>1, read module N-1's DoD rollup (M<N-1>-I) for the inherited symbols; the
+first video's `app_artifact_in` must equal that inherited set (DoD-to-DoD inheritance). Cross-check
+against `new_version/plans/MedAssist_Module_*.md` and any existing `plans/module<N>/INDEX.md`; if they
+disagree with the DoD, the DoD wins, but FLAG the discrepancy.
+
+List the videos (number, slug, title, one-line capability, app_artifact in/out, in continuity-chain
+order) and state explicitly that the list MATCHES DoD module <N>. If anything does not match, STOP,
+show the diff, and reconcile (fix the DoD via `/iterative-app-building` or correct the derivation)
+before continuing. Show the list. The user confirms or edits it. Do NOT run any research until
+ratified. Video counts per module are NOT fixed in advance - take the count from the DoD, do not
+hardcode it.
 
 ### Step 2 - Research every video (MANDATORY)
 For each confirmed video, in video order (so the app-artifact continuity chain is well-defined):
@@ -206,22 +223,29 @@ The master cross-video property check: `before/app` of video K == `after/app` of
 byte-for-byte, and video K `app_artifact_in` == video K-1 `app_artifact_out`.
 
 ## Hard rules
-1. **Two human gates** - confirm the video list (G1), approve the cards (G2).
-2. **Research is mandatory and happens HERE.** Every video card points to a
+1. **The DoD is the spine (HARD GATE).** `reference_app/module<N>/plans/DEFINITION_OF_DONE_module<N>.md`
+   must exist before any card is emitted (hard refusal if missing). The card video list, titles,
+   NO-APP-DELTA flags, and `app_artifact_in`/`app_artifact_out` are VALIDATED against the DoD; the DoD
+   is authoritative for the video list + continuity chain. For N>1 the first video's `app_artifact_in`
+   equals module N-1's DoD rollup (M<N-1>-I) inherited symbols. Mismatch -> stop and reconcile.
+2. **Two human gates** - confirm the video list (G1), approve the cards (G2).
+3. **Research is mandatory and happens HERE.** Every video card points to a
    `plans/module<N>/video_<K>.md` that exists and passed `/verify-research`. No research plan ->
    no card -> the runner refuses the video.
-3. **One card + one transition per video.** The transition is self-contained (a swarm agent gets
+4. **One card + one transition per video.** The transition is self-contained (a swarm agent gets
    only its worktree + its transition).
-4. **Videos are disjoint and parallel.** Each video owns `module_<N>/video_<K>/before/`,
+5. **Videos are disjoint and parallel.** Each video owns `module_<N>/video_<K>/before/`,
    `module_<N>/video_<K>/after/`, and `plans/module<N>/video_<K>/diagrams/` and nothing else. Do not
    invent cross-video file dependencies; continuity is encoded in the plans (app_artifact in/out),
    satisfied at research time, so builds run in parallel. `overlaps` is `{}` always.
-5. **One workflow per module.** Do not mix videos from different modules in one plan dir.
-6. **The epilogue is ONE video per module** (`module_<N>/epilogue/` with before/ on OpenAI and
+6. **One workflow per module.** Do not mix videos from different modules in one plan dir.
+7. **The epilogue is ONE video per module** (`module_<N>/epilogue/` with before/ on OpenAI and
    after/ on Bedrock). If the module has an epilogue, it gets its own card + transition like any
    other video; no E1/E2/E3 split.
 
 ## Reference
+- THE SPINE: `reference_app/module<N>/plans/DEFINITION_OF_DONE_module<N>.md` (the authoritative
+  by-video DoD this skill validates the cards against). Authored by `/iterative-app-building <N>`.
 - The runner: `.claude/skills/workflow-execute/skill.md` (consumes this skill's `plans/module_<N>/` output).
 - The per-video research command: `/run-research-video` (`.claude/commands/run-research-video.md`).
 - The module research orchestrator: `/run-research-module` (drives this skill).

@@ -16,9 +16,19 @@
 
 Status: UNPROVEN. Risk: medium-high on first run. Owner: orchestrator, plus a human at GATE 2.
 
+## Step 0 - The DoD is the spine (HARD GATE, all build steps)
+
+Every build step is pinned to `reference_app/module<N>/plans/DEFINITION_OF_DONE_module<N>.md` (6.5 ->
+dir `module6_5/`). `/workflow-plan`, `/build-module`, and `/build-video` each REFUSE to run if the DoD
+is missing (run `/iterative-app-building <N>` first), validate their video list + app_artifact in/out
+against it, and treat its per-video V-rows as the build acceptance criteria. For N>1 the inherited
+symbols come from module N-1's DoD rollup (M<N-1>-I). This is the spine: see
+[10-REFERENCE-APP-MODEL.md](10-REFERENCE-APP-MODEL.md).
+
 ## Step 1 - Cards (HUMAN GATE 2): `/workflow-plan <module>`
 
-Reads the verified per-video plans and emits, per video:
+Reads the verified per-video plans, validates them against the module DoD (the authoritative video
+list + continuity chain), and emits, per video:
 
 - a task card `plans/module<N>/tasks/video_<K>.card.yaml` (frozen schema: id, title, type, module,
   video, slug, research_plan, build_command, files_owned, app_artifact_in, app_artifact_out,
@@ -62,7 +72,9 @@ video, in `merge_order`:
      runnable; save-state at 10-cell boundaries),
    - build `after/notebooks` (copy before to after, fill every `# None`, cell-for-cell identical),
    - build `before/slides` if declared.
-4. The agent self-verifies and commits on its `wf` branch. It does NOT merge.
+4. The agent self-verifies and commits on its `wf` branch. It does NOT merge. Self-verify INCLUDES
+   the DoD check: every V-row in this video's DoD section is satisfied (files/symbols added, named
+   unit test green with externals mocked), and the app delta matches the DoD exactly.
 5. The master (orchestrator) is the SOLE merger, into the feature branch (never `main` directly).
    Disjoint files make merges clean; a real conflict means the disjoint invariant was violated -
    STOP.

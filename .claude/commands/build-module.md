@@ -59,13 +59,22 @@ Bedrock. Do not ask.
 
 1. **CLAUDE.md** - the authoritative artifact model (module -> video, before/after, app spine,
    shared assets), teaching philosophy, AI-tells rule.
-2. **plans/module<N>/INDEX.md** - the per-module status index (owned + updated by the orchestrators).
+2. **reference_app/module<N>/plans/DEFINITION_OF_DONE_module<N>.md** - THE SPINE (MANDATORY). The
+   by-video Definition of Done; its per-video V-rows are the acceptance criteria each `/build-video`
+   must satisfy, and its module rollup (M<N>-A..) is the module's done definition. If this file does
+   NOT exist, STOP and refuse:
+
+   > No DoD for module <N>. Run `/iterative-app-building <N>` first. The DoD is the spine; the build
+   > is pinned to it and cannot run without it.
+
+   (6.5 -> dir `reference_app/module6_5/`.) This is a hard refusal, not a warning.
+3. **plans/module<N>/INDEX.md** - the per-module status index (owned + updated by the orchestrators).
    This is the source of truth for which videos exist and their build status.
-3. **plans/module<N>/** cards + transitions - the per-video task cards
+4. **plans/module<N>/** cards + transitions - the per-video task cards
    (`plans/module<N>/tasks/video_<K>.card.yaml`) and transition prompts produced by
    `/run-research-module`. Confirm each card's `research_plan` (`plans/module<N>/video_<K>.md`)
    exists and the video passed `/verify-research`.
-4. **plans/CORE_TECHNOLOGIES_AND_DECISIONS.md** - pinned versions, OpenAI/LiteLLM model id, stack.
+5. **plans/CORE_TECHNOLOGIES_AND_DECISIONS.md** - pinned versions, OpenAI/LiteLLM model id, stack.
 
 ### Step 2: Load + validate the wave plan
 

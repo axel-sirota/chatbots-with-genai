@@ -83,30 +83,51 @@ DELEGATES (this command never reimplements these):
 
 1. `CLAUDE.md` - the artifact model (module -> video, before/after, app spine), teaching philosophy,
    stack, no-AI-tells.
-2. `new_version/plans/MedAssist_Module_<N>.md` - the source design for THIS module (the video
+2. `reference_app/module<N>/plans/DEFINITION_OF_DONE_module<N>.md` - THE SPINE. This module's
+   by-video Definition of Done is authoritative for the video list (titles, slugs, which videos have
+   NO APP DELTA) and the continuity chain (each video's app delta + inherited symbols). Research is
+   PINNED to it. For N>1 also read `reference_app/module<N-1>/plans/DEFINITION_OF_DONE_module<N-1>.md`
+   and take its rollup item M<N-1>-I + per-video deltas as the inherited symbols Module N starts from
+   (DoD-to-DoD inheritance; the built app is not required to exist yet). For 6.5 the dir is
+   `reference_app/module6_5/`.
+3. `new_version/plans/MedAssist_Module_<N>.md` - the source design for THIS module (the video
    sequence, the concept each video teaches, the app slice each video adds).
-3. `plans/module<N>/` - any existing per-video plans, the module overview, and `INDEX.md` if present.
-4. `.claude/commands/run-research-video.md` - the per-video research engine you delegate to.
-5. `.claude/commands/verify-research.md` - the per-video research gate you delegate to.
-6. The workflow-plan engine for this repo (the `/workflow-plan` skill) - the card + transition
+4. `plans/module<N>/` - any existing per-video plans, the module overview, and `INDEX.md` if present.
+5. `.claude/commands/run-research-video.md` - the per-video research engine you delegate to.
+6. `.claude/commands/verify-research.md` - the per-video research gate you delegate to.
+7. The workflow-plan engine for this repo (the `/workflow-plan` skill) - the card + transition
    creator you delegate to.
-7. `.claude/commands/build-module.md` - the downstream consumer of the cards you cause to be created.
+8. `.claude/commands/build-module.md` - the downstream consumer of the cards you cause to be created.
 
 ==================================================================
 
 ## Process
 
-### Step 0 - Resolve module and derive the video list
-Read `new_version/plans/MedAssist_Module_<N>.md`. Derive the ordered video list in continuity-chain
-order. Video counts per module are NOT fixed in advance; do NOT hardcode a count. For each video
-record: `id` (`m<N>-v<K>`), `slug`, the concept it teaches, `app_artifact_in`, `app_artifact_out`,
-and `sub_folders` (which of {app, notebooks, slides} it uses; a video OMITS sub-folders it does not
-use). The continuity property the chain must satisfy: video K `app_artifact_in` == video K-1
-`app_artifact_out`. If the module has a Bedrock epilogue, include it as the single
-`module_<N>/epilogue/` video (before=OpenAI, after=Bedrock); no E1/E2/E3 split.
+### Step 0 - HARD GATE: the DoD must exist, then derive the video list from it
+FIRST: confirm `reference_app/module<N>/plans/DEFINITION_OF_DONE_module<N>.md` exists (6.5 -> dir
+`reference_app/module6_5/`). If it does NOT, STOP and say:
 
-### GATE 1 - Confirm the video list
-Show the derived list. Wait for your confirmation or corrections. Do not proceed until confirmed.
+> No DoD for module <N>. Run `/iterative-app-building <N>` first. The DoD is the spine; research is
+> pinned to it and cannot run without it.
+
+This is a REFUSAL, not a warning. The DoD is the source of truth for the video list.
+
+Then read the DoD's by-video summary table and derive the ordered video list in continuity-chain
+order. For each video record: `id` (`m<N>-v<K>`), `slug`, the concept/title it teaches (verbatim from
+the DoD), `app_artifact_in`, `app_artifact_out`, and `sub_folders` (which of {app, notebooks, slides}
+it uses; a NO-APP-DELTA / slide-only video uses only the sub-folders the DoD declares). Video counts
+per module are NOT fixed in advance; take the count from the DoD, do NOT hardcode it. Cross-check the
+DoD against `new_version/plans/MedAssist_Module_<N>.md`; if they disagree, the DoD wins, but FLAG the
+discrepancy. The continuity property the chain must satisfy: video K `app_artifact_in` == video K-1
+`app_artifact_out`. For N>1, the FIRST video's `app_artifact_in` must equal the inherited-symbol set
+read from module N-1's DoD rollup (M<N-1>-I). If the module has a Bedrock epilogue, include it as the
+single `module_<N>/epilogue/` video (before=OpenAI, after=Bedrock); no E1/E2/E3 split.
+
+### GATE 1 - Confirm the video list (matched against the DoD)
+Show the derived list AND state explicitly that it matches DoD module <N> (same videos, titles,
+no-app-delta flags, and app_artifact in/out). If anything does NOT match the DoD, STOP, show the
+diff, and reconcile (fix the DoD via `/iterative-app-building` or correct the derivation) before any
+research runs. Wait for your confirmation or corrections. Do not proceed until confirmed.
 
 ### Step 1 - Research every video (delegate, in order)
 Loop over the confirmed video list in continuity-chain order. For each video K:
@@ -178,6 +199,7 @@ INDEX.md, Write only to create it.
 ```
 PRE-HANDOFF SELF-CHECK (module <N>)
 -----------------------------------
+DoD module <N> exists + video list matches it:       YES / NO
 Module resolved + video list confirmed (GATE 1):     YES / NO
 Every video has plans/module<N>/video_<K>.md:        YES / NO
 Every video PASSED /verify-research:                 YES / NO
@@ -196,16 +218,19 @@ All YES -> hand off. Any NO -> fix first.
 ## Non-Negotiables
 
 1. This is the MODULE ORCHESTRATOR: it drives the per-video engines, it does not reimplement them.
-2. Per-video research is delegated to `/run-research-video`; the per-video gate to `/verify-research`.
-3. Card + transition creation is delegated to `/workflow-plan <module>` (card approval gate lives there).
-4. Video counts per module are NOT hardcoded; derive them from the course design.
-5. Research runs in continuity-chain order so `app_artifact_in`/`app_artifact_out` can be checked.
-6. Two human gates honored: confirm the video list (GATE 1), approve the cards (GATE 2, delegated).
-7. This orchestrator OWNS `plans/module<N>/INDEX.md`; it does NOT touch `plans/TOPICS.md` (retired).
-8. No notebooks, apps, or slides are created here. Only research plans (delegated), cards
+2. THE DoD IS THE SPINE. `reference_app/module<N>/plans/DEFINITION_OF_DONE_module<N>.md` must exist
+   before research runs (hard refusal if missing); the video list and app_artifact in/out are PINNED
+   to it; for N>1 the inherited symbols come from module N-1's DoD rollup (M<N-1>-I), DoD-to-DoD.
+3. Per-video research is delegated to `/run-research-video`; the per-video gate to `/verify-research`.
+4. Card + transition creation is delegated to `/workflow-plan <module>` (card approval gate lives there).
+5. Video counts per module are NOT hardcoded; derive them from the DoD.
+6. Research runs in continuity-chain order so `app_artifact_in`/`app_artifact_out` can be checked.
+7. Two human gates honored: confirm the video list (GATE 1), approve the cards (GATE 2, delegated).
+8. This orchestrator OWNS `plans/module<N>/INDEX.md`; it does NOT touch `plans/TOPICS.md` (retired).
+9. No notebooks, apps, or slides are created here. Only research plans (delegated), cards
    (delegated), and the module INDEX.
-9. Cards must be parallel-safe: disjoint `files_owned`, `overlaps == {}`.
-10. ZERO AI-TELLS in everything authored: no em dashes, no en dashes, no Unicode multiplication,
+10. Cards must be parallel-safe: disjoint `files_owned`, `overlaps == {}`.
+11. ZERO AI-TELLS in everything authored: no em dashes, no en dashes, no Unicode multiplication,
     no bare `---` separators. Plain ASCII. Emojis in headers are fine.
 
 ==================================================================
