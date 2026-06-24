@@ -13,10 +13,13 @@ from medassist.agent import graph
 from medassist.memory.conversation import SYSTEM_PROMPT
 
 
-def test_default_tools_use_m1_functions():
-    """V5.1: the agent's default tools are web_search + file_search by exact name."""
+def test_default_tools_include_m1_functions():
+    """V5.1/V8.2: the agent's default tools include web_search + file_search (plus v8 utilities)."""
     names = [t.__name__ for t in graph.DEFAULT_TOOLS]
-    assert names == ["web_search", "file_search"]
+    assert "web_search" in names
+    assert "file_search" in names
+    # video 8 added the small utilities as tools too
+    assert "calculator" in names
 
 
 def test_build_agent_uses_system_prompt():

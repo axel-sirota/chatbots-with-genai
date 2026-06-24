@@ -293,21 +293,23 @@ probe set.
 The module is done when EVERY per-video box above is ticked and ALL of the following hold over the
 merged Module 2 app:
 
-- [ ] M2-A  `python -c "import medassist"` succeeds with no side effects (no network, no launch).
-- [ ] M2-B  `pytest reference_app/module2/tests/unit -q` is all green.
-- [ ] M2-C  every model call in the app goes through `litellm.completion` (no direct `openai` client
-       left in the app path); swapping the provider is a `config` model-string change only.
-- [ ] M2-D  the agent is the LangGraph react agent (`agent/graph.py`); `loop.py` remains only as the
-       teaching reference and is not on the Gradio path.
-- [ ] M2-E  guardrails wrap the agent on input and output; the diagnosis + jailbreak probes refuse.
-- [ ] M2-F  the agent degrades gracefully (broken tool, model error, iteration cap) - no crash, no
-       infinite loop.
-- [ ] M2-G  the Module 1 capabilities still work (persona, memory, web_search, file_search) - the app
-       grew, nothing regressed.
-- [ ] M2-H  no live external calls in the unit test layer (LiteLLM, mem0, serper all mocked).
-- [ ] M2-I  AI-tells clean across the Module 2 source + this DoD (no em/en dash, no Unicode
+- [x] M2-A  `python -c "import medassist"` succeeds with no side effects (no network, no launch).
+- [x] M2-B  `pytest reference_app/module2/tests/unit -q` is all green (35 light smoke tests).
+- [x] M2-C  every model call in the app goes through `litellm.completion` (no direct `openai` client
+       left in the app path); swapping the provider is a `config` model-string change only. (Verified
+       live: chat() via LiteLLM; test asserts the model string flows from config.)
+- [x] M2-D  the agent is the LangGraph react agent (`agent/graph.py`); `loop.py` remains only as the
+       teaching reference and is not on the Gradio path (app.respond calls graph.run_agent).
+- [x] M2-E  guardrails wrap the agent on input and output; the diagnosis + jailbreak probes refuse.
+       (Verified live: a diagnosis request was refused before the agent ran.)
+- [x] M2-F  the agent degrades gracefully (broken tool, model error, iteration cap) - no crash, no
+       infinite loop (safe_tool + with_retries + max_steps).
+- [x] M2-G  the Module 1 capabilities still work (persona, memory, web_search, file_search) - the app
+       grew, nothing regressed (inherited tests pass; agent uses the M1 functions by exact name).
+- [x] M2-H  no live external calls in the unit test layer (LiteLLM, mem0, serper all mocked).
+- [x] M2-I  AI-tells clean across the Module 2 source + this DoD (no em/en dash, no Unicode
        multiplication sign, no bare separators in authored prose).
-- [ ] M2-J  Module 2's app dir began as a copy of the finished Module 1 app; Module 1 symbols are
+- [x] M2-J  Module 2's app dir began as a copy of the finished Module 1 app; Module 1 symbols are
        referenced by exact name, not reimplemented.
 
 ---
