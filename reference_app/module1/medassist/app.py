@@ -10,15 +10,33 @@ from __future__ import annotations
 import gradio as gr
 
 from medassist.llm import client
+from medassist.memory import conversation
 
 
 def respond(message: str, history: list) -> str:
-    """Answer one chat turn.
+    """Answer one chat turn, with memory and the MedAssist persona.
 
-    Gradio passes the new user message plus the prior history. In video 3 we ignore history (no
-    memory yet) and just send the single message to the model. Returns the reply string.
+    Gradio passes the new user message plus the prior history (a list of {role, content} dicts).
+    Video 4 threads them: we start a fresh messages list seeded with SYSTEM_PROMPT, replay the
+    history, append the new user turn, and send the whole list - so the model remembers the
+    conversation and stays in the MedAssist persona. Returns the reply string.
     """
-    return client.chat([{"role": "user", "content": message}])
+    messages = conversation.new_conversation()
+    for turn in history:
+        # gradio history items are {"role": ..., "content": ...}; content may be a string or a
+        # list of content blocks in gradio 6 - normalize to text.
+        role = turn.get("role")
+        content = turn.get("content")
+        if isinstance(content, list):
+            content = " ".join(
+                block.get("text", "") for block in content if isinstance(block, dict)
+            )
+        if role == "user":
+            conversation.add_user(messages, content)
+        elif role == "assistant":
+            conversation.add_assistant(messages, content)
+    conversation.add_user(messages, message)
+    return client.chat(messages)
 
 
 # The MedAssist chat UI. Gradio 6 ChatInterface uses the OpenAI-style {role, content} message
