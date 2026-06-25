@@ -16,6 +16,7 @@ from langgraph.prebuilt import create_react_agent
 
 from medassist.config import get_settings
 from medassist.memory.conversation import SYSTEM_PROMPT
+from medassist.rag import retrieve as retrieve_mod
 from medassist.tools import file_search as file_search_mod
 from medassist.tools import utilities
 from medassist.tools import web_search as web_search_mod
@@ -28,16 +29,32 @@ def web_search(query: str) -> str:
 
 
 def file_search(query: str) -> str:
-    """Search MedAssist's local medical-textbook library for relevant passages."""
+    """Search MedAssist's local medical-textbook library for relevant passages.
+
+    Module 3 supersedes this keyword-style tool with the semantic `retrieve` tool below. It stays
+    importable (so prior modules' code still works) but is no longer in the agent's default toolset.
+    """
     results = file_search_mod.file_search(query)
     return "\n".join(f"[{r['source']}] {r['text'][:300]}" for r in results)
 
 
-# The default toolset for the agent: the two Module 1 functions plus the small utilities (video 8),
-# all by exact name.
+def retrieve(query: str) -> str:
+    """Look up relevant passages in MedAssist's medical-textbook library by meaning, with sources.
+
+    Returns the retrieved passages each tagged with its source textbook so the answer can cite them.
+    This is the Module 3 semantic retrieval tool that replaces the keyword file_search.
+    """
+    results = retrieve_mod.retrieve(query)
+    if not results:
+        return "No relevant passages found in the medical library."
+    return "\n".join(f"[{r['source']}] {r['text'][:300]}" for r in results)
+
+
+# The default toolset for the agent: web_search, the semantic retrieve tool (Module 3 replaces the
+# keyword file_search), plus the small utilities (video 8 of Module 2), all by exact name.
 DEFAULT_TOOLS = [
     web_search,
-    file_search,
+    retrieve,
     utilities.calculator,
     utilities.now,
     utilities.bmi,

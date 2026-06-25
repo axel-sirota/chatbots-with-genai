@@ -13,12 +13,17 @@ from medassist.agent import graph
 from medassist.memory.conversation import SYSTEM_PROMPT
 
 
-def test_default_tools_include_m1_functions():
-    """V5.1/V8.2: the agent's default tools include web_search + file_search (plus v8 utilities)."""
+def test_default_tools_include_web_search_and_semantic_retrieve():
+    """Module 3 V4.2: the agent's default tools include web_search + the semantic retrieve tool (the
+    keyword file_search is superseded and off the agent), plus the Module 2 v8 utilities."""
     names = [t.__name__ for t in graph.DEFAULT_TOOLS]
     assert "web_search" in names
-    assert "file_search" in names
-    # video 8 added the small utilities as tools too
+    assert "retrieve" in names
+    # the keyword file_search is superseded by retrieve in Module 3 (off the agent)
+    assert "file_search" not in names
+    # but file_search stays importable for prior-module code
+    assert hasattr(graph, "file_search")
+    # video 8 (Module 2) added the small utilities as tools too
     assert "calculator" in names
 
 
