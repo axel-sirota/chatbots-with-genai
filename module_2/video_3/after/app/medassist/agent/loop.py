@@ -75,14 +75,27 @@ def run_loop(user_message: str, max_steps: int = DEFAULT_MAX_STEPS) -> str:
             conversation.add_assistant(messages, msg["content"])
             return msg["content"]
 
-        # record the assistant's tool request, then run each tool and feed results back
+        # record the assistant's tool request in the real Chat Completions shape, then run each tool
+        # and feed the result back as a role:"tool" message keyed by tool_call_id. This is exactly the
+        # protocol the OpenAI API expects, so the second model turn sees a well-formed transcript.
         messages.append(
-            {"role": "assistant", "content": msg["content"], "tool_calls_raw": msg["tool_calls"]}
+            {
+                "role": "assistant",
+                "content": msg["content"],
+                "tool_calls": [
+                    {
+                        "id": call["id"],
+                        "type": "function",
+                        "function": {"name": call["name"], "arguments": call["arguments"]},
+                    }
+                    for call in msg["tool_calls"]
+                ],
+            }
         )
         for call in msg["tool_calls"]:
             result = _run_tool(call["name"], call["arguments"])
             messages.append(
-                {"role": "user", "content": f"[tool:{call['name']}] {result}"}
+                {"role": "tool", "tool_call_id": call["id"], "content": result}
             )
 
     return last
