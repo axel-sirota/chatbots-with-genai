@@ -10,6 +10,7 @@ now grounded in retrieved passages and can cite their source textbook.
 
 from __future__ import annotations
 
+from medassist.config import get_settings
 from medassist.rag import faiss_store
 
 # The local index is built once on first retrieve and reused. None until built.
@@ -36,3 +37,18 @@ def retrieve(query: str, k: int = 5) -> list[dict]:
     Each result is {"source", "text", "score"}. The index is built on first use and cached.
     """
     return faiss_store.search(get_index(), query, k=k)
+
+
+def public_retrieve(query: str, k: int = 5) -> list[dict]:
+    """Return public-corpus passages from whichever store config selects.
+
+    config.retrieval_source == "remote" routes to the Pinecone + Haystack store (video 5); anything
+    else uses the local FAISS index. Same result shape either way: {"source", "text", "score"}.
+    Private uploads are never routed here (they always stay local, video 6).
+    """
+    if get_settings().retrieval_source == "remote":
+        # Imported lazily so the package imports without the Haystack/Pinecone stack on the path.
+        from medassist.rag import remote
+
+        return remote.remote_retrieve(query, k=k)
+    return retrieve(query, k=k)

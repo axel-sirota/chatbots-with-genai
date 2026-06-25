@@ -14,6 +14,14 @@ from dataclasses import dataclass
 # bedrock/...). Overridable via MEDASSIST_MODEL_ID. (Module 1 used the bare "gpt-4o-mini" form.)
 DEFAULT_MODEL_ID = "openai/gpt-4o-mini"
 
+# Module 3: which store answers PUBLIC-corpus questions. "local" = the on-disk FAISS index;
+# "remote" = the Pinecone + Haystack store. Private uploads always stay local regardless. The
+# Pinecone index name and serverless region let the remote store be reproduced. Overridable via env.
+DEFAULT_RETRIEVAL_SOURCE = "local"
+DEFAULT_PINECONE_INDEX = "medassist-public"
+DEFAULT_PINECONE_REGION = "us-east-1"
+DEFAULT_PINECONE_CLOUD = "aws"
+
 
 @dataclass(frozen=True)
 class Settings:
@@ -22,18 +30,29 @@ class Settings:
     model_id: str
     openai_api_key: str | None
     serper_api_key: str | None
+    retrieval_source: str
+    pinecone_api_key: str | None
+    pinecone_index: str
+    pinecone_region: str
+    pinecone_cloud: str
 
 
 def get_settings() -> Settings:
     """Read settings from the environment.
 
     The model id defaults to the course manifest model (gpt-4o-mini) and can be overridden with
-    MEDASSIST_MODEL_ID. OPENAI_API_KEY and SERPER_API_KEY are read from the environment; they are
-    allowed to be missing here (each caller raises a clear error when it actually needs one), so
-    the package imports cleanly with no environment set.
+    MEDASSIST_MODEL_ID. OPENAI_API_KEY, SERPER_API_KEY, and PINECONE_API_KEY are read from the
+    environment; they are allowed to be missing here (each caller raises a clear error when it
+    actually needs one), so the package imports cleanly with no environment set. MEDASSIST_RETRIEVAL
+    selects the public-corpus store ("local" or "remote").
     """
     return Settings(
         model_id=os.environ.get("MEDASSIST_MODEL_ID", DEFAULT_MODEL_ID),
         openai_api_key=os.environ.get("OPENAI_API_KEY"),
         serper_api_key=os.environ.get("SERPER_API_KEY"),
+        retrieval_source=os.environ.get("MEDASSIST_RETRIEVAL", DEFAULT_RETRIEVAL_SOURCE),
+        pinecone_api_key=os.environ.get("PINECONE_API_KEY"),
+        pinecone_index=os.environ.get("MEDASSIST_PINECONE_INDEX", DEFAULT_PINECONE_INDEX),
+        pinecone_region=os.environ.get("MEDASSIST_PINECONE_REGION", DEFAULT_PINECONE_REGION),
+        pinecone_cloud=os.environ.get("MEDASSIST_PINECONE_CLOUD", DEFAULT_PINECONE_CLOUD),
     )
