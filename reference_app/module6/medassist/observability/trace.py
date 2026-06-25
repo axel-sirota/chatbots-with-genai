@@ -108,3 +108,41 @@ def request_trace(name: str = "request", **info) -> "trace":
     (routing, retrieval, specialist, memory, model) nests under it, so the request is one trace tree.
     """
     return trace(name, **info)
+
+
+def delegate_span(question: str = "", **info) -> "trace":
+    """Open the chatbot's delegate-to-researcher span (Module 6 video 9: two-agent-observability).
+
+    Module 6 has two agents, but a delegated request must still read as ONE story: the researcher's
+    sub-steps (its web search, its remote retrieval, its synthesis) nest UNDER the chatbot's delegate
+    call rather than scattering into a separate, disconnected trace. Use as a context manager around the
+    delegate path:
+
+        with delegate_span(question=q):
+            with trace("researcher_web_search"): ...
+            with trace("researcher_retrieve"): ...
+
+    Because trace() already nests under whichever span is open, every researcher span opened inside this
+    one becomes its child, so the cross-agent traffic is one trace tree spanning both agents (v9.1).
+    """
+    return trace("delegate_to_researcher", question=question[:80], **info)
+
+
+def researcher_span(name: str, **info) -> "trace":
+    """Open one researcher sub-step span (nests under the open delegate_span -> Module 6 video 9).
+
+    A thin alias over trace() naming the span as a researcher step (e.g. researcher_span("web_search"))
+    so a delegated turn's tree clearly shows the researcher's steps as children of the delegate call.
+    """
+    return trace(f"researcher.{name}", **info)
+
+
+def find_span(root: "Span", name: str) -> "Span | None":
+    """Depth-first search for the first span named `name` in a trace tree (test/inspection helper)."""
+    if root.name == name:
+        return root
+    for child in root.children:
+        found = find_span(child, name)
+        if found is not None:
+            return found
+    return None

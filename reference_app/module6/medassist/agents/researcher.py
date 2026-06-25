@@ -25,6 +25,7 @@ from langgraph.prebuilt import create_react_agent
 from medassist.agent.graph import _model_string, web_search
 from medassist.agent.medassist import remote_retrieve
 from medassist.agents.contract import Citation, ResearchBrief, ResearchRequest
+from medassist.observability import trace
 
 RESEARCHER_PROMPT = (
     "You are MedAssist's research specialist. You dig deeply into a medical question using web search "
@@ -93,7 +94,10 @@ def research(request: ResearchRequest, agent=None) -> ResearchBrief:
         parts.append(f"Focus on: {request.focus}")
     user_turn = "\n".join(parts)
 
-    result = agent.invoke({"messages": [{"role": "user", "content": user_turn}]})
+    # v9: the researcher's run is one span; it nests under the chatbot's open delegate span (if any),
+    # so a delegated turn reads as one cross-agent trace tree.
+    with trace.researcher_span("run", question=request.question[:80]):
+        result = agent.invoke({"messages": [{"role": "user", "content": user_turn}]})
     messages = result.get("messages", []) if isinstance(result, dict) else []
     summary = ""
     if messages:

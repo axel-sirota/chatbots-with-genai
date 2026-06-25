@@ -27,6 +27,7 @@ from medassist.agent.medassist import build_medassist as build_integrated_agent
 from medassist.agents.contract import ResearchBrief, ResearchRequest
 from medassist.agents.researcher import research as researcher_research
 from medassist.agents.researcher_guard import guarded_research
+from medassist.observability import trace
 from medassist.tools.schemas import tool_spec
 
 
@@ -63,9 +64,12 @@ def delegate_to_researcher(question: str, context: str = "", focus: str = "") ->
     # Serialize across the boundary (model_dump) and rebuild the typed request on the other side.
     payload = request.model_dump()
     typed_request = ResearchRequest.model_validate(payload)
-    # v8: go through the guard (timeout + research budget + fallback) so a slow/failing/over-budget
-    # researcher degrades to a fallback brief instead of hanging or crashing the chatbot.
-    brief = guarded_research(typed_request)
+    # v9: open the delegate span so the researcher's sub-steps nest UNDER this chatbot call in one
+    # cross-agent trace tree (the researcher's run span opens inside this one).
+    with trace.delegate_span(question=question):
+        # v8: go through the guard (timeout + research budget + fallback) so a slow/failing/over-budget
+        # researcher degrades to a fallback brief instead of hanging or crashing the chatbot.
+        brief = guarded_research(typed_request)
     # Enforce the return contract: a non-conforming brief raises ValidationError and is not used.
     brief = ResearchBrief.model_validate(brief)
     return _format_brief(brief)
