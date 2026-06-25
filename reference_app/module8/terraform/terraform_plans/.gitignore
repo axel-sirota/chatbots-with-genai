@@ -1,0 +1,7 @@
+# Saved Terraform plan files live here (HOUSE RULE):
+#   terraform plan -out terraform_plans/{datetime}.tfplan
+#   terraform apply terraform_plans/{datetime}.tfplan
+# Plans can contain resolved sensitive values, so they are NEVER committed. The directory itself is
+# kept (via this file) so the documented workflow path always exists.
+*
+!.gitignore

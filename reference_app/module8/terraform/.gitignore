@@ -1,0 +1,8 @@
+# Terraform working files - never committed.
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+crash.log
+# Saved plans are gitignored by terraform_plans/.gitignore as well.
+*.tfplan
