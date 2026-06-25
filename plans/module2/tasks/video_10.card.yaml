@@ -1,0 +1,15 @@
+id: m2-v10
+title: "Video 10: Make It Not Break, Errors, Retries, and Limits"
+type: video
+module: 2
+video: 10
+slug: error-handling
+research_plan: plans/module2/video_10.md
+build_command: "/build-video 10"
+files_owned:
+  - module_2/video_10/before/
+  - module_2/video_10/after/
+  - plans/module2/video_10/diagrams/
+app_artifact_in: [run_agent, build_agent, DEFAULT_TOOLS, web_search, file_search, calculator, now, bmi, SYSTEM_PROMPT, respond, check_input, check_output, Verdict, REFUSAL_MESSAGE]
+app_artifact_out: [run_agent, build_agent, DEFAULT_TOOLS, web_search, file_search, calculator, now, bmi, SYSTEM_PROMPT, respond, check_input, check_output, Verdict, REFUSAL_MESSAGE, safe_tool, with_retries, DEFAULT_RETRIES, DEFAULT_BASE_DELAY]
+sub_folders: [app, notebooks, slides]

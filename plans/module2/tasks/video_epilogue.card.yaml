@@ -1,0 +1,15 @@
+id: m2-epilogue
+title: "Epilogue: The Agent on Bedrock"
+type: video
+module: 2
+video: epilogue
+slug: bedrock-agent
+research_plan: plans/module2/video_epilogue.md
+build_command: "/build-video epilogue"
+files_owned:
+  - module_2/epilogue/before/
+  - module_2/epilogue/after/
+  - plans/module2/epilogue/diagrams/
+app_artifact_in: [respond, build_agent, run_agent, _model_string, chat, get_settings, DEFAULT_MODEL_ID, SYSTEM_PROMPT, web_search, file_search, calculator, now, bmi, remember, recall, check_input, check_output]
+app_artifact_out: [respond, build_agent, run_agent, _model_string, chat, get_settings, DEFAULT_MODEL_ID, SYSTEM_PROMPT, web_search, file_search, calculator, now, bmi, remember, recall, check_input, check_output]
+sub_folders: [app, notebooks, slides]

@@ -1,0 +1,15 @@
+id: m2-v9
+title: "Video 9: Safety Guardrails for a Medical Assistant"
+type: video
+module: 2
+video: 9
+slug: guardrails
+research_plan: plans/module2/video_9.md
+build_command: "/build-video 9"
+files_owned:
+  - module_2/video_9/before/
+  - module_2/video_9/after/
+  - plans/module2/video_9/diagrams/
+app_artifact_in: [build_agent, run_agent, web_search, file_search, tool_spec, SYSTEM_PROMPT, remember, recall, calculator, now, bmi]
+app_artifact_out: [build_agent, run_agent, web_search, file_search, tool_spec, SYSTEM_PROMPT, remember, recall, calculator, now, bmi, respond, check_input, check_output, Verdict, REFUSAL_MESSAGE]
+sub_folders: [app, notebooks, slides]
