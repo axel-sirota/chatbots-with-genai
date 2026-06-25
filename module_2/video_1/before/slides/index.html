@@ -73,7 +73,8 @@
     .diagram-title { position: absolute; top: 2.5%; left: 6%; right: 6%; }
     .diagram-cap { position: absolute; bottom: 2.5%; left: 6%; right: 6%; font-size: 0.55em; color: var(--brand-muted); text-align: center; }
 
-    .shield { font-size: 2.2em; }
+    .shield { flex: 0 0 auto; line-height: 0; }
+    .shield svg { width: 2.4em; height: 2.4em; display: block; }
     .scope-row { display: flex; gap: 1em; align-items: center; margin-top: 0.6em; }
 
     code { background: #eef3f8; border-radius: 5px; padding: 0.05em 0.35em; font-size: 0.92em; color: var(--brand-ink); }
@@ -234,8 +235,7 @@ flowchart TB
       </div>
       <p class="diagram-cap">Left: one call, one answer, stop. Right: reason, act, observe, loop back,
         until a done condition or the max steps cap. The cap matters: without it, a confused agent
-        could loop forever and quietly burn money. View source:
-        plans/module2/video_1/diagrams/chatbot_vs_agent_loop.mmd</p>
+        could loop forever and quietly burn money.</p>
       <p class="footer">What Makes Something an Agent</p>
     </section>
 
@@ -307,7 +307,7 @@ flowchart TB
         <p class="kicker">Why this matters here</p>
         <h2>An agent that stays in its lane</h2>
         <div class="scope-row">
-          <span class="shield">[ shield ]</span>
+          <span class="shield" aria-label="safety shield" role="img"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5l-8-3z" fill="#1f6feb" stroke="#0b3b8c" stroke-width="1" stroke-linejoin="round"/><path d="M8.5 12l2.2 2.4L15.8 9" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <p class="lead" style="margin:0;">For a medical assistant the stakes are higher, so the loop
             is not enough on its own. Later in this module we add guardrails so the agent refuses to
             diagnose and resists being talked out of its scope, and we add observability so every step,
