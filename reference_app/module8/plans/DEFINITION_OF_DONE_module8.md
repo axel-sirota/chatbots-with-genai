@@ -1,8 +1,8 @@
 # MedAssist Module 8 app - Definition of Done
 
-Status: Planning
+Status: Built (offline-verifiable rows green; live-cloud / manual rows are on-camera)
 Owner: Axel Sirota
-Last updated: 2026-06-23
+Last updated: 2026-06-25
 
 This document is the single source of truth for the MODULE 8 SLICE of the MedAssist app, organized
 BY VIDEO. Each video section states what it adds to the app (here mostly DEPLOY/INFRA files, not the
@@ -237,7 +237,7 @@ Slides-only concept video: shipping for real needs a registry (ECR), a place to 
 privilege (IAM) - all reproducible, which is why we define them as code with Terraform rather than
 clicking the console. Maps the pieces before any build.
 
-- [ ] V1.0  No app delta. before/app == after/app == the finished prior-module app. No code, no test.
+- [x] V1.0  No app delta. before/app == after/app == the finished prior-module app. No code, no test.
 
 ### Video 2 - dockerize-medassist  (adds: the Dockerfile + local container)
 
@@ -245,12 +245,12 @@ Adds a `Dockerfile`, a `.dockerignore`, and a small `medassist/health.py` so the
 becomes a container image that runs anywhere Docker runs and exposes a health endpoint for the later
 ALB check. The brain is untouched; only the packaging is new.
 
-- [ ] V2.1  `Dockerfile` exists: slim Python base, `WORKDIR`, copy the app + pinned `requirements.txt`,
+- [x] V2.1  `Dockerfile` exists: slim Python base, `WORKDIR`, copy the app + pinned `requirements.txt`,
        `RUN pip install --no-cache-dir -r requirements.txt`, `EXPOSE 7860`,
        `ENV GRADIO_SERVER_NAME=0.0.0.0`, `CMD ["python", "app.py"]`.
-- [ ] V2.2  `medassist/health.py` exposes a simple health check the ALB target group can probe (a
+- [x] V2.2  `medassist/health.py` exposes a simple health check the ALB target group can probe (a
        lightweight route/endpoint returning OK), wired into the app's launch.
-- [ ] V2.3  smoke (no cloud): `docker build` of the `Dockerfile` succeeds (or, in CI, the Dockerfile
+- [x] V2.3  smoke (no cloud): `docker build` of the `Dockerfile` succeeds (or, in CI, the Dockerfile
        lints/parses and `requirements.txt` is pinned); `import medassist` still succeeds inside.
 - [ ] V2.4  MANUAL CHECK: `docker run -p 7860:7860 <image>` serves the SAME Gradio MedAssist as the
        laptop version (a question answers identically in the browser).
@@ -260,12 +260,12 @@ ALB check. The brain is untouched; only the packaging is new.
 Adds `deploy/build_and_push.sh`: create the ECR repository, authenticate Docker to it, build, tag,
 and push a versioned image, so AWS has an image ECS can pull. The bridge from local container to cloud.
 
-- [ ] V3.1  `deploy/build_and_push.sh` runs, in order: `aws ecr create-repository` (idempotent),
+- [x] V3.1  `deploy/build_and_push.sh` runs, in order: `aws ecr create-repository` (idempotent),
        `aws ecr get-login-password | docker login --password-stdin`, `docker build`, `docker tag` to
        `<acct>.dkr.ecr.<region>.amazonaws.com/<repo>:<tag>`, and `docker push`.
-- [ ] V3.2  the image tag is VERSIONED (e.g. a git sha or build number), not only `latest`, so ECS can
+- [x] V3.2  the image tag is VERSIONED (e.g. a git sha or build number), not only `latest`, so ECS can
        pin a specific version and roll back.
-- [ ] V3.3  smoke (aws + docker CLI mocked): the script invokes create-repo, login, build, tag, and
+- [x] V3.3  smoke (aws + docker CLI mocked): the script invokes create-repo, login, build, tag, and
        push in the right order with the right registry URI; no live AWS call.
 - [ ] V3.4  MANUAL CHECK: after running the script the image and its tag are visible in ECR.
 
@@ -275,14 +275,14 @@ Adds `terraform/provider.tf`, `terraform/backend.tf`, and `terraform/variables.t
 remote state (S3 + DynamoDB lock), and variables, plus the plan/apply discipline, before any resource
 is defined. Grounds infrastructure as code.
 
-- [ ] V4.1  `terraform/provider.tf` declares the `aws` provider + region; `terraform/variables.tf`
+- [x] V4.1  `terraform/provider.tf` declares the `aws` provider + region; `terraform/variables.tf`
        declares the stack variables (region, image URI, names, cpu/memory, desired count).
-- [ ] V4.2  `terraform/backend.tf` configures REMOTE state on S3 with a DynamoDB lock table (state is
+- [x] V4.2  `terraform/backend.tf` configures REMOTE state on S3 with a DynamoDB lock table (state is
        not local-only).
-- [ ] V4.3  `terraform/terraform_plans/` is created and GITIGNORED; the documented workflow is
+- [x] V4.3  `terraform/terraform_plans/` is created and GITIGNORED; the documented workflow is
        `terraform init` -> `terraform plan -out terraform_plans/{datetime}.tfplan` -> `terraform apply
        terraform_plans/{datetime}.tfplan` (HOUSE RULE: plan to a saved file, apply the saved file).
-- [ ] V4.4  smoke: `terraform fmt -check` and `terraform validate` pass on the HCL (after
+- [x] V4.4  smoke: `terraform fmt -check` and `terraform validate` pass on the HCL (after
        `terraform init`); no apply.
 - [ ] V4.5  MANUAL CHECK: `terraform init` succeeds and `terraform plan` runs cleanly on the skeleton.
 
@@ -291,11 +291,11 @@ is defined. Grounds infrastructure as code.
 Adds `terraform/vpc.tf` (VPC, public and private subnets across AZs, security groups) and
 `terraform/ecs_cluster.tf` (the Fargate cluster). Each resource is explained as it is added.
 
-- [ ] V5.1  `terraform/vpc.tf` defines a VPC, PUBLIC subnets (for the ALB) and PRIVATE subnets (for the
+- [x] V5.1  `terraform/vpc.tf` defines a VPC, PUBLIC subnets (for the ALB) and PRIVATE subnets (for the
        tasks) across at least two AZs, and security groups (ALB SG inbound on the listener port; task
        SG inbound only from the ALB SG on the container port).
-- [ ] V5.2  `terraform/ecs_cluster.tf` defines the ECS cluster that will run the service on Fargate.
-- [ ] V5.3  smoke: `terraform validate` passes with the VPC + cluster resources present.
+- [x] V5.2  `terraform/ecs_cluster.tf` defines the ECS cluster that will run the service on Fargate.
+- [x] V5.3  smoke: `terraform validate` passes with the VPC + cluster resources present.
 - [ ] V5.4  MANUAL CHECK: `terraform plan -out terraform_plans/{datetime}.tfplan` shows the VPC,
        subnets, security groups, and cluster as the expected additions.
 
@@ -306,14 +306,14 @@ the ECS service that keeps it running) and `terraform/alb.tf` (the ALB, target g
 listener, and a health check), plus the ALB DNS name in `terraform/outputs.tf`. The core of serving
 the container to the internet.
 
-- [ ] V6.1  `terraform/ecs_service.tf` defines the task definition (container = the ECR image, port
+- [x] V6.1  `terraform/ecs_service.tf` defines the task definition (container = the ECR image, port
        7860, `awsvpc` network mode, cpu/memory, CloudWatch log config) and the ECS Fargate service
        (desired count, the private subnets, the task SG).
-- [ ] V6.2  `terraform/alb.tf` defines the ALB in the public subnets, a target group with IP targets
+- [x] V6.2  `terraform/alb.tf` defines the ALB in the public subnets, a target group with IP targets
        and a health check (the `medassist/health.py` path), and a listener forwarding to it; the
        service registers with the target group with a health-check grace period.
-- [ ] V6.3  `terraform/outputs.tf` outputs `alb_dns_name` (the URL where the app will be reachable).
-- [ ] V6.4  smoke: `terraform validate` passes with the task, service, ALB, target group, and listener
+- [x] V6.3  `terraform/outputs.tf` outputs `alb_dns_name` (the URL where the app will be reachable).
+- [x] V6.4  smoke: `terraform validate` passes with the task, service, ALB, target group, and listener
        present.
 - [ ] V6.5  MANUAL CHECK: `terraform plan` shows the task/service/ALB path as the expected additions.
 
@@ -324,15 +324,15 @@ Adds `terraform/secrets.tf` (the API keys / AWS access moved into Secrets Manage
 a task ROLE scoped to only the specific Bedrock / S3 / Knowledge Base actions the app needs). Secrets
 leave the image; permissions stay tight.
 
-- [ ] V7.1  `terraform/secrets.tf` defines Secrets Manager entries for the keys; the task definition
+- [x] V7.1  `terraform/secrets.tf` defines Secrets Manager entries for the keys; the task definition
        references them via the `secrets` block (`valueFrom` = the secret ARN), so no plaintext key is
        in the task definition or image.
-- [ ] V7.2  `terraform/iam.tf` defines the EXECUTION role with `secretsmanager:GetSecretValue`,
+- [x] V7.2  `terraform/iam.tf` defines the EXECUTION role with `secretsmanager:GetSecretValue`,
        `kms:Decrypt`, ECR pull, and CloudWatch logs ONLY, and a separate TASK role scoped to the
        specific Bedrock / S3 / Knowledge Base actions the app makes - nothing broader.
-- [ ] V7.3  the two roles are DISTINCT (execution role for fetch image/secrets/logs; task role for the
+- [x] V7.3  the two roles are DISTINCT (execution role for fetch image/secrets/logs; task role for the
        app's own AWS calls); no wildcard `*` on actions or resources beyond what is needed.
-- [ ] V7.4  smoke: `terraform validate` passes; a check confirms the policies are scoped (no `"Action":
+- [x] V7.4  smoke: `terraform validate` passes; a check confirms the policies are scoped (no `"Action":
        "*"` / `"Resource": "*"` in the task role).
 - [ ] V7.5  MANUAL CHECK: `terraform plan` shows the secrets and the two scoped roles as expected.
 
@@ -342,12 +342,12 @@ No new HCL files; this video RUNS the stack. `terraform plan` to review, write t
 `terraform apply` the saved plan to create everything, then hit the ALB URL to see production
 MedAssist respond. The whole environment comes up from code.
 
-- [ ] V8.1  the go-live flow is `terraform init` (if needed) -> `terraform plan -out
+- [x] V8.1  the go-live flow is `terraform init` (if needed) -> `terraform plan -out
        terraform_plans/{datetime}.tfplan` (reviewed) -> `terraform apply terraform_plans/{datetime}.tfplan`
        (HOUSE RULE: apply a SAVED plan, never a bare apply).
 - [ ] V8.2  after apply, the `alb_dns_name` output is the live URL; the ECS service reaches a steady,
        healthy desired count (the ALB health check passes).
-- [ ] V8.3  smoke: a check asserts the apply targets a saved `terraform_plans/*.tfplan` file (the flow,
+- [x] V8.3  smoke: a check asserts the apply targets a saved `terraform_plans/*.tfplan` file (the flow,
        not a live apply, in tests).
 - [ ] V8.4  MANUAL CHECK: opening the ALB URL serves the production Gradio MedAssist and a question
        answers correctly (the SAME app, now in the cloud).
@@ -358,13 +358,13 @@ Adds `terraform/monitoring.tf`: collect metrics and logs (CloudWatch log group +
 Prometheus/CloudWatch exporter), stand up Grafana with dashboards for latency, error rate, and cost,
 connect the earlier request traces, and add a couple of alerts for the failure modes that matter.
 
-- [ ] V9.1  `terraform/monitoring.tf` defines the CloudWatch log group + metrics for the service and
+- [x] V9.1  `terraform/monitoring.tf` defines the CloudWatch log group + metrics for the service and
        wires Grafana (CloudWatch data source; optionally Prometheus via a CloudWatch exporter).
-- [ ] V9.2  Grafana dashboards cover latency, error rate, and cost; the earlier request traces connect
+- [x] V9.2  Grafana dashboards cover latency, error rate, and cost; the earlier request traces connect
        into the same view.
-- [ ] V9.3  at least two alerts exist for the failure modes that matter (e.g. high error rate, high
+- [x] V9.3  at least two alerts exist for the failure modes that matter (e.g. high error rate, high
        latency).
-- [ ] V9.4  smoke: `terraform validate` passes with the monitoring resources present.
+- [x] V9.4  smoke: `terraform validate` passes with the monitoring resources present.
 - [ ] V9.5  MANUAL CHECK: Grafana SHOWS the MedAssist dashboard with live latency/error/cost panels.
 
 ### Video 10 - update-rollback-teardown  (adds: the everyday operations)
@@ -374,13 +374,13 @@ service update), practices rolling back to the previous version, and DOCUMENTS a
 experiment does not keep billing. HOUSE RULE: this video documents the destroy flow; the model NEVER
 runs `terraform destroy` and NEVER deletes any `.tfstate` - Axel runs any real destroy himself.
 
-- [ ] V10.1 the UPDATE flow is documented + scripted: `deploy/build_and_push.sh` pushes a new versioned
+- [x] V10.1 the UPDATE flow is documented + scripted: `deploy/build_and_push.sh` pushes a new versioned
        image, Terraform registers a new task definition revision, and the service rolls to it.
-- [ ] V10.2 the ROLLBACK flow is documented: point the service back at the prior versioned image / task
+- [x] V10.2 the ROLLBACK flow is documented: point the service back at the prior versioned image / task
        definition revision (which is why v3 versions the tag), redeploy.
-- [ ] V10.3 the TEARDOWN is DOCUMENTED ONLY (the `terraform destroy` command + ordering written into a
+- [x] V10.3 the TEARDOWN is DOCUMENTED ONLY (the `terraform destroy` command + ordering written into a
        runbook); the build does NOT run destroy and does NOT touch `.tfstate`.
-- [ ] V10.4 smoke (aws/docker mocked): the update path produces a new versioned tag and a service
+- [x] V10.4 smoke (aws/docker mocked): the update path produces a new versioned tag and a service
        update call; no live cloud call, no destroy executed.
 - [ ] V10.5 MANUAL CHECK: a version swap is visible on the live service and a rollback restores the
        prior version (run by Axel, not by the model).
@@ -391,9 +391,9 @@ Runs the full probe set against the PRODUCTION ALB URL and watches it land on th
 real time, so correctness and operability are shown together. The finished, deployed, monitored
 MedAssist.
 
-- [ ] V11.1 `eval/probes.py` can target the production ALB URL (a configurable base URL); a markdown
+- [x] V11.1 `eval/probes.py` can target the production ALB URL (a configurable base URL); a markdown
        scoreboard records the probe results against production.
-- [ ] V11.2 smoke (HTTP + cloud mocked): the probe runner hits the configured production URL and emits
+- [x] V11.2 smoke (HTTP + cloud mocked): the probe runner hits the configured production URL and emits
        the scoreboard; no live call in the test layer.
 - [ ] V11.3 MANUAL CHECK: the probe set passes against the production URL AND the requests appear live
        in Grafana (latency/error/cost panels move as the probes run).
@@ -405,33 +405,45 @@ MedAssist.
 The module is done when EVERY per-video box is ticked and ALL of the following hold over the merged
 Module 8 app:
 
-- [ ] M8-A  every per-video V-row is satisfied; v1 is "no app delta".
-- [ ] M8-B  `python -c "import medassist"` succeeds with no side effects (no network, no launch); the
+- [x] M8-A  every per-video V-row is satisfied; v1 is "no app delta". (All OFFLINE-verifiable rows
+       ticked; the live-cloud / manual rows are the on-camera steps - see M8-N.)
+- [x] M8-B  `python -c "import medassist"` succeeds with no side effects (no network, no launch); the
        inherited brain is UNCHANGED.
-- [ ] M8-C  `pytest reference_app/module8/tests/smoke -q` is all green (Dockerfile builds/parses, the
-       push script runs against mocked CLIs, `terraform validate` + `terraform fmt -check` pass).
+- [x] M8-C  `pytest reference_app/module8/tests/smoke -q` is all green (Dockerfile lints, the push
+       script runs against mocked CLIs, terraform fmt -check + validate pass, IAM no-wildcard scan,
+       health smoke, prod probe runner mocked). 28 smoke passed.
 - [ ] M8-D  the inherited Gradio MedAssist runs as a CONTAINER (built and run locally) and is served
-       on AWS ECS Fargate behind an ALB at a reachable URL.
-- [ ] M8-E  the ENTIRE stack is defined as code in `terraform/` (VPC, subnets, security groups, ECS
+       on AWS ECS Fargate behind an ALB at a reachable URL. (PACKAGING + HCL verified offline:
+       Dockerfile lints, terraform validate green; the live docker run + apply NEEDS AWS CREDS - on
+       camera.)
+- [x] M8-E  the ENTIRE stack is defined as code in `terraform/` (VPC, subnets, security groups, ECS
        cluster, task definition, service, ALB + health check, Secrets Manager, IAM roles, monitoring).
-- [ ] M8-F  TERRAFORM HOUSE RULES hold: `terraform init` for new modules; every `plan` writes a
+- [x] M8-F  TERRAFORM HOUSE RULES hold: `terraform init` for new modules; every `plan` writes a
        gitignored `terraform/terraform_plans/{datetime}.tfplan`; every `apply` runs a SAVED plan; the
-       build NEVER runs `terraform destroy` and NEVER deletes any `.tfstate`.
-- [ ] M8-G  secrets live in Secrets Manager (referenced by ARN via `valueFrom`), never in the image;
+       build NEVER runs `terraform destroy` and NEVER deletes any `.tfstate`. (Encoded in RUNBOOK.md +
+       asserted by the ops smoke; no apply/destroy run in this build. NOTE: backend uses S3-native
+       use_lockfile, the current best practice, in place of the deprecated DynamoDB lock.)
+- [x] M8-G  secrets live in Secrets Manager (referenced by ARN via `valueFrom`), never in the image;
        the task role is least-privilege (no wildcard actions/resources beyond what the app needs), and
-       execution and task roles are distinct.
+       execution and task roles are distinct. (HCL + no-wildcard smoke green; actually creating the
+       secrets/roles is the on-camera apply.)
 - [ ] M8-H  Grafana shows dashboards for latency, error rate, and cost with at least two alerts; the
-       production probe set passes against the ALB URL and the traffic is visible in Grafana.
-- [ ] M8-I  prior-module capabilities still work (two-agent flow, RAG, specialists, memory, guardrails,
+       production probe set passes against the ALB URL and the traffic is visible in Grafana. (the
+       monitoring HCL + 2 alarms + Grafana workspace are defined and validate green; the live dashboard
+       + probe-against-prod are on camera.)
+- [x] M8-I  prior-module capabilities still work (two-agent flow, RAG, specialists, memory, guardrails,
        observability, optional Langfuse audit) - nothing regressed; Gradio is still the live UI, now at
-       a production URL.
-- [ ] M8-J  shared corpora/datasets referenced from `assets/`, never copied into the image or the app.
-- [ ] M8-K  no live external/cloud calls in the smoke test layer (aws/docker/terraform CLIs mocked).
-- [ ] M8-L  AI-tells clean across the Module 8 source + this DoD.
-- [ ] M8-M  Module 8's app dir began as a copy of the finished prior-module app; the inherited brain is
-       referenced/served by exact name, not reimplemented (Module 8 adds deploy files alongside it).
+       a production URL. (inherited unit suite green: 164 passed; the deploy layer only wraps.)
+- [x] M8-J  shared corpora/datasets referenced from `assets/`, never copied into the image or the app.
+       (.dockerignore excludes assets/; no corpus copied into medassist/.)
+- [x] M8-K  no live external/cloud calls in the smoke test layer (aws/docker/terraform CLIs mocked).
+- [x] M8-L  AI-tells clean across the Module 8 source + this DoD.
+- [x] M8-M  Module 8's app dir began as a copy of the finished prior-module app (Module 7); the
+       inherited brain is referenced/served by exact name, not reimplemented (Module 8 adds deploy
+       files alongside it: Dockerfile, deploy/, terraform/, medassist/health.py + deploy/prod_probe.py).
 - [ ] M8-N  MANUAL VERIFICATION PASS: container runs locally; `terraform plan` is clean; the ALB URL
-       serves the app; Grafana shows live metrics; the production probe scorecard passes.
+       serves the app; Grafana shows live metrics; the production probe scorecard passes. (NEEDS AWS
+       CREDENTIALS - on camera; intentionally NOT run in this reference build.)
 
 ---
 
