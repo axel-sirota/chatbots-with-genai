@@ -1,0 +1,20 @@
+flowchart LR
+    subgraph ADD["add(messages, user_id)"]
+        direction LR
+        A1["mem0 LLM EXTRACTS candidate facts"]
+        A2["DEDUPE against existing<br/>(add / update / skip)"]
+        A3["STORE per-user vector store"]
+        A1 --> A2 --> A3
+    end
+
+    subgraph SEARCH["search(query, user_id)"]
+        direction LR
+        Q1["embed the query"]
+        Q2["return top relevant facts as strings"]
+        Q1 --> Q2
+    end
+
+    A3 -. per-user memories .-> Q2
+    Scope["user_id scopes store and recall - users never see each other's memories"]
+    ADD --- Scope
+    SEARCH --- Scope

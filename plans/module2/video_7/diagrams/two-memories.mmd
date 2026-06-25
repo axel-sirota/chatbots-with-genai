@@ -1,0 +1,20 @@
+flowchart TB
+    subgraph ST["SHORT-TERM memory (the messages list)"]
+        direction TB
+        S1["system prompt + this conversation's turns"]
+        S2["resent on every model call"]
+        S3["discarded at session end"]
+        S1 --> S2 --> S3
+    end
+
+    subgraph LT["LONG-TERM memory (mem0)"]
+        direction TB
+        L1["past conversations distilled to salient facts"]
+        L2["allergic to penicillin / age 30"]
+        L3["stored per user, recalled by relevance later"]
+        L1 --> L2 --> L3
+    end
+
+    Note["the list handles this turn; mem0 handles what should outlive the turn - we keep both"]
+    ST --- Note
+    LT --- Note
