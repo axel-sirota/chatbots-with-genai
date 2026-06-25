@@ -144,20 +144,37 @@ video ${v.k} (${v.slug}), built on branch build/module-2 at ${REPO}/module_2/${d
 Run an adversarial review using the codex CLI, then audit the continuity + course invariants. Do NOT
 fix anything; just judge and report.
 
-1. CODEX REVIEW: run the repo's codex adversarial review over this video's diff. Invoke:
-     cd ${REPO} && codex exec --model gpt-5.5 -C ${REPO} "Adversarially review module_2/${dir} for the MedAssist course video '${v.slug}'. Check: app slices correct, notebook 4-beat arc + bare # None in before + filled in after + cell-for-cell parity, slides present, AI-tells (no em/en dash). List every real problem; if none, say SHIP." 2>&1 | tail -40
-   (If the codex binary is missing or errors, note it and do the audit yourself as a strong reviewer.)
+CRITICAL - JUDGE THE COMMITTED TREE, NOT DISK (this is a resumable/repair-aware review):
+- FIRST refresh your view of the actual committed state. The build step (and any repair) has ALREADY
+  committed; you must judge the LATEST commit, never a stale working copy:
+    cd ${REPO} && git -C ${REPO} log --oneline -3 -- module_2/${dir}
+- Check ONLY git-TRACKED files: git -C ${REPO} ls-files module_2/${dir}. Runtime artifacts that are
+  NOT tracked are NEVER defects: __pycache__/, *.pyc, .deepeval/, .pytest_cache/, .ipynb_checkpoints/.
+  Confirm with git ls-files (tracked?) and git check-ignore; do NOT flag a dir that merely appears on
+  disk after an import/pytest smoke. Use --exclude=__pycache__ --exclude=.deepeval
+  --exclude=.pytest_cache --exclude=.ipynb_checkpoints on every diff.
+- For notebooks, judge the COMMITTED notebook (git show HEAD:<path> or re-read the file now), because a
+  repair may have just rewritten the teaching cells; a teaching cell is correct iff its committed
+  source is EXACTLY "# None" (strip whitespace) - do not judge a cached earlier version.
 
-2. AUDIT these invariants yourself (authoritative):
+1. CODEX REVIEW: run the repo's codex adversarial review over the CURRENT committed video. Invoke:
+     cd ${REPO} && codex exec --model gpt-5.5 -C ${REPO} "Adversarially review module_2/${dir} for the MedAssist course video '${v.slug}'. Check: app slices correct, notebook 4-beat arc + bare # None in before + filled in after + cell-for-cell parity, slides present, AI-tells (no em/en dash). Judge only git-tracked files; ignore __pycache__/.deepeval/.pytest_cache runtime artifacts. List every real problem; if none, say SHIP." 2>&1 | tail -40
+   (If the codex binary is missing or errors, note it and do the audit yourself as a strong reviewer.)
+   IMPORTANT: codex may re-flag an issue the repair already fixed (it sometimes reads stale context).
+   Before counting any codex finding as a defect, VERIFY it against the committed tree yourself; if the
+   committed file no longer has the issue, the finding is RESOLVED - do not fail on it.
+
+2. AUDIT these invariants yourself (authoritative, over the committed tree):
    - ${continuityCheck}
    ${slidesOnly ? '- ONLY before/slides exists for this video; no app, no notebooks, no after/slides.' : `- after/app = before/app + exactly this video's delta (per the research plan App Delta); after/app imports clean under ${VENV}.
-   - before notebook: teaching cells bare # None, setup runnable, 4-beat arc, diagram placeholder per concept, lead-in + cue per # None.
+   - before notebook: teaching cells bare # None (committed source == "# None"), setup runnable, 4-beat arc, diagram placeholder per concept, lead-in + cue per # None.
    - after notebook: every # None filled + runnable; before/after cell-for-cell identical.`}
-   - AI-tells clean across module_2/${dir} (grep for em dash, en dash, Unicode multiplication).
-   - ONLY the card's sub_folders [${v.subs}] built; no __pycache__ committed.
+   - AI-tells clean across module_2/${dir} (grep tracked files for em dash, en dash, Unicode multiplication).
+   - ONLY the card's sub_folders [${v.subs}] built; no __pycache__ TRACKED in git (git ls-files).
 
-Verdict PASS only if continuity holds AND the audit is clean (codex SHIP or only-cosmetic). Otherwise
-FAIL with specific, actionable findings.
+Verdict PASS only if continuity holds AND the audit of the COMMITTED tree is clean (codex SHIP, or its
+findings are all already-resolved/cosmetic when checked against the committed files). Otherwise FAIL
+with specific, actionable findings that are ACTUALLY present in the committed tree right now.
 
 Return: video, verdict (PASS|FAIL), continuity_ok (bool), findings (what to fix if FAIL; empty if PASS).`
 }
