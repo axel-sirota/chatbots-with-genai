@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Give the Agent Hands, the Web Search Tool - MedAssist Module 2 Video 3</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/white.css" id="theme">
+
+  <style>
+    :root {
+      --brand-ink: #1b2a4a;
+      --brand-accent: #2e6da4;
+      --brand-agent: #1e8449;
+      --brand-warn: #c0392b;
+      --brand-muted: #5d6d7e;
+      --brand-soft: #eef3f8;
+    }
+
+    .reveal { font-family: "Segoe UI", Helvetica, Arial, sans-serif; color: var(--brand-ink); }
+    .reveal h1, .reveal h2, .reveal h3 { color: var(--brand-ink); text-transform: none; letter-spacing: 0; }
+    .reveal h1 { font-size: 2.1em; line-height: 1.1; }
+    .reveal h2 { font-size: 1.5em; line-height: 1.15; }
+    .reveal p, .reveal li { color: var(--brand-ink); line-height: 1.45; }
+    .reveal section { text-align: left; }
+
+    /* Reveal 5 layout discipline: sections absolute, no vh, inner wrappers inset:0 */
+    .reveal .slides section { position: absolute !important; }
+    .slide-wrap { position: absolute; inset: 0; padding: 4% 6%; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; }
+
+    .kicker { font-size: 0.5em; letter-spacing: 0.12em; text-transform: uppercase; color: var(--brand-accent); margin: 0 0 0.4em 0; font-weight: 700; }
+    .lead { font-size: 0.92em; color: var(--brand-ink); max-width: 90%; }
+    .muted { color: var(--brand-muted); }
+
+    .pass-strip { display: flex; align-items: center; gap: 0.6em; margin: 0.7em 0; flex-wrap: wrap; }
+    .node { background: #fff; border: 2px solid var(--brand-accent); border-radius: 10px; padding: 0.5em 0.9em; font-size: 0.7em; font-weight: 600; }
+    .node.stop { border-color: var(--brand-warn); color: var(--brand-warn); background: #fdeced; }
+    .node.agent { border-color: var(--brand-agent); color: var(--brand-agent); background: #eafaf1; }
+    .arrow { color: var(--brand-muted); font-size: 1.1em; font-weight: 700; }
+    .rednote { color: var(--brand-warn); font-size: 0.7em; font-weight: 600; margin-top: 0.4em; }
+
+    .quote { border-left: 6px solid var(--brand-warn); padding: 0.4em 1em; background: #fdeced; font-size: 0.85em; border-radius: 0 10px 10px 0; margin-top: 0.6em; }
+    .quote .src { display: block; font-size: 0.7em; color: var(--brand-muted); margin-top: 0.3em; }
+
+    .codecard { background: #0f1b2d; color: #e6edf3; border-radius: 10px; padding: 0.8em 1em; font-size: 0.62em; line-height: 1.5; margin-top: 0.6em; font-family: "SF Mono", Menlo, Consolas, monospace; }
+    .codecard .kw { color: #7ee787; }
+    .codecard .fn { color: #79c0ff; }
+    .codecard .st { color: #a5d6ff; }
+    .codecard .cm { color: #8b949e; }
+
+    .mermaid { background: #ffffff; }
+    .diagram-host { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 2% 3% 6% 3%; box-sizing: border-box; }
+    .diagram-title { position: absolute; top: 2.5%; left: 6%; right: 6%; }
+    .diagram-cap { position: absolute; bottom: 2.5%; left: 6%; right: 6%; font-size: 0.55em; color: var(--brand-muted); text-align: center; }
+
+    code { background: #eef3f8; border-radius: 5px; padding: 0.05em 0.35em; font-size: 0.92em; color: var(--brand-ink); }
+
+    .footer { position: absolute; bottom: 1.2%; right: 2.5%; font-size: 0.45em; color: var(--brand-muted); }
+  </style>
+</head>
+<body>
+<div class="reveal">
+  <div class="slides">
+
+    <!-- Slide 1: Title hook -->
+    <section>
+      <div class="slide-wrap">
+        <p class="kicker">MedAssist - Module 2 - Video 3</p>
+        <h1>Give the Agent Hands, the Web Search Tool</h1>
+        <p class="lead">Last video we put the model in a loop and called it an agent. But it is a blind
+          agent: it can only talk to itself. This video we give it hands. We expose our
+          <code>web_search</code> function to the model as a TOOL, let the model ask for it, and run it
+          in our own code. The model decides; your code does.</p>
+        <div class="pass-strip">
+          <span class="node">Blind agent</span>
+          <span class="arrow">+ one tool</span>
+          <span class="node agent">Agent that can look things up</span>
+        </div>
+        <p class="footer">Give the Agent Hands, the Web Search Tool</p>
+      </div>
+    </section>
+
+    <!-- Slide 2: The problem felt -->
+    <section>
+      <div class="slide-wrap">
+        <p class="kicker">The problem, felt</p>
+        <h2>Our looping agent is smart but blind</h2>
+        <p class="lead">Ask MedAssist for the latest treatment guidance and it answers from stale training
+          data or admits it cannot know. The model can only reason from what it already memorized. The
+          <code>web_search</code> function is sitting RIGHT THERE in our code, working, but nothing lets
+          the model ASK for it. The gap is not the function. It is that we never told the model the
+          function exists.</p>
+        <div class="pass-strip">
+          <span class="node">Current question</span>
+          <span class="arrow">to</span>
+          <span class="node">Model (no tools)</span>
+          <span class="arrow">to</span>
+          <span class="node stop">Stale guess or I cannot know</span>
+        </div>
+        <p class="rednote">A real function exists. The model just has no way to reach it.</p>
+        <p class="footer">Give the Agent Hands, the Web Search Tool</p>
+      </div>
+    </section>
+
+    <!-- Slide 3: The concept - tool schema anatomy -->
+    <section>
+      <div class="diagram-title">
+        <p class="kicker">The concept</p>
+        <h2>A tool is a function plus a description the model can read</h2>
+      </div>
+      <div class="diagram-host">
+        <!-- DIAGRAM: tool-schema-anatomy -->
+        <pre class="mermaid">
+flowchart LR
+    subgraph FN["Plain Python function (your code)"]
+        direction TB
+        f1["def web_search(query: str) -> list"]
+        f2["docstring: Search the public web for<br/>current information and return top results."]
+        f1 --- f2
+    end
+    spec["tool_spec(fn)"]
+    subgraph SCHEMA["Tool schema (what the model sees)"]
+        direction TB
+        s1["type: function"]
+        s2["function.name: web_search"]
+        s3["function.description: Search the public web ..."]
+        s4["function.parameters:<br/>properties: query -> type: string<br/>required: [query]"]
+        s1 --- s2 --- s3 --- s4
+    end
+    FN -->|"inspect.signature + docstring"| spec --> SCHEMA
+    note["name from fn.__name__, description from the docstring,<br/>param types from the annotations, no default -> required."]
+    SCHEMA -.-> note
+    classDef noteNode fill:#eef6fb,stroke:#5499c7,color:#1b4f72;
+    class note noteNode;
+        </pre>
+      </div>
+      <p class="diagram-cap">The model never sees your function body. It sees this small JSON description
+        and decides whether to ask for it, and with what arguments. A tool is just a function the model
+        is given a readable description of.</p>
+      <p class="footer">Give the Agent Hands, the Web Search Tool</p>
+    </section>
+
+    <!-- Slide 4: The mechanic - tool call loop -->
+    <section>
+      <div class="diagram-title">
+        <p class="kicker">The mechanic</p>
+        <h2>The model asks, your code runs it, the result loops back</h2>
+      </div>
+      <div class="diagram-host">
+        <!-- DIAGRAM: tool-call-loop -->
+        <pre class="mermaid">
+flowchart TB
+    start(["User message"]) --> call["Model call WITH tool schemas<br/>chat_with_tools(messages, _tool_specs())"]
+    call --> q{"Did the model return tool_calls?"}
+    q -- "NO (plain answer)" --> done["Return the plain answer (done)"]
+    q -- "YES" --> run["OUR code runs web_search(query)<br/>_run_tool(name, arguments)"]
+    run --> append["Append the assistant tool request,<br/>then the observation, to messages"]
+    append --> guard{"step < max_steps?"}
+    guard -- "within budget" --> call
+    guard -- "over budget" --> cap["Return the last reply at the cap"]
+    classDef guardNode fill:#fff3cd,stroke:#c0392b,color:#7d6608,stroke-width:3px;
+    classDef finNode fill:#eafaf1,stroke:#1e8449,color:#145a32;
+    classDef runNode fill:#eef6fb,stroke:#2e6da4,color:#1b4f72,stroke-width:3px;
+    class guard guardNode;
+    class done,cap finNode;
+    class run runNode;
+        </pre>
+      </div>
+      <p class="diagram-cap">The model REQUESTS a call (a tool_calls entry with a name and JSON-string
+        arguments). Our code parses the arguments, runs web_search, and feeds the result back. The
+        highlighted max_steps guard makes termination code-enforced. The model only asks; your code does.</p>
+      <p class="footer">Give the Agent Hands, the Web Search Tool</p>
+    </section>
+
+    <!-- Slide 5: The risk and the bridge -->
+    <section>
+      <div class="slide-wrap">
+        <p class="kicker">The risk, and into the build</p>
+        <h2>Web results are untrusted input</h2>
+        <p class="lead">A search snippet can carry hidden instructions. Indirect prompt injection is the
+          OWASP number-one risk for agents, so later we add guardrails and treat tool output as data, not
+          commands. For now the agent can reach the live web. We add <code>tools/schemas.py</code>
+          <code>tool_spec</code>, upgrade the model call to <code>chat_with_tools</code>, and dispatch
+          <code>web_search</code> inside <code>run_loop</code>.</p>
+        <div class="codecard">
+          <span class="cm"># medassist/agent/loop.py</span><br/>
+          TOOLS = {<span class="st">"web_search"</span>: web_search}<br/><br/>
+          <span class="kw">def</span> <span class="fn">run_loop</span>(user_message, max_steps=DEFAULT_MAX_STEPS):<br/>
+          &nbsp;&nbsp;<span class="kw">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(max_steps):<br/>
+          &nbsp;&nbsp;&nbsp;&nbsp;msg = client.<span class="fn">chat_with_tools</span>(messages, <span class="fn">_tool_specs</span>())<br/>
+          &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> <span class="kw">not</span> msg[<span class="st">"tool_calls"</span>]: <span class="kw">return</span> msg[<span class="st">"content"</span>]<br/>
+          &nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># run each tool in OUR code, append the result, loop</span>
+        </div>
+        <p class="rednote">Next video: a second tool (file_search) and letting the agent CHOOSE which one
+          to call.</p>
+        <p class="footer">Give the Agent Hands, the Web Search Tool</p>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: "neutral", flowchart: { htmlLabels: true, curve: "basis" } });
+  Reveal.initialize({
+    hash: true,
+    width: 1280,
+    height: 720,
+    margin: 0.04,
+    controls: true,
+    progress: true,
+    slideNumber: "c/t"
+  });
+</script>
+</body>
+</html>

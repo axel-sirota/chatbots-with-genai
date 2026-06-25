@@ -1,0 +1,33 @@
+flowchart LR
+    subgraph FN["Plain Python function (your code)"]
+        direction TB
+        F1["def web_search(query: str) -> list:"]
+        F2["docstring: Search the public web for<br/>current information and return top results."]
+        F1 --- F2
+    end
+
+    SPEC["tool_spec(fn)"]
+
+    subgraph SCHEMA["Tool schema (what the model sees)"]
+        direction TB
+        S1["type: function"]
+        S2["function.name: web_search"]
+        S3["function.description:<br/>Search the public web for current information ..."]
+        S4["function.parameters:<br/>type: object<br/>properties: query -> type: string<br/>required: [query]"]
+        S1 --- S2 --- S3 --- S4
+    end
+
+    FN -->|inspect.signature + docstring| SPEC --> SCHEMA
+
+    N1["name comes from fn.__name__"]
+    N2["description comes from the docstring first line"]
+    N3["param types come from annotations<br/>str -> string, int -> integer,<br/>float -> number, bool -> boolean"]
+    N4["a param with no default -> required"]
+
+    N1 -.-> S2
+    N2 -.-> S3
+    N3 -.-> S4
+    N4 -.-> S4
+
+    PUNCH["A tool is just a function the model is<br/>given a readable description of."]
+    SCHEMA --> PUNCH

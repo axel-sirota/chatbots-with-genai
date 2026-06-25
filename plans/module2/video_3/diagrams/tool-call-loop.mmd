@@ -1,0 +1,20 @@
+flowchart TB
+    START["User message"]
+    START --> CALL["Model call WITH tool schemas<br/>client.chat_with_tools(messages, _tool_specs())"]
+    CALL --> Q{"Did the model return tool_calls?"}
+
+    Q -->|"No (plain answer)"| DONE["Return the plain answer (done)"]
+
+    Q -->|"Yes"| RUN["OUR code runs web_search(query)<br/>_run_tool(name, arguments)"]
+    RUN --> APPEND["Append the assistant tool request,<br/>then the observation, to messages"]
+    APPEND --> CALL
+
+    subgraph GUARD["max_steps guard (code-enforced termination)"]
+        CALL
+        Q
+        RUN
+        APPEND
+    end
+
+    NOTE["The box where the tool actually runs is in OUR code,<br/>not inside the model. The model only ASKS."]
+    RUN -.-> NOTE
