@@ -1,11 +1,43 @@
-# MedAssist reference_app
+---
+title: MedAssist
+emoji: 🩺
+colorFrom: indigo
+colorTo: blue
+sdk: gradio
+sdk_version: 6.19.0
+app_file: app.py
+python_version: "3.12"
+pinned: false
+---
 
-The canonical, runnable MedAssist application. This is the single source of truth the course
-teaches toward: the finished product. Course videos and notebooks are derived LATER as slices of
-this app; they do not drive it.
+# MedAssist reference_app (Hugging Face Space)
 
-This is a self-contained Python project (its own `plans/`, package, and tests). It shares the
-course repo's git but is otherwise standalone.
+The canonical, runnable MedAssist application, packaged as a Hugging Face Gradio Space. The YAML
+block at the very top of this file is the Space configuration the build reads: `sdk: gradio` selects
+the managed Gradio runtime, `sdk_version` pins the Gradio version, `app_file: app.py` names the entry
+point at the repo root, and `python_version` pins the interpreter. (Validated against the Spaces
+Configuration Reference, https://huggingface.co/docs/hub/spaces-config-reference, 2026-06-24.)
+
+This is the single source of truth the course teaches toward: the finished product. Course videos and
+notebooks are derived LATER as slices of this app; they do not drive it. Module 7 takes this finished
+app off the laptop and puts it on the internet as a public Space; it does NOT change the bot's brain.
+
+## Deploy it as a Space (Module 7 video 3)
+
+A Gradio Space is a git repo. The build reads the frontmatter above, installs `requirements.txt`
+(exact pins, reproducible), and runs `app.py`, which imports the inherited Gradio app from the
+`medassist` package and serves the SAME chat window MedAssist has had since Module 1.
+
+```
+# create the Space (UI or huggingface_hub), then push this repo to it:
+git remote add space https://huggingface.co/spaces/<owner>/medassist
+git push space main
+# the Space builds from the frontmatter and comes live at:
+#   https://huggingface.co/spaces/<owner>/medassist
+```
+
+The corpus (assets/medical_textbooks/) is NOT committed to the Space repo; the index is rebuilt on
+start (see "Hardware and persistence"). Secrets are set as Space Secrets, never committed (see below).
 
 ## What it is
 
@@ -16,64 +48,51 @@ one per course module, all inside the one `medassist/` package:
   function, a local FAISS file_search over the MedQA corpus.
 - Module 2: LiteLLM provider-swap, the LangGraph react agent, mem0 memory, guardrails, observability,
   small utility tools.
-- Module 3 (this slice): real semantic retrieval (RAG). The `rag/` package adds embeddings +
-  cosine similarity, a local FAISS index, a semantic `retrieve` tool that replaces the keyword
-  file_search on the agent, a remote Pinecone + Haystack store for the public corpus (config-selected
-  local vs remote), a Gradio upload widget that indexes attached files LOCALLY (private uploads via
-  retrieve_local), a local-vs-remote comparison harness, and DeepEval RAG scoring + a metric-guided
-  tuning sweep.
+- Module 3: real semantic retrieval (RAG) - embeddings, a local FAISS index, the semantic `retrieve`
+  tool, a remote Pinecone + Haystack store (config-selected local vs remote), a local upload widget
+  that indexes attached files privately, and DeepEval RAG scoring + a tuning sweep.
 - Module 4: the integration layer (routing, end-to-end trace, budget) over the RAG stack.
 - Module 5: PEFT/LoRA fine-tuned specialists (a FLAN-T5 summarizer + an encoder classifier).
 - Module 6: the chatbot / researcher two-agent split with a typed handoff and a cross-agent trace.
-- Module 6.5 (this slice, OPTIONAL): the compliance-grade Langfuse AUDIT trail. `observability/
-  langfuse_audit.py` adds `audit_handler()` (the Langfuse `CallbackHandler`) and `audit_context(...)`
-  (session / user / sources / cost via `propagate_attributes`); both agents attach the handler to
-  their LangGraph invocation so every prompt, tool call, retrieval, specialist call, and decision is
-  captured in one durable, searchable trace with audit metadata. The bot's brain is unchanged; this is
-  auditability behind the same Gradio UI. The lightweight `observability/trace.py` stays alongside it.
-- Modules 7-8 (later): Bedrock and deploy.
+- Module 6.5 (OPTIONAL): the compliance-grade Langfuse AUDIT trail across both agents.
+- Module 7 (this slice): DEPLOY to a Hugging Face Space - the entry point, pinned requirements, this
+  Space frontmatter, env-based secrets, ephemeral-fs persistence, multi-user session isolation, and a
+  Docker Space variant. The bot's brain is unchanged.
+- Module 8 (later): the AWS-native, in-account, HIPAA-ready deployment.
 
 ## Layout
 
 ```
-reference_app/
-  pyproject.toml        installable package + pinned deps
-  .env.example          OPENAI_API_KEY, SERPER_API_KEY (copy to .env)
+reference_app/module7/
+  app.py                Space entry point (imports medassist.app.demo; the app_file)
+  requirements.txt      installable, exactly pinned deps the Space build installs
+  README.md             this file - the Space config frontmatter + docs
+  Dockerfile            (v7) the Docker Space variant
+  .env.example          OPENAI_API_KEY, SERPER_API_KEY, ... (copy to .env locally; Space Secrets live)
   plans/                this project's DoDs and the whole-app spec
   medassist/            the one package (llm, memory, tools, rag, agents, specialists, app)
-  tests/unit/           unit tests (external APIs mocked)
+  tests/unit/           unit tests (external APIs + the Hub mocked; no live calls)
 ```
 
-The `rag/` package is the Module 3 retrieval brain (embeddings, faiss_store, retrieve, remote,
-local_upload, compare, eval, tune). The `specialists/` package is a placeholder; later modules fill it.
-
-## Run it locally (once the Module 1 slice is built)
+## Run it locally
 
 ```
-cd reference_app
+cd reference_app/module7
 python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
+pip install -r requirements.txt
 cp .env.example .env        # then fill in OPENAI_API_KEY + SERPER_API_KEY
-python -m medassist.app     # launches the Gradio chat
+python app.py               # launches the Gradio chat exactly as the Space will
 pytest tests/unit -q        # run the unit tests
 ```
 
 The MedQA medical-textbook corpus is referenced from the course repo `assets/medical_textbooks/`
-(gitignored; the raw text is never committed here). The learner-facing load path is the Hugging
-Face mirror MedRAG/textbooks.
-
-## How it gets built
-
-Each module has a `plans/DEFINITION_OF_DONE_module<N>.md` with objective, testable V-rows.
-`/workflow-plan` reads a module's DoD and splits the V-rows into disjoint waves; each wave builds in
-its own git worktree (parallel, disjoint files, a single merger), the ticket-ocr model. The DoD is
-the gate: a slice is done when its V-rows pass.
+(gitignored; never committed here and never committed to the public Space repo). The learner-facing
+load path is the Hugging Face mirror MedRAG/textbooks.
 
 ## Status
 
-- Module 6.5: built green against `plans/DEFINITION_OF_DONE_module6_5.md`. The Langfuse audit layer
-  (`observability/langfuse_audit.py`) is wired into both agents; the unit suite (`tests/unit`) and the
-  DeepEval suite (`tests/eval`, judge stubbed) are all green (145 passed). Langfuse is mocked in the
-  unit layer (no live calls). Emitting to a real Langfuse instance needs `LANGFUSE_PUBLIC_KEY` /
-  `LANGFUSE_SECRET_KEY`; the manual dashboard reconstruction (V2.5 / M6.5-J) is done on camera with a
-  live instance.
+- Module 7: deploy packaging built green against `plans/DEFINITION_OF_DONE_module7.md`. The light
+  unit checks (entry import, pin check, no-hardcoded-keys scan, index-rebuild smoke, session-isolation
+  smoke, Dockerfile lint) are green; all providers and the Hub are mocked in the unit layer (no live
+  calls). The live-Space steps (create + push, set Secrets, pick hardware, two-user check, Docker
+  variant, scored share) are MANUAL, done on camera against the real Space URL with HF credentials.
