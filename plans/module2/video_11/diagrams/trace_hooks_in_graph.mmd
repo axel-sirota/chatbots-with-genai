@@ -1,0 +1,18 @@
+flowchart TB
+    Reset["run_agent start: reset_traces()"] --> AgentNode["agent node"]
+    AgentNode --> ModelCall["model call (chat)"]
+    ModelCall -->|tool requested| ToolNode["tool node"]
+    ToolNode --> Observe["observe result"]
+    Observe --> AgentNode
+    ModelCall -->|final answer| Answer["answer"]
+
+    CMSpan["context-manager span<br/>with trace('model_call', model=...)"]
+    CMSpan -. wraps .-> ModelCall
+
+    DecoSpan["decorator span<br/>@trace('web_search') / @trace('file_search')"]
+    DecoSpan -. wraps .-> ToolNode
+
+    Traces["_TRACES list"]
+    CMSpan --> Traces
+    DecoSpan --> Traces
+    Traces --> GetTraces["get_traces() after run_agent finishes"]

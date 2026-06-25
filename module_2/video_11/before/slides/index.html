@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>See Inside the Agent: Observability</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 2 - VIDEO 11</p>
+      <h1 class="dt-title">See Inside the Agent</h1>
+    </div>
+    <p class="dt-subhead">Your agent works. But when it misbehaves, can you see why? A hardened agent still cannot tell you which step ran, how long, or what it cost.</p>
+    <div class="dt-bignum">11</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">The agent is a <span class="accent">black box</span></h1>
+    <p class="dt-body">A run is slow or expensive and there is no way to attribute the time or the dollars. Retries and guardrails made the agent safe; they did not make it inspectable. Safe and observable are two different problems.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">MODULE 2 - OBSERVABILITY</p>
+    <h1 class="dt-title">From black box <span class="accent">to glass</span></h1>
+    <p class="dt-subhead">One span per step (name, latency, tokens, cost). A trace is just the ordered list of those spans.</p>
+    <div class="dt-figure"><img src="assets/agent_black_box.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">MODULE 2 - OBSERVABILITY</p>
+    <h1 class="dt-title">Capturing <span class="accent">a span</span></h1>
+    <p class="dt-subhead">A context manager or decorator times the block with perf_counter, reads token and cost from the LiteLLM response, and appends a Span to an in-memory list you read after the run.</p>
+    <div class="dt-figure"><img src="assets/span_capture.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">MODULE 2 - OBSERVABILITY</p>
+    <h1 class="dt-title">Where the <span class="accent">hooks sit</span></h1>
+    <p class="dt-subhead">A span around each model call and each tool call in the LangGraph agent path, all flowing into one _TRACES list that get_traces() returns.</p>
+    <div class="dt-figure"><img src="assets/trace_hooks_in_graph.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-table">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <h1 class="dt-title">Take-home: <span class="accent">production observability</span></h1>
+    <table>
+      <thead><tr><th>Practice</th><th>Why it matters</th></tr></thead>
+      <tbody><tr><td>Attribute latency per step</td><td>Find the slow step instead of guessing</td></tr><tr><td>Attach tokens and cost to the model span</td><td>Budget the agent in real dollars</td></tr><tr><td>Correlate across the agent chain</td><td>Follow one run end to end</td></tr><tr><td>Use a real backend when you outgrow a list</td><td>OpenTelemetry GenAI conventions, Langfuse</td></tr><tr><td>Instrument one workflow first</td><td>Glass beats dashboards you cannot read</td></tr></tbody>
+    </table>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHAT IS NEXT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Bridge to <span class="accent">Gradio scoring</span></h1>
+    <p class="dt-body">Next we run the whole agent in Gradio and score it against the Module 1 baseline (Video 12). The traces we added here are what let us inspect the latency and cost behind that scored run. Module 6.5 later upgrades this tracer to Langfuse without changing the trace surface.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

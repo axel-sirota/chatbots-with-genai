@@ -1,0 +1,22 @@
+flowchart LR
+    subgraph BlackBox["Black box (today)"]
+        direction TB
+        Q1["User question"] --> Box["agent run<br/>(opaque)"]
+        Box --> A1["Answer"]
+        Glass["magnifying glass"] -. bounces off .-> Box
+        Box --- Qs["which step?<br/>how long?<br/>how many tokens?<br/>what cost?"]
+    end
+
+    subgraph Traced["Traced (after this video)"]
+        direction TB
+        Q2["User question"] --> S1["span: model_call<br/>latency, tokens, cost"]
+        S1 --> S2["span: tool web_search<br/>latency"]
+        S2 --> S3["span: model_call<br/>latency, tokens, cost"]
+        S3 --> S4["span: tool file_search<br/>latency"]
+        S4 --> S5["span: model_call<br/>latency, tokens, cost"]
+        S5 --> A2["Answer"]
+        Ans["every question<br/>now has an answer"]
+        S5 -. attributes .-> Ans
+    end
+
+    BlackBox ==> Traced

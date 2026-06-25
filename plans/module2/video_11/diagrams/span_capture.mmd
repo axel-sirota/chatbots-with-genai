@@ -1,0 +1,11 @@
+flowchart TB
+    Enter["enter: with trace('model_call', model=...)"] --> Start["record start = perf_counter()"]
+    Start --> Work["run the wrapped work<br/>(LiteLLM call or tool)"]
+    Work --> Exit["on exit: latency = perf_counter() - start"]
+    Exit --> Build["build Span(name, latency_s, info)"]
+    Build --> Append["append to in-memory _TRACES list"]
+
+    Deco["decorator form:<br/>@trace('web_search')"] -->|__call__ wraps fn| Enter
+
+    Info["info carries tokens and cost<br/>from response.usage / completion_cost"]
+    Build -. reads .-> Info
