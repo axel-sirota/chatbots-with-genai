@@ -3,10 +3,9 @@
 Video 12 closes the module by scoring the improvement: a small probe set of questions, each answered
 by the Module 1 bare chatbot (chat()) and by the Module 2 agent (run_agent), with a simple scorer.
 The point is the visible delta - the agent can use tools (current web facts, the textbook library),
-where the bare chatbot only knows its training data. The scorer here is deliberately simple: it flags
-agent_added_value when the agent produced an answer AND the probe was pre-marked as one that favors
-tool use (needs_fresh_or_source). It does not inspect the answer text for a source; real metric work
-is Module 3 (DeepEval).
+where the bare chatbot only knows its training data. The scorer here is deliberately simple (did the
+answer arrive, and did the agent's answer reference a tool-style source); real metric work is
+Module 3 (DeepEval).
 """
 
 from __future__ import annotations
