@@ -1,0 +1,27 @@
+flowchart TB
+    subgraph spine["MedAssist agent spine (unchanged)"]
+        respond["Gradio respond(message, history)"]
+        agent["LangGraph react agent (build_agent / run_agent)"]
+        tools["tools: web_search, file_search, calculator, now, bmi"]
+        mem["mem0: remember / recall"]
+        guards["guardrails: check_input / check_output"]
+        respond --> agent
+        agent --> tools
+        agent --> mem
+        respond --> guards
+    end
+
+    config["config: MEDASSIST_MODEL_ID (one string)"]
+    litellm["LiteLLM call layer: chat() -> litellm.completion(model=...)"]
+
+    spine --> litellm
+    config -. selects provider .-> litellm
+
+    openai["OpenAI: openai/gpt-4o-mini"]
+    bedrock["Bedrock Claude: bedrock/us.anthropic.claude-3-5-haiku-20241022-v1:0"]
+
+    litellm -. "string = openai/..." .-> openai
+    litellm ==> bedrock
+
+    note["Flip the one string from openai/gpt-4o-mini to bedrock/us.anthropic... and the arrow re-points. The graph, tools, mem0, and guardrails do not change. Contrast Module 1 epilogue, where the call function was hand-edited."]
+    config --- note

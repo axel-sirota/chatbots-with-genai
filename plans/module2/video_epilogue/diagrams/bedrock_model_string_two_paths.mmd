@@ -1,0 +1,25 @@
+flowchart TB
+    cfg["config string: bedrock/us.anthropic.claude-3-5-haiku-20241022-v1:0"]
+
+    subgraph pathA["Path A: direct LiteLLM call"]
+        chat["llm.client.chat(messages)"]
+        litellm["litellm.completion(model='bedrock/us.anthropic...')"]
+        liteform["uses the string as-is (provider/model). LiteLLM Converse"]
+        chat --> litellm --> liteform
+    end
+
+    subgraph pathB["Path B: LangGraph agent"]
+        ms["agent.graph._model_string()"]
+        convert["converts first / to : -> bedrock:us.anthropic..."]
+        rea["create_react_agent / init_chat_model"]
+        lcmodel["LangChain Bedrock chat model (langchain-aws)"]
+        ms --> convert --> rea --> lcmodel
+    end
+
+    cfg --> chat
+    cfg --> ms
+
+    note1["LiteLLM reads AWS_REGION_NAME (not AWS_REGION)."]
+    note2["bedrock_converse/... selects the newer ChatBedrockConverse. Both support Anthropic tool calling, so the react agent runs unchanged."]
+    cfg --- note1
+    cfg --- note2

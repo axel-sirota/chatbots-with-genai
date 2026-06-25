@@ -1,0 +1,21 @@
+flowchart LR
+    laptop["Your laptop / MedAssist app (prompt with medical text)"]
+
+    subgraph account["your AWS account (trust boundary)"]
+        bedrock["Amazon Bedrock - Claude"]
+    end
+
+    openai["Outside OpenAI API"]
+
+    laptop ==> bedrock
+    laptop -. "data leaves the account (avoided)" .-x openai
+
+    in1["Prompts and completions stay in the account"]
+    in2["Not stored or logged by Bedrock"]
+    in3["Not used to train base models"]
+    in4["HIPAA eligible (also SOC, ISO, GDPR)"]
+
+    bedrock --- in1
+    bedrock --- in2
+    bedrock --- in3
+    bedrock --- in4
