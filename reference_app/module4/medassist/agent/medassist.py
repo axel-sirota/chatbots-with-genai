@@ -22,7 +22,6 @@ from __future__ import annotations
 
 from medassist.agent.graph import build_agent
 from medassist.agent import graph as graph_mod
-from medassist.tools import utilities
 
 
 def remote_retrieve(query: str) -> str:
@@ -45,21 +44,15 @@ def remote_retrieve(query: str) -> str:
 def default_tools() -> list:
     """The full Module 4 tool set on the one agent: web + local RAG + remote RAG + utilities.
 
-    Every tool is referenced by its exact Module 2/3 name (web_search, retrieve, retrieve_local,
-    calculator, now, bmi) plus the Module 4 remote_retrieve wrapper. This is the plain Python list
-    passed straight to create_react_agent(model, tools); LangGraph needs no registry object (Step 2
-    web-validation: tools are a plain list and the @tool/function name + docstring is what the model
-    reads to choose).
+    Video 4 supplies the tightened, structured tools (clear name + disambiguating description + typed
+    args_schema) from tools.agent_tools so the model selects reliably; each wraps the exact Module
+    2/3/4 implementation. This is the plain Python list passed straight to create_react_agent(model,
+    tools); LangGraph needs no registry object (Step 2 web-validation: tools are a plain list and the
+    @tool name/description + args_schema is what the model reads to choose).
     """
-    return [
-        graph_mod.web_search,
-        graph_mod.retrieve,
-        graph_mod.retrieve_local,
-        remote_retrieve,
-        utilities.calculator,
-        utilities.now,
-        utilities.bmi,
-    ]
+    from medassist.tools import agent_tools
+
+    return agent_tools.agent_tools()
 
 
 def build_medassist(tools: list | None = None, specialists: list | None = None):

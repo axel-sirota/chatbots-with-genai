@@ -18,13 +18,13 @@ def _tools_passed(specialists=None):
     with patch.object(medassist_agent.graph_mod, "create_react_agent", return_value=MagicMock()) as cra:
         medassist_agent.build_medassist(specialists=specialists)
     _, kwargs = cra.call_args
-    return [getattr(t, "__name__", str(t)) for t in kwargs["tools"]]
+    return [getattr(t, "name", getattr(t, "__name__", str(t))) for t in kwargs["tools"]]
 
 
 def test_default_tools_register_full_set_by_name():
     """V3.1: web_search, retrieve (local), remote_retrieve, retrieve_local, and the utilities are all
     registered by their exact Module 2/3/4 names in the single tools=[...] list."""
-    names = [getattr(t, "__name__", str(t)) for t in medassist_agent.default_tools()]
+    names = [getattr(t, "name", getattr(t, "__name__", str(t))) for t in medassist_agent.default_tools()]
     for expected in ["web_search", "retrieve", "retrieve_local", "remote_retrieve",
                      "calculator", "now", "bmi"]:
         assert expected in names, f"{expected} not registered"
