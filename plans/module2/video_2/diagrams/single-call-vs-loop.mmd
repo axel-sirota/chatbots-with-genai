@@ -1,0 +1,21 @@
+flowchart TB
+    subgraph SINGLE["CHATBOT (Module 1): a single call"]
+        direction TB
+        su["User message"] --> sm["Model call: client.chat(messages)"]
+        sm --> sr["One reply"]
+        sr --> ss(["STOP"])
+    end
+    subgraph LOOP["AGENT (this video): the same model in a loop"]
+        direction TB
+        lu["User message"] --> lm["Model call: client.chat(messages)"]
+        lm --> lapp["Append reply to messages"]
+        lapp --> ld{"Model said it is done<br/>OR step cap reached?"}
+        ld -- "NO" --> lm
+        ld -- "YES" --> lfin["Return final answer"]
+    end
+    note["The only structural difference is the loop arrow.<br/>An agent is not a new model, it is the same model placed in a loop."]
+    LOOP -.-> note
+    classDef stopNode fill:#fdeced,stroke:#c0392b,color:#7b241c;
+    classDef noteNode fill:#eef6fb,stroke:#5499c7,color:#1b4f72;
+    class ss stopNode;
+    class note noteNode;

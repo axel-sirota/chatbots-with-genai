@@ -1,0 +1,12 @@
+flowchart TB
+    start(["User message"]) --> reason["Model call (reason): client.chat(messages)"]
+    reason --> append["Append assistant reply to messages"]
+    append --> done{"Model said it is done?"}
+    done -- "YES" --> finish["Return final answer"]
+    done -- "NO" --> guard{"step < max_steps?"}
+    guard -- "within budget" --> reason
+    guard -- "over budget" --> cap["Return the last reply at the cap"]
+    classDef guardNode fill:#fff3cd,stroke:#c0392b,color:#7d6608,stroke-width:3px;
+    classDef finNode fill:#eafaf1,stroke:#1e8449,color:#145a32;
+    class guard guardNode;
+    class finish,cap finNode;
