@@ -1,6 +1,6 @@
-# MedAssist Module 2 reference app - resolved deps (built into the shared ~/.venv/ai-global,
+# MedAssist Module 3 reference app - resolved deps (built into the shared ~/.venv/ai-global,
 # CPython 3.12.12 arm64, via uv). Versions confirmed working together 2026-06-24.
-# Module 2 = Module 1 deps PLUS the agent layer (litellm, langgraph, mem0ai).
+# Module 3 = Module 2 deps PLUS the RAG layer (haystack-ai, pinecone, deepeval).
 
 # inherited from Module 1
 openai==2.43.0
@@ -15,10 +15,16 @@ python-dotenv==1.2.2
 numpy==1.26.4
 torch==2.12.0
 
-# Module 2 new (agent layer)
+# Module 2 (agent layer)
 litellm==1.89.3
 langgraph==1.2.4
 mem0ai==2.0.8
+
+# Module 3 new (RAG layer: local FAISS already present; remote Pinecone+Haystack; DeepEval)
+haystack-ai==2.30.2
+pinecone-haystack==6.2.0
+pinecone==9.1.0
+deepeval==4.0.7
 
 # dev
 pytest==9.1.1
