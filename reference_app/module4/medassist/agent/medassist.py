@@ -23,6 +23,7 @@ from __future__ import annotations
 from medassist.agent.graph import build_agent
 from medassist.agent import graph as graph_mod
 from medassist.agent.system_prompt import SYSTEM_PROMPT
+from medassist.guardrails import policy
 
 
 def remote_retrieve(query: str) -> str:
@@ -80,9 +81,23 @@ def run_medassist(user_message: str) -> str:
     """Build the integrated agent, run one user message, and return the final answer string.
 
     This is the single answer contract the Gradio app drives (app.respond): one user turn in, one
-    answer string out, through the one integrated agent. The later Module 4 videos enrich what
-    happens inside build_medassist; this contract stays the same.
+    answer string out, through the one integrated agent.
+
+    Video 9: guardrails wrap THIS one entry point, so every path is screened regardless of which
+    tools/specialists fire in between. check_input screens the user message before the agent runs
+    (a diagnosis or jailbreak request is refused without ever reaching the model); check_output
+    screens the reply before it is returned. Because every caller goes through run_medassist, the
+    guardrails hold on every path.
     """
+    verdict_in = policy.check_input(user_message)
+    if not verdict_in.allowed:
+        return verdict_in.message
+
     agent = build_medassist()
     result = agent.invoke({"messages": [{"role": "user", "content": user_message}]})
-    return result["messages"][-1].content
+    answer = result["messages"][-1].content
+
+    verdict_out = policy.check_output(answer)
+    if not verdict_out.allowed:
+        return verdict_out.message
+    return answer
