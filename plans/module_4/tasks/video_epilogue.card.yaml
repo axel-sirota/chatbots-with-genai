@@ -1,0 +1,15 @@
+id: m4-epilogue
+title: "Epilogue: The Whole MedAssist on Bedrock"
+type: video
+module: 4
+video: epilogue
+slug: bedrock-whole
+research_plan: plans/module4/video_epilogue.md
+build_command: "/build-video epilogue"
+files_owned:
+  - module_4/epilogue/before/
+  - module_4/epilogue/after/
+  - plans/module4/video_epilogue/diagrams/
+app_artifact_in:  [build_medassist, run_medassist, default_tools]
+app_artifact_out: [bedrock_retrieve, build_medassist]
+sub_folders: [app, notebooks, slides]

@@ -1,0 +1,15 @@
+id: m4-v10
+title: "Video 10: One End to End Trace, Observability"
+type: video
+module: 4
+video: 10
+slug: end-to-end-trace
+research_plan: plans/module4/video_10.md
+build_command: "/build-video 10"
+files_owned:
+  - module_4/video_10/before/
+  - module_4/video_10/after/
+  - plans/module4/video_10/diagrams/
+app_artifact_in:  [run_medassist, trace]
+app_artifact_out: [request_trace, get_trace_tree]
+sub_folders: [app, notebooks, slides]

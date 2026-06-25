@@ -1,0 +1,15 @@
+id: m4-v3
+title: "Video 3: Register All the Tools on One Agent"
+type: video
+module: 4
+video: 3
+slug: register-all-tools
+research_plan: plans/module4/video_3.md
+build_command: "/build-video 3"
+files_owned:
+  - module_4/video_3/before/
+  - module_4/video_3/after/
+  - plans/module4/video_3/diagrams/
+app_artifact_in:  [build_medassist, run_medassist]
+app_artifact_out: [default_tools]
+sub_folders: [app, notebooks, slides]

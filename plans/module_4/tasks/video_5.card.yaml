@@ -1,0 +1,15 @@
+id: m4-v5
+title: "Video 5: One Coherent System Prompt"
+type: video
+module: 4
+video: 5
+slug: coherent-system-prompt
+research_plan: plans/module4/video_5.md
+build_command: "/build-video 5"
+files_owned:
+  - module_4/video_5/before/
+  - module_4/video_5/after/
+  - plans/module4/video_5/diagrams/
+app_artifact_in:  [build_medassist, default_tools, build_agent]
+app_artifact_out: [system_prompt, SYSTEM_PROMPT]
+sub_folders: [app, notebooks, slides]

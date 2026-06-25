@@ -1,0 +1,15 @@
+id: m4-v2
+title: "Video 2: One Project, One Agent"
+type: video
+module: 4
+video: 2
+slug: one-project-one-agent
+research_plan: plans/module4/video_2.md
+build_command: "/build-video 2"
+files_owned:
+  - module_4/video_2/before/
+  - module_4/video_2/after/
+  - plans/module4/video_2/diagrams/
+app_artifact_in:  [build_medassist, run_medassist, retrieve, public_retrieve, build_agent]
+app_artifact_out: [build_medassist, run_medassist, respond]
+sub_folders: [app, notebooks, slides]

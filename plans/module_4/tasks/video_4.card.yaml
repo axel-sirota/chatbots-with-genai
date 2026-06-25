@@ -1,0 +1,15 @@
+id: m4-v4
+title: "Video 4: Fixing Tool Selection with Better Descriptions"
+type: video
+module: 4
+video: 4
+slug: tool-selection
+research_plan: plans/module4/video_4.md
+build_command: "/build-video 4"
+files_owned:
+  - module_4/video_4/before/
+  - module_4/video_4/after/
+  - plans/module4/video_4/diagrams/
+app_artifact_in:  [default_tools]
+app_artifact_out: [agent_tools]
+sub_folders: [app, notebooks, slides]

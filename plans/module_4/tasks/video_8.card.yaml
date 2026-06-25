@@ -1,0 +1,15 @@
+id: m4-v8
+title: "Video 8: Memory, RAG, and PII Working Together"
+type: video
+module: 4
+video: 8
+slug: memory-rag-pii
+research_plan: plans/module4/video_8.md
+build_command: "/build-video 8"
+files_owned:
+  - module_4/video_8/before/
+  - module_4/video_8/after/
+  - plans/module4/video_8/diagrams/
+app_artifact_in:  [remember, recall, run_medassist]
+app_artifact_out: [safe_to_remember, safe_remember]
+sub_folders: [app, notebooks, slides]

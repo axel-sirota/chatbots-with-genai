@@ -1,0 +1,15 @@
+id: m4-v9
+title: "Video 9: Guardrails Across the Whole Flow"
+type: video
+module: 4
+video: 9
+slug: guardrails-whole-flow
+research_plan: plans/module4/video_9.md
+build_command: "/build-video 9"
+files_owned:
+  - module_4/video_9/before/
+  - module_4/video_9/after/
+  - plans/module4/video_9/diagrams/
+app_artifact_in:  [run_medassist, check_input, check_output]
+app_artifact_out: [run_medassist]
+sub_folders: [app, notebooks, slides]

@@ -1,0 +1,15 @@
+id: m4-v1
+title: "Video 1: From Parts to a System"
+type: video
+module: 4
+video: 1
+slug: parts-to-system
+research_plan: plans/module4/video_1.md
+build_command: "/build-video 1"
+files_owned:
+  - module_4/video_1/before/
+  - module_4/video_1/after/
+  - plans/module4/video_1/diagrams/
+app_artifact_in:  [build_medassist, run_medassist, retrieve, public_retrieve, build_agent]
+app_artifact_out: [build_medassist, run_medassist, retrieve, public_retrieve, build_agent]
+sub_folders: [slides]

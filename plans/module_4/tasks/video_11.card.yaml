@@ -1,0 +1,15 @@
+id: m4-v11
+title: "Video 11: A Cost and Latency Budget for the Whole Agent"
+type: video
+module: 4
+video: 11
+slug: cost-latency-budget
+research_plan: plans/module4/video_11.md
+build_command: "/build-video 11"
+files_owned:
+  - module_4/video_11/before/
+  - module_4/video_11/after/
+  - plans/module4/video_11/diagrams/
+app_artifact_in:  [run_medassist, request_trace]
+app_artifact_out: [budget_guard, BudgetConfig]
+sub_folders: [app, notebooks, slides]
