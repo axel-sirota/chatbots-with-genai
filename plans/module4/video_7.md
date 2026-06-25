@@ -2,153 +2,165 @@
 
 ## Context
 
-By the end of Video 6 MedAssist is ONE integrated LangGraph react agent with a grounding-first,
-cited-answer guarantee. `agent/medassist.py` exposes `build_medassist()` (the single entry point)
-and `run_medassist()` (the one answer contract the Gradio app drives). `agent/policy.py`
-`grounding_policy()` enforces retrieve-first, then web-fallback, then refuse, and every grounded
-answer carries citations. Retrieval already exists in three flavours, each reachable by exact name:
-`rag/local_upload.py` `retrieve_local(query)` over the user's UPLOADED private files,
-`rag/retrieve.py` `public_retrieve(query)` over the public medical-textbook corpus (local FAISS),
-and `tools/web_search.py` `web_search(query)` for current info via serper. The Gradio chat window
-from Module 1 is still the live front end.
+By the end of Video 6 MedAssist is ONE integrated LangGraph react agent that grounds first and
+cites. `agent/medassist.py` exposes `build_medassist()` / `run_medassist(user_message)` (the single
+entry point the Gradio `app.py` `respond()` drives) and Video 6 added `agent/policy.py`
+`grounding_policy()` (with `GroundedAnswer`, `UNGROUNDED_REFUSAL`, `_format_passages`): retrieve
+first, fall back to the web only when retrieval is empty, refuse when neither grounds it, always
+cite. Retrieval is reachable three ways already, each by exact name: `rag/local_upload.py`
+`retrieve_local(query)` (the user's PRIVATE uploaded files, a local in-process FAISS index that
+never leaves the machine), `rag/retrieve.py` `public_retrieve(query)` (the PUBLIC medical-textbook
+corpus, local FAISS or Pinecone+Haystack per `config.retrieval_source`), and `tools/web_search.py`
+`web_search(query)` (serper-backed current info). The Module 1 Gradio chat window is still the live
+front end.
 
 The key insight the learner leaves with: grounding-first is not enough once there are THREE sources.
-A question about the user's own uploaded note must hit the LOCAL index (the private data never
-leaves the machine); a textbook concept like "what does insulin do" belongs in the REMOTE public
-corpus; a "latest guidance this season" question belongs on the WEB. Send a question to the wrong
-source and grounding-first faithfully grounds the WRONG evidence: it cites a web blog for a settled
-textbook fact, or worse, ships a private patient detail out to a public web search. So before
-grounding runs, we decide WHICH source a question should reach. We do it deterministically and
-testably: a heuristic over the wording by default, and, if the Module 5 classifier specialist is
-present, classifier-assisted, always degrading gracefully to the heuristic so Module 4 has no
-backward dependency on a later module. Route first, retrieve from the right source, THEN ground and
-cite.
+"Retrieve first" begs the question - retrieve from WHERE? A question about the patient's own uploaded
+note must hit the private LOCAL index (and must NOT be sent to the remote store); a textbook question
+belongs to the public REMOTE corpus; "what are the latest flu shots this season" needs the WEB. If
+the agent always reaches the same source, it misses the answer (a web question against a static
+corpus) or, worse, leaks a private-file question to the remote store. So this video adds a
+deterministic ROUTER, `agent/routing.py` `route_source(question)`, that decides the source BEFORE
+retrieval runs, and `dispatch_retrieval(question)` that runs the chosen source. By default the router
+is a HEURISTIC over the wording; if the Module 5 classifier specialist is present it takes over
+(classifier-assisted routing), and when it is absent the heuristic stands - so Module 4 has no
+backward dependency on a later module. Grounding-first becomes grounding-from-the-right-source.
 
 **Coordination with Video 6**: `before/app` of Video 7 equals `after/app` of Video 6 byte-for-byte.
 Carried in: `agent/medassist.py` `build_medassist()` / `run_medassist()`, `agent/policy.py`
-`grounding_policy()` (the grounding-first guarantee that runs AFTER routing), `rag/local_upload.py`
-`retrieve_local`, `rag/retrieve.py` `public_retrieve`, `tools/web_search.py` `web_search`, the
-Gradio `respond()` path. `app_artifact_in` of Video 7 equals `app_artifact_out` of Video 6.
+`grounding_policy()` / `GroundedAnswer`, `rag/local_upload.py` `retrieve_local`, `rag/retrieve.py`
+`public_retrieve`, `tools/web_search.py` `web_search`, `observability/trace.py` `trace` /
+`request_trace`, the Gradio `respond()` path. `app_artifact_in` of Video 7 equals `app_artifact_out`
+of Video 6.
 
-**Coordination with Video 8**: this video hands forward `agent/routing.py` `route_source()` and
-`dispatch_retrieval()`, the per-question source decision. Video 8 builds `memory/pii_filter.py`
-`safe_to_remember()` so that what comes back from a LOCAL (private-file) route is never silently
-written into mem0; routing makes "where did this come from" explicit, which is exactly what the PII
-boundary in Video 8 needs to reason about.
+**Coordination with Video 8**: this video hands forward `agent/routing.py` `route_source()` /
+`dispatch_retrieval()` and the `"local" | "remote" | "web"` source label that `run_medassist` now
+records on its `routing` / `model_call` trace spans. Video 8 (`memory/pii_filter.py`
+`safe_to_remember()`) uses the fact that LOCAL-routed context comes from private files: it must hold
+the PII boundary at the memory layer so a private-file detail routed local is never silently
+remembered.
 
 **Key decisions:**
 - **Environment**: local + Google Colab (Bedrock only in epilogue/deploy work)
 - **LLM**: OpenAI `gpt-4o-mini` per manifest, via LiteLLM, behind LangGraph `create_react_agent`
-- **Library choices**: langgraph + langchain + langchain-openai (create_react_agent v1), litellm,
-  openai, faiss-cpu, sentence-transformers (the inherited RAG stack); no NEW library this video
-  (routing is plain Python over the existing retrieve_local / public_retrieve / web_search).
-  Versions reuse the web-verified Module 2/3 pins.
+- **Library choices**: langgraph + langchain + langchain-openai (create_react_agent), litellm,
+  openai, faiss-cpu, sentence-transformers (the inherited RAG stack); NO new library this video.
+  The router is plain Python over the three retrieval functions already present. Versions per the
+  Module 2/3 pins (langgraph v1 API, openai gpt-4o-mini via litellm, faiss-cpu,
+  sentence-transformers all-MiniLM-L6-v2 384-dim).
 - **Dataset / source choices**: the public medical corpus stays referenced from repo-root
-  `assets/medical_textbooks/` (MedRAG/textbooks mirror); the private files are the user's own
-  uploads indexed locally; web results come from serper at run time. Nothing is copied into the app.
+  `assets/medical_textbooks/`; private uploads are indexed in-process and never copied; web results
+  come from serper at run time. Nothing is copied into the app.
 - **App artifact**: carried IN = `build_medassist`, `run_medassist`, `grounding_policy`,
-  `retrieve_local`, `public_retrieve`, `web_search`; produced OUT = `agent/routing.py`
-  (`route_source`, `dispatch_retrieval`, `_heuristic_route`, `VALID_SOURCES`, `_LOCAL_CUES`,
-  `_WEB_CUES`).
-- **Continuity**: `before/app` of Video 7 == `after/app` of Video 6 byte-for-byte;
-  `app_artifact_in` of Video 7 == `app_artifact_out` of Video 6.
+  `retrieve_local`, `public_retrieve`, `web_search`, `trace`/`request_trace`; produced OUT =
+  `agent/routing.py` (`route_source`, `dispatch_retrieval`, `VALID_SOURCES`, `_heuristic_route`,
+  `_LOCAL_CUES`, `_WEB_CUES`) plus the wiring of `route_source` into the `routing` trace span of
+  `run_medassist`.
 - **Diagram index**:
   - Diagram slug: `source_routing_decision.mmd`
     Diagram path: `plans/module4/video_7/diagrams/source_routing_decision.mmd`
-    Description: a decision flowchart for `_heuristic_route(question)` / `route_source`. Start at the
-    incoming question (lowercased). First decision node "wording has a private-file cue (my file,
-    uploaded, attached, my note, my report)?"; YES -> route "local" (the user's uploaded private
-    files; data stays on the machine). NO -> second decision node "wording has a current/temporal cue
-    (latest, current, this season, recent, today, news)?"; YES -> route "web" (serper current info).
-    NO -> default route "remote" (the public medical-textbook corpus). Three terminal nodes labelled
-    local / remote / web. A caption notes the default is the public corpus, so an unmatched question
-    grounds in the textbook library rather than the open web.
-  - Diagram slug: `classifier_with_fallback.mmd`
-    Diagram path: `plans/module4/video_7/diagrams/classifier_with_fallback.mmd`
-    Description: a flow showing classifier-assisted routing with graceful degradation, then dispatch.
-    Start at `route_source(question, classifier)`. First decision "classifier present (not None)?";
-    NO -> use `_heuristic_route`. YES -> call classifier(question) -> get a label -> decision "label
-    in VALID_SOURCES (local/remote/web)?"; YES -> use that label; NO (unknown label) -> fall back to
-    `_heuristic_route`. The chosen source then flows into `dispatch_retrieval`, which fans to one of
-    three runners: local -> `retrieve_local`, remote -> `public_retrieve`, web -> `web_search` then
-    NORMALIZE each hit to the shared {source, text, score} passage shape (score 0.0). A caption notes
-    the classifier is OPTIONAL (the Module 5 slot): absent or unknown-label, routing still works.
+    Description: a decision flowchart for `route_source(question, classifier)`. Start at the
+    question. First decision node "classifier present?": YES branches to "classifier(question) gives
+    a label in VALID_SOURCES?": YES -> use that label (local / remote / web); the NO arrow from
+    either classifier check merges into the HEURISTIC sub-flow (the default path). The heuristic
+    sub-flow: decision "wording has an uploaded-file cue (my file, uploaded, attached, my note, my
+    report)?": YES -> local; NO -> decision "wording has a current cue (latest, current, this season,
+    recent, today, news, right now)?": YES -> web; NO -> remote (the public corpus is the default).
+    End nodes are the three sources. Labels stress: the classifier takes precedence but is optional;
+    the heuristic always returns a valid source, so routing degrades gracefully with the classifier
+    absent.
+  - Diagram slug: `dispatch_to_three_sources.mmd`
+    Diagram path: `plans/module4/video_7/diagrams/dispatch_to_three_sources.mmd`
+    Description: a flow showing how `dispatch_retrieval(question)` turns a routed label into
+    passages. The question flows through `route_source` to one of three branches. local ->
+    `retrieve_local(question)` over the PRIVATE in-process upload index (note: private, never sent
+    remote). remote -> `public_retrieve(question)` over the PUBLIC corpus (local FAISS or Pinecone
+    per `config.retrieval_source`). web -> `web_search(question)`, whose `{title,link,snippet}`
+    results are NORMALIZED to the common passage shape `{source, text, score}` (source=link,
+    text=snippet, score=0.0) so every branch returns the SAME shape the grounding policy expects.
+    The point: one router, three real inherited functions, one uniform passage shape out, and the
+    private branch is isolated from the remote store.
 
 ## App Delta
 
 What `before/app/` already contains (== Video 6 `after/app/`, byte-for-byte):
-- `medassist/agent/medassist.py` -> `build_medassist()`, `run_medassist()`, `default_tools()`,
-  `remote_retrieve()` (the one integrated entry point)
+- `medassist/agent/medassist.py` -> `build_medassist()`, `run_medassist()` (the one integrated
+  entry point, already wrapping a `request_trace` with `guardrail_input` / `model_call` /
+  `guardrail_output` spans)
 - `medassist/agent/policy.py` -> `grounding_policy()`, `GroundedAnswer`, `UNGROUNDED_REFUSAL`,
-  `_format_passages` (grounding-first runs AFTER routing)
-- `medassist/agent/system_prompt.py` -> `SYSTEM_PROMPT` (PERSONA, SCOPE, TOOL_POLICY, REFUSALS)
-- `medassist/rag/local_upload.py` -> `retrieve_local(query, k)`, `index_upload`, `has_uploads`,
-  `reset_uploads`
-- `medassist/rag/retrieve.py` -> `retrieve`, `public_retrieve(query, k)`, `get_index`, `set_index`
-- `medassist/rag/remote.py` -> `remote_retrieve(query, k)` (the Pinecone public store path)
-- `medassist/tools/web_search.py` -> `web_search(query) -> list[dict]`
-- `medassist/tools/agent_tools.py` -> `agent_tools()` (the tightened structured tool set)
+  `_format_passages` (Video 6)
+- `medassist/rag/local_upload.py` -> `retrieve_local(query, k=5)`, `index_upload`, `has_uploads`,
+  `reset_uploads` (private uploaded-file index, in-process FAISS, never sent remote)
+- `medassist/rag/retrieve.py` -> `retrieve`, `public_retrieve` (routes to Pinecone/Haystack when
+  `config.retrieval_source == "remote"`, else local FAISS), `get_index`, `set_index`
+- `medassist/tools/web_search.py` -> `web_search(query) -> list[{"title","link","snippet"}]`
+- `medassist/observability/trace.py` -> `trace`, `request_trace`, `reset_traces`, `get_trace_tree`
 - `medassist/app.py` -> `respond`, the `gr.Blocks` `demo`, `main`
 - `medassist/config.py` -> `get_settings`, `retrieval_source`, `model_id`
 
 What `after/app/` must add this video:
 - NEW `medassist/agent/routing.py`:
-  - `VALID_SOURCES = ("local", "remote", "web")` and two wording-cue tuples:
-    `_LOCAL_CUES` (my file, uploaded, the attachment, attached, my note, my document, my report) and
-    `_WEB_CUES` (latest, current, this season, recent, today, this year, news, right now).
-  - `_heuristic_route(question) -> str`: lowercases the question; if any `_LOCAL_CUES` term is
-    present -> "local"; elif any `_WEB_CUES` term -> "web"; else default "remote". This is the
-    deterministic baseline (V7.1).
+  - `VALID_SOURCES = ("local", "remote", "web")`.
+  - `_LOCAL_CUES` (uploaded-file wording cues: "my file", "uploaded", "the attachment", "attached",
+    "my note", "my document", "my report") and `_WEB_CUES` (current-info cues: "latest", "current",
+    "this season", "recent", "today", "this year", "news", "right now").
+  - `_heuristic_route(question) -> str`: lowercases the question; an uploaded-file cue routes
+    "local"; else a current cue routes "web"; else the public corpus is the default "remote".
   - `route_source(question, classifier=None) -> "local"|"remote"|"web"`: if a `classifier` callable
     is provided (the Module 5 classifier specialist) and it returns a label in `VALID_SOURCES`, use
-    that label; otherwise fall back to `_heuristic_route`. With no classifier the heuristic decides,
-    so routing works with the specialist ABSENT (V7.1 / V7.3).
-  - `dispatch_retrieval(question, classifier=None) -> list[dict]`: calls `route_source`, then runs
-    the chosen source by exact inherited name: local -> `local_upload.retrieve_local(question)`;
-    web -> `web_search.web_search(question)` NORMALIZED to the shared passage shape
-    (`{"source": h["link"], "text": h["snippet"], "score": 0.0}`, top 5); remote ->
-    `retrieve.public_retrieve(question)` (V7.2).
-- This is the concrete code behind V7.1, V7.2, V7.3 in the Module 4 DoD. It imports the inherited
-  modules by exact name (`from medassist.rag import local_upload as local_upload_mod`,
-  `from medassist.rag import retrieve as retrieve_mod`, `from medassist.tools import web_search as
-  web_search_mod`) and is consumed by `run_medassist()` (its `routing` span already calls
-  `routing.route_source(user_message)` before the model call).
-
-(The agent integration point already exists: `run_medassist()` carries a `routing` span. This video
-fills `agent/routing.py` so that span makes a real, testable decision and `dispatch_retrieval` runs
-the routed source. No new library; routing is plain Python over the existing retrieval functions.)
+    it; otherwise (no classifier, or an unknown label) fall back to `_heuristic_route`. So routing
+    works with the specialist absent (V7.3) and the classifier takes precedence when present (V7.1).
+  - `dispatch_retrieval(question, classifier=None) -> list[dict]`: calls `route_source` then runs
+    the chosen source - local -> `local_upload.retrieve_local(question)`; web ->
+    `web_search.web_search(question)` with each `{title,link,snippet}` hit NORMALIZED to
+    `{"source": link, "text": snippet, "score": 0.0}` (top 5); remote ->
+    `retrieve.public_retrieve(question)`. Every branch returns the same `{source,text,score}` passage
+    shape the grounding policy consumes (V7.2). The module imports keep the test-patchable handles
+    `local_upload_mod`, `retrieve_mod`, `web_search_mod`.
+- WIRING in `medassist/agent/medassist.py` `run_medassist`: `from medassist.agent import routing`
+  at module top; inside the existing `with trace.trace("routing"):` span, call
+  `source = routing.route_source(user_message)`, and record it on the model span as
+  `trace.trace("model_call", source=source)`, so a request's trace shows which source the question
+  routed to. (This span + import are the realized V7.2 wiring; the agent dispatches to the routed
+  source through this path.)
+- This is the concrete code behind V7.1, V7.2, V7.3 in the Module 4 DoD. It builds directly on the
+  inherited `retrieve_local`, `public_retrieve`, and `web_search` by exact name and on the Video 6
+  grounding policy's `{source,text,score}` passage shape, and it leaves an OPTIONAL classifier slot
+  for Module 5 (no backward dependency).
 
 ## Slides Outline
 
 BEFORE-side concept deck (`before/slides/`) - presented, not filled in. Two slide groups, one per
 concept.
 
-Group 1 - Right answer, wrong source (heuristic source routing):
-- Slide 1: Title - "Local, remote, or web: pick the source first"
-- Slide 2: The problem felt - grounding-first faithfully grounds the WRONG evidence. A question about
-  the user's uploaded note gets web-searched (private data leaves the machine); a settled textbook
-  fact gets a blog citation; a "latest this season" question gets a stale corpus answer
-- Slide 3: The concept - decide the source BEFORE grounding: a heuristic over the wording.
-  Private-file cues -> local; current/temporal cues -> web; otherwise the public corpus -> remote.
-  Show `source_routing_decision.mmd`
-- Slide 4: Bridge into the build - one small module, `agent/routing.py` `route_source()`,
-  deterministic and testable
+Group 1 - Retrieve first, but from WHERE? (the router):
+- Slide 1: Title - "Three sources, one question: route it"
+- Slide 2: The problem felt - grounding-first always hits the SAME source: a "latest flu shots this
+  season" question searches the static corpus and finds nothing; worse, a "what is in my uploaded
+  note" question gets sent to the REMOTE store, a private file leaking off the machine
+- Slide 3: The concept - a deterministic router decides the source BEFORE retrieval: local for
+  private uploads, remote for the public corpus, web for current info. Show
+  `source_routing_decision.mmd`. The classifier (Module 5) is optional and takes precedence; the
+  heuristic is the always-valid default, so routing degrades gracefully
+- Slide 4: Bridge into the build - one small module, `agent/routing.py` `route_source()`, the source
+  decision made deterministic and testable, with an optional classifier slot
 
-Group 2 - Optional brains, never a hard dependency (classifier-assisted + dispatch):
-- Slide 5: Title - "A smarter router that still works without the brain"
-- Slide 6: The problem felt - a learned classifier routes better on ambiguous questions, but if we
-  make the agent DEPEND on it, the bot breaks whenever the specialist is missing (and Module 5 has
-  not built it yet)
-- Slide 7: The concept - classifier-assisted with graceful fallback: use the classifier label only
-  if it is valid; otherwise fall back to the heuristic. Then `dispatch_retrieval` runs the routed
-  source and normalizes web hits to the shared passage shape. Show `classifier_with_fallback.mmd`
-- Slide 8: Bridge - routing makes "where did this come from" explicit; next video uses that to keep
-  private-file PII out of memory
+Group 2 - Dispatch to the routed source, one passage shape out:
+- Slide 5: Title - "One router, three real sources, one shape"
+- Slide 6: The problem felt - the three sources return different things: local and remote return
+  `{source,text,score}` passages, but `web_search` returns `{title,link,snippet}`. The grounding
+  policy expects ONE shape; mixing them breaks citation assembly
+- Slide 7: The concept - `dispatch_retrieval` runs the routed source and NORMALIZES web results to
+  the common `{source,text,score}` shape, so every branch feeds the grounding policy the same shape;
+  the private local branch never touches the remote store. Show `dispatch_to_three_sources.mmd`
+- Slide 8: Bridge - the source label is now recorded on the trace's `model_call` span (Video 10
+  reads it); next video (Video 8) holds the PII line at the memory layer so a local-routed private
+  detail is never silently remembered
 
 ## Deliverables
 
-- **Before notebook (unsolved)**: `module_4/video_7/before/notebooks/routing_retrieval.ipynb`
-- **After notebook (solved)**:    `module_4/video_7/after/notebooks/routing_retrieval.ipynb`
+- **Before notebook (unsolved)**: `module_4/video_7/before/notebooks/routing_local_remote_web.ipynb`
+- **After notebook (solved)**:    `module_4/video_7/after/notebooks/routing_local_remote_web.ipynb`
 - **Before app (full copy)**:     `module_4/video_7/before/app/`  (== Video 6 after/app)
 - **After app (full copy)**:      `module_4/video_7/after/app/`
 - **Before slides (HTML deck)**:  `module_4/video_7/before/slides/`
@@ -160,10 +172,10 @@ sub_folders = [app, notebooks, slides]
 | Section | Duration | Type |
 |---------|----------|------|
 | Section 0: Colab Setup | 3 min | Code (runnable) |
-| Section 1: Right answer, wrong source - heuristic routing (Concept A) | 14 min | Problem + Diagram + isolated # None + app-build # None |
-| Section 2: Optional classifier with fallback + dispatch (Concept B) | 13 min | Problem + Diagram + isolated # None + app-build # None |
+| Section 1: Route the question to a source (Concept A) | 14 min | Problem + Diagram + isolated # None + app-build # None |
+| Section 2: Dispatch to the routed source, one shape (Concept B) | 12 min | Problem + Diagram + isolated # None + app-build # None |
 | Section 3: Wrap-up and bridge to Video 8 | 2 min | Markdown |
-| **Total** | **~32 min** | |
+| **Total** | **~31 min** | |
 
 # CONCEPT NOTEBOOK - Cell-by-Cell Content (Target: ~20-25 cells)
 
@@ -172,19 +184,22 @@ sub_folders = [app, notebooks, slides]
 ```markdown
 # 🧭 MedAssist Video 7: Routing Retrieval - Local, Remote, or Web
 
-MedAssist now grounds every answer in retrieval first and cites its sources. But it has THREE
-sources: the LOCAL index over the user's uploaded private files, the REMOTE public
-medical-textbook corpus, and the WEB for current information. Grounding-first is only as good as the
-source it grounds in. Send a question to the wrong source and the bot faithfully cites the wrong
-evidence, or sends a private detail out to a public web search.
+MedAssist now grounds every answer first and cites its sources (Video 6). But "retrieve first" begs
+a question: retrieve from WHERE? We have THREE sources, and they answer different questions:
+- the PRIVATE local index over the user's uploaded files (their own note or report),
+- the PUBLIC remote corpus of medical textbooks,
+- the WEB for current information.
 
-In this notebook we add the decision that comes BEFORE grounding:
-1. A heuristic source router: read the wording and pick local, remote, or web.
-2. A classifier-assisted router that uses the Module 5 classifier if present and falls back to the
-   heuristic if it is absent or unsure, plus a dispatcher that runs the routed source.
+Reach the wrong one and the bot misses the answer (a "latest this season" question against a static
+corpus) or, worse, sends a private-file question to the remote store, leaking it off the machine.
 
-By the end, MedAssist has `agent/routing.py` `route_source()` and `dispatch_retrieval()`: route
-first, retrieve from the right source, then let the grounding policy do its job.
+In this notebook we add a deterministic ROUTER:
+1. `route_source(question)` decides local / remote / web BEFORE retrieval runs (heuristic by
+   default; a classifier specialist takes over if present, so routing degrades gracefully).
+2. `dispatch_retrieval(question)` runs the routed source and returns passages in ONE shape the
+   grounding policy already understands.
+
+By the end, MedAssist has `agent/routing.py`: grounding-first becomes grounding-from-the-right-source.
 ```
 
 ## Cell 1 - Markdown: Section 0 - Environment Setup (Colab)
@@ -193,9 +208,9 @@ first, retrieve from the right source, then let the grounding policy do its job.
 ## Section 0: Environment setup
 
 We install the same agent + RAG stack we have used through Modules 2 to 4. No new library this
-video: routing is plain Python over the retrieval and web-search functions we already have. These
-setup cells are fully runnable. If Colab asks, use Runtime > Restart session after the install,
-then run the imports cell.
+video: the router is plain Python over the three retrieval functions we already have
+(`retrieve_local`, `public_retrieve`, `web_search`). These setup cells are fully runnable. If Colab
+asks, use Runtime > Restart session after the install, then run the imports cell.
 ```
 
 ## Cell 2 - Code: Installs
@@ -203,9 +218,9 @@ then run the imports cell.
 ```python
 !pip install -q langgraph langchain langchain-openai litellm openai faiss-cpu sentence-transformers
 # Same stack as Modules 2 to 4: langgraph v1 create_react_agent, litellm + openai (gpt-4o-mini),
-# faiss-cpu for the corpus index, sentence-transformers (all-MiniLM-L6-v2, 384-dim).
-# No new dependency this video. If Colab reports a numpy/faiss conflict, pin numpy<2 and then
-# Runtime > Restart session; import sentence_transformers BEFORE faiss to avoid a segfault.
+# faiss-cpu for the local indexes, sentence-transformers (all-MiniLM-L6-v2, 384-dim).
+# No new dependency this video. If Colab reports a numpy/typing_extensions conflict,
+# Runtime > Restart session, then continue from the imports cell.
 ```
 
 ## Cell 3 - Code: Imports + LiteLLM/OpenAI key (getpass)
@@ -214,8 +229,6 @@ then run the imports cell.
 import os, getpass
 from typing import Callable
 
-import sentence_transformers  # import before faiss (avoids a Colab segfault)
-import faiss  # noqa: F401
 from litellm import completion
 
 if not os.environ.get("OPENAI_API_KEY"):
@@ -224,314 +237,311 @@ if not os.environ.get("OPENAI_API_KEY"):
 MODEL_ID = "gpt-4o-mini"  # OpenAI via LiteLLM, per the course manifest
 ```
 
-# Concept A: Right answer, wrong source
+# Concept A: Route the question to a source
 
-## Cell 4 - Markdown: Beat 1 Problem - grounding-first grounds the WRONG source
+## Cell 4 - Markdown: Beat 1 Problem - one source for every question is wrong
 
 ```markdown
-## The problem: grounding-first only helps if it grounds the right source
+## The problem: grounding-first still asks "from where?"
 
-Our grounding policy retrieves first and cites. But MedAssist has three sources, and the policy does
-not choose between them. Ask "what is in my uploaded note?" and a naive setup might web-search it,
-sending a private detail out to the open internet. Ask "what does insulin do?" and it might cite a
-random blog instead of the textbook corpus. Ask "what are the latest flu recommendations this
-season?" and the static corpus gives a stale answer. Same grounding policy, three wrong outcomes,
-all because nobody picked the source first.
+Our grounding policy retrieves first, but it always reaches the SAME source. Three questions break
+that. "What does insulin do?" belongs to the public textbook corpus. "What are the latest flu shot
+recommendations this season?" is current info the static corpus never has. "What is in my uploaded
+note?" is about the user's PRIVATE file - and if we send it to the remote store, a private document
+leaks off the machine. One fixed source cannot serve all three; we need to decide the source per
+question, before retrieval runs.
 
-<!-- on camera: read the three questions out loud; for each, say which source it SHOULD hit (local / remote / web) and what goes wrong if it hits the wrong one; stress the private-file one is a data-leak, not just a bad answer -->
+<!-- on camera: read the three questions aloud; point out that a single retrieval source either misses the answer or, on the private one, leaks the file to the remote store; that is the felt pain -->
 ```
 
-## Cell 5 - Code: Beat 1 (runnable naive) - one source for everything misroutes
+## Cell 5 - Code: Beat 1 (runnable naive) - ask one model, watch it not know which source
 
 ```python
-# Naive: send EVERY question to the same source (here, pretend everything goes to the web).
-# Watch three very different questions all take the same wrong path.
-questions = [
-    "What is in my uploaded note?",            # should be LOCAL (private file)
-    "What does insulin do in the body?",       # should be REMOTE (public corpus)
-    "What are the latest flu recommendations this season?",  # should be WEB (current)
-]
-for q in questions:
-    print(f"{q!r:60} -> always 'web' (naive, one source for all)")
-# A single fixed source cannot serve all three. We need to pick the source per question.
+# With no router, we can only ask the model directly. Watch it answer a "latest this season"
+# question from stale parametric memory (no live source), and have no notion that a "my uploaded
+# note" question is private. There is no routing happening at all here - that is the gap.
+naive = completion(
+    model=MODEL_ID,
+    messages=[
+        {"role": "system", "content": "Answer the user's medical question."},
+        {"role": "user", "content": "What are the latest flu shot recommendations this season?"},
+    ],
+)
+print(naive["choices"][0]["message"]["content"])
+# It answers from training-time memory, with no idea this needed the WEB, not the corpus.
 ```
 
-## Cell 6 - Markdown: Beat 2 Diagram - the source-routing decision
+## Cell 6 - Markdown: Beat 2 Diagram - the source routing decision
 
 ```markdown
-## The picture: pick local, remote, or web from the wording
+## The picture: decide the source before retrieving
 
-The router reads the lowercased question. Private-file cues (my file, uploaded, attached, my note,
-my report) send it local. Current/temporal cues (latest, current, this season, recent, today, news)
-send it web. Anything else defaults to the public corpus: remote.
+The router is a small decision flow. If a classifier specialist is present and returns a known
+source, use it. Otherwise fall back to a heuristic over the wording: an uploaded-file cue routes
+local; a current-info cue routes web; everything else goes to the public corpus (remote, the
+default).
 
-<!-- DIAGRAM: decision flowchart for _heuristic_route(question): lowercased question -> "private-file cue?" YES -> local; NO -> "current/temporal cue?" YES -> web; NO -> default remote (public corpus); three terminal nodes local/remote/web with a caption that the default is the textbook corpus, not the open web -->
+<!-- DIAGRAM: route_source decision flow: question -> "classifier present and label in VALID_SOURCES?" YES -> that label; NO -> heuristic: "uploaded-file cue?" YES -> local; NO -> "current cue?" YES -> web; NO -> remote (default). Classifier takes precedence but is optional; heuristic always returns a valid source -->
 
 [View diagram](diagrams/source_routing_decision.mmd)
 
-This is the deterministic baseline we will enforce in code, not just suggest in the prompt.
+The classifier (built in Module 5) takes precedence when present, but the heuristic always returns a
+valid source, so routing works with the classifier absent.
 ```
 
-## Cell 7 - Markdown: Beat 3 lead-in - isolated demo of cue-based routing
+## Cell 7 - Markdown: Beat 3 lead-in - isolated demo of the routing rule
 
 ```markdown
-## Isolated demo: a tiny cue-based router
+## Isolated demo: a tiny keyword router
 
-Forget the app for a moment. Write a small function that takes a question string and returns one of
-"local", "remote", "web" by checking the wording for two small lists of cue words: private-file cues
-and current/temporal cues. Default to "remote". Try it on three questions to see all three routes.
-This is the whole routing mechanic in miniature, with no MedAssist parts.
+Forget the app for a moment. Write a small function that takes a question and returns "local",
+"remote", or "web" based purely on wording cues: uploaded-file words go local, current-info words go
+web, everything else goes remote. Try it on the three example questions. This is the whole routing
+heuristic in miniature, with no MedAssist parts.
 
-<!-- on camera: fill the router live; lowercase the question; check local cues then web cues; else default remote; call it on the three sample questions and print the route for each -->
+<!-- on camera: fill the cue lists and the three-way decision live; call it on the three questions to show local / web / remote in turn; stress remote is the default -->
 ```
 
 ## Cell 8 - Code: Beat 3 isolated demo (bare # None)
 
 ```python
-# A tiny cue-based router: given a question and two cue lists (private-file cues, current cues),
-# return "local" if any private-file cue is present, "web" if any current cue is present, else
-# "remote". Then call it on three sample questions and print the chosen route for each.
-# (isolated, no MedAssist app)
+# A tiny keyword router: given a question, return "local" if it mentions an uploaded file,
+# "web" if it mentions current info (latest/this season/today...), else "remote".
+# Then call it on three example questions to show all three branches. (isolated, no MedAssist app)
 # None
 ```
 
-## Cell 9 - Markdown: Beat 4 lead-in - add this to MedAssist as agent/routing.py
+## Cell 9 - Markdown: Beat 4 lead-in - add this to MedAssist as agent/routing.py route_source
 
 ```markdown
 ## Now we add this to MedAssist: agent/routing.py route_source()
 
-We turn the tiny router into the real module. In `agent/routing.py` we define
-`VALID_SOURCES = ("local", "remote", "web")`, the `_LOCAL_CUES` and `_WEB_CUES` tuples, and
-`_heuristic_route(question)` exactly as the isolated demo. Then `route_source(question,
-classifier=None)` wraps it: with no classifier it just returns `_heuristic_route(question)`. This is
-the deterministic baseline the agent will call (the `run_medassist()` routing span already calls
-`routing.route_source(user_message)` by exact name). We add the classifier branch in Concept B.
+We turn the rule into the real module. `route_source(question, classifier=None)` returns one of
+`VALID_SOURCES = ("local", "remote", "web")`. If a `classifier` callable is passed (the Module 5
+classifier specialist) and returns a known label, it wins; otherwise we fall back to
+`_heuristic_route`, which uses `_LOCAL_CUES` and `_WEB_CUES` over the lowercased question and
+defaults to "remote". Because the classifier is optional, routing works with it absent - Module 4
+has no backward dependency on Module 5.
 
-<!-- on camera: fill VALID_SOURCES, _LOCAL_CUES, _WEB_CUES, _heuristic_route, and route_source (heuristic-only for now); note run_medassist already calls route_source in its routing span -->
+<!-- on camera: fill VALID_SOURCES, _LOCAL_CUES, _WEB_CUES, _heuristic_route, and route_source live; show route_source with classifier=None using the heuristic, and with a classifier callable taking precedence -->
 ```
 
-## Cell 10 - Code: Beat 4 app build - route_source heuristic baseline (bare # None)
+## Cell 10 - Code: Beat 4 app build - VALID_SOURCES + heuristic + route_source (bare # None)
 
 ```python
 # medassist/agent/routing.py : VALID_SOURCES = ("local","remote","web"); _LOCAL_CUES and _WEB_CUES
-# tuples; _heuristic_route(question) -> local/web/remote by wording (default remote);
-# route_source(question, classifier=None) returns _heuristic_route(question) for now (classifier
-# branch comes in Concept B). This is what run_medassist()'s routing span calls by exact name.
+# wording lists; _heuristic_route(question) -> "local" if an uploaded-file cue, "web" if a current
+# cue, else "remote"; route_source(question, classifier=None) -> use classifier's label if in
+# VALID_SOURCES, else _heuristic_route. (the Module 5 classifier slot is optional)
 # None
 ```
 
-## Cell 11 - Markdown: Beat 4 check - the three questions now take three sources
+## Cell 11 - Markdown: Beat 4 check - drive both paths (classifier absent and present)
 
 ```markdown
-## Quick check: route the three questions
+## Quick check: heuristic default and classifier override
 
-We call `route_source` on the same three questions. The uploaded-note question returns "local", the
-insulin question returns "remote", and the latest-flu question returns "web". No model call, no
-retrieval yet: just the deterministic source decision.
+We call `route_source` with no classifier and confirm the three example questions route local /
+remote / web by wording. Then we pass a stub classifier that returns "web" for anything and confirm
+it overrides the heuristic, and a stub returning a junk label and confirm we fall back to the
+heuristic. No live calls.
 
-<!-- on camera: call route_source on the three questions and assert local / remote / web; point out the private-file one stays local -->
+<!-- on camera: assert the three heuristic routes; then classifier=lambda q: "web" overrides; classifier=lambda q: "??" falls back to the heuristic -->
 ```
 
 ## Cell 12 - Code: Beat 4 check (bare # None)
 
 ```python
-# Call route_source on the three sample questions and confirm it returns "local", "remote", "web"
-# in turn. No classifier passed (heuristic baseline).
+# Call route_source on the three example questions with classifier=None (assert local/remote/web).
+# Then pass classifier=lambda q: "web" (overrides) and classifier=lambda q: "??" (falls back).
 # None
 ```
 
-# Concept B: Optional brains, never a hard dependency
+# Concept B: Dispatch to the routed source, one passage shape out
 
-## Cell 13 - Markdown: Beat 1 Problem - a learned router that breaks when it is missing
+## Cell 13 - Markdown: Beat 1 Problem - three sources, three different shapes
 
 ```markdown
-## The problem: a smarter router must not become a hard dependency
+## The problem: the sources do not speak the same shape
 
-The heuristic is fast and clear, but it is brittle on ambiguous wording ("what's new with insulin?"
-has no obvious cue). A learned classifier (a small distil-BERT-style model) routes better. But if we
-make MedAssist DEPEND on that classifier, the bot breaks the moment the specialist is missing, and
-Module 5 has not built it yet. We need a router that USES the classifier when it is there and still
-works perfectly without it. We also need every routed source to hand back the SAME passage shape so
-the grounding policy downstream does not care which source fired.
+Knowing the source is half the job; we still have to RUN it and hand the passages to the grounding
+policy. But the three sources return different things. `retrieve_local` and `public_retrieve` return
+`{source, text, score}` passages. `web_search` returns `{title, link, snippet}`. The grounding
+policy expects ONE shape; feed it the web's shape and citation assembly breaks. We need dispatch to
+run the routed source AND normalize its result to the common passage shape.
 
-<!-- on camera: show an ambiguous question the heuristic mis-defaults to remote; say a classifier would help; then stress we cannot hard-depend on a Module 5 piece that does not exist yet -->
+<!-- on camera: print a local/remote passage record and a web_search record side by side; point out the mismatch and that the grounding policy expects one shape -->
 ```
 
-## Cell 14 - Markdown: Beat 2 Diagram - classifier with fallback, then dispatch
+## Cell 14 - Markdown: Beat 2 Diagram - dispatch to three sources, one shape
 
 ```markdown
-## The picture: classifier-assisted with graceful fallback, then dispatch
+## The picture: one router, three real sources, one shape out
 
-`route_source(question, classifier)`: if no classifier, use the heuristic. If a classifier is given,
-take its label only when it is a valid source; on an unknown label, fall back to the heuristic. The
-chosen source flows into `dispatch_retrieval`, which runs one of three runners and normalizes web
-hits to the shared {source, text, score} passage shape.
+`dispatch_retrieval` routes the question, then runs the chosen source. local runs `retrieve_local`
+over the private upload index (never sent remote); remote runs `public_retrieve` over the public
+corpus; web runs `web_search` and normalizes each result to `{source: link, text: snippet, score:
+0.0}`. Every branch returns the same `{source, text, score}` shape the grounding policy consumes.
 
-<!-- DIAGRAM: route_source(question, classifier): "classifier present?" NO -> _heuristic_route; YES -> classifier(question) -> "label in VALID_SOURCES?" YES -> use label, NO -> _heuristic_route; chosen source -> dispatch_retrieval -> local: retrieve_local / remote: public_retrieve / web: web_search normalized to {source,text,score} score 0.0; caption: classifier is the optional Module 5 slot, routing works without it -->
+<!-- DIAGRAM: dispatch_retrieval flow: question -> route_source -> local: retrieve_local (private, never remote) | remote: public_retrieve (public corpus) | web: web_search -> normalize {title,link,snippet} to {source=link,text=snippet,score=0.0}; all three converge to a uniform {source,text,score} list -->
 
-[View diagram](diagrams/classifier_with_fallback.mmd)
+[View diagram](diagrams/dispatch_to_three_sources.mmd)
 
-The classifier is optional: absent or unsure, routing degrades gracefully to the heuristic.
+The point: one router, three real inherited functions, one uniform passage shape, and the private
+local branch never touches the remote store.
 ```
 
-## Cell 15 - Markdown: Beat 3 lead-in - isolated demo of classifier-with-fallback
+## Cell 15 - Markdown: Beat 3 lead-in - isolated demo of normalizing web results
 
 ```markdown
-## Isolated demo: prefer a classifier, fall back to a rule
+## Isolated demo: normalize web hits to the passage shape
 
-Outside the app, write a small function that takes a question, an optional classifier callable, and
-the heuristic from Concept A. If the classifier is None, use the heuristic. If it returns a label in
-{"local","remote","web"}, use that. If it returns anything else, fall back to the heuristic. Try it
-three ways: no classifier, a classifier that returns "web", and a classifier that returns a junk
-label. This is the graceful-degradation mechanic on its own.
+Outside the app, take a small list of fake web results (each `{title, link, snippet}`) and turn them
+into the common passage shape: `source` is the link, `text` is the snippet, `score` is 0.0, keeping
+at most the top five. This is the normalization mechanic on its own, no MedAssist parts.
 
-<!-- on camera: fill the fallback logic live; call it with classifier=None, classifier=lambda q:"web", and classifier=lambda q:"??"; show the junk label falls back to the heuristic -->
+<!-- on camera: fill the comprehension live; map link -> source, snippet -> text, 0.0 -> score; cap at 5; show the output matches the {source,text,score} shape -->
 ```
 
 ## Cell 16 - Code: Beat 3 isolated demo (bare # None)
 
 ```python
-# A tiny classifier-with-fallback: given (question, classifier_or_None, heuristic_fn), return the
-# classifier's label if it is in {"local","remote","web"}, else the heuristic. Call it three ways:
-# no classifier, classifier -> "web", classifier -> junk label (falls back). (isolated, no app)
+# Given web_hits = [{"title","link","snippet"}, ...], build a list of {"source","text","score"}
+# passages: source=link, text=snippet, score=0.0, keeping at most the top 5. (isolated, no app)
 # None
 ```
 
-## Cell 17 - Markdown: Beat 4 lead-in - add the classifier branch and dispatch_retrieval
+## Cell 17 - Markdown: Beat 4 lead-in - add dispatch_retrieval and wire route into the trace
 
 ```markdown
-## Now we add this to MedAssist: classifier branch + dispatch_retrieval
+## Now we add this to MedAssist: dispatch_retrieval() and the routing trace span
 
-In `agent/routing.py` we extend `route_source(question, classifier=None)` with the fallback logic
-from the isolated demo: a valid classifier label wins, otherwise `_heuristic_route`. Then we add
-`dispatch_retrieval(question, classifier=None)`: it calls `route_source`, then runs the chosen source
-by exact inherited name - local -> `local_upload.retrieve_local(question)`, remote ->
-`retrieve.public_retrieve(question)`, web -> `web_search.web_search(question)` normalized to the
-shared `{"source","text","score"}` shape (score 0.0, top 5). Same `route_source` from Concept A, now
-classifier-aware and wired to real retrieval.
+In `agent/routing.py` we add `dispatch_retrieval(question, classifier=None)`: it calls `route_source`
+and then runs the chosen source - local -> `local_upload.retrieve_local`; remote ->
+`retrieve.public_retrieve`; web -> `web_search.web_search` normalized to `{source,text,score}` as in
+the isolated demo. We reference each inherited function by exact name. Then, in `agent/medassist.py`
+`run_medassist`, the existing `with trace.trace("routing"):` span calls
+`source = routing.route_source(user_message)` and records it on `trace.trace("model_call",
+source=source)`, so the request's trace shows which source the question routed to.
 
-<!-- on camera: extend route_source with the classifier branch; then fill dispatch_retrieval calling retrieve_local / public_retrieve / web_search by exact name; normalize web hits to the passage shape -->
+<!-- on camera: fill dispatch_retrieval's three branches live, reusing retrieve_local / public_retrieve / web_search by exact name; then show the one-line route_source call inside run_medassist's routing span and the source recorded on model_call -->
 ```
 
-## Cell 18 - Code: Beat 4 app build - classifier branch + dispatch_retrieval (bare # None)
+## Cell 18 - Code: Beat 4 app build - dispatch_retrieval + run_medassist routing span (bare # None)
 
 ```python
-# medassist/agent/routing.py : extend route_source(question, classifier=None) so a classifier label
-# in VALID_SOURCES wins, else _heuristic_route. Add dispatch_retrieval(question, classifier=None):
-# route, then local -> local_upload.retrieve_local; remote -> retrieve.public_retrieve;
-# web -> web_search.web_search normalized to {"source":link,"text":snippet,"score":0.0} (top 5).
+# medassist/agent/routing.py : dispatch_retrieval(question, classifier=None) -> route_source then
+# run the source: local -> local_upload.retrieve_local(question); web -> web_search.web_search(question)
+# normalized to {"source":link,"text":snippet,"score":0.0} (top 5); remote -> retrieve.public_retrieve(question).
+# Then in agent/medassist.py run_medassist: inside `with trace.trace("routing"):` call
+# source = routing.route_source(user_message); record it on trace.trace("model_call", source=source).
 # None
 ```
 
-## Cell 19 - Markdown: Beat 4 check - dispatch runs the routed source, classifier optional
+## Cell 19 - Markdown: Beat 4 check - each route runs the right source, one shape
 
 ```markdown
-## Quick check: dispatch the right source, with and without a classifier
+## Quick check: dispatch runs the routed source, returns one shape
 
-We mock the three retrieval functions and confirm `dispatch_retrieval` runs the routed one: the
-uploaded-note question calls `retrieve_local`, the insulin question calls `public_retrieve`, and the
-latest-guidance question calls `web_search` and returns passages in the `{source,text,score}` shape.
-Then we confirm a valid classifier label overrides the heuristic and an unknown label falls back. No
-live calls.
+We patch the three inherited functions and call `dispatch_retrieval` three ways: a "my uploaded
+note" question (local runs `retrieve_local`), a textbook question (remote runs `public_retrieve`),
+and a "latest this season" question (web runs `web_search`, normalized). We confirm only the routed
+source ran and every result is the `{source,text,score}` shape. No live calls.
 
-<!-- on camera: patch retrieve_local / public_retrieve / web_search; assert dispatch_retrieval routes each question to the right one and normalizes the web hit; then pass a classifier and show its label wins, and a junk label falls back -->
+<!-- on camera: patch retrieve_local / public_retrieve / web_search; dispatch the three questions; assert the right one fired and the output shape is uniform; confirm the web result has source=link -->
 ```
 
 ## Cell 20 - Code: Beat 4 check (bare # None)
 
 ```python
-# Mock retrieve_local / public_retrieve / web_search; call dispatch_retrieval on the three questions
-# and confirm each routes to the right mocked source (web hit normalized to {source,text,score}).
-# Then call route_source with classifier=lambda q:"web" (label wins) and lambda q:"??" (falls back).
+# Patch local_upload.retrieve_local, retrieve.public_retrieve, web_search.web_search; call
+# dispatch_retrieval on a local-cue, a default, and a web-cue question; assert the right source ran
+# and every result has the {source,text,score} shape (web's source == its link).
 # None
 ```
 
 ## Cell 21 - Markdown: Wrap-up, take-homes, and bridge to Video 8
 
 ```markdown
-## Wrap-up: route first, then ground
+## Wrap-up: grounding-first is now grounding-from-the-right-source
 
-We added `agent/routing.py`: `_heuristic_route`, `route_source(question, classifier=None)`, and
-`dispatch_retrieval(question, classifier=None)`. MedAssist now decides WHICH source a question
-reaches before grounding runs: private-file cues stay local, current cues go to the web, everything
-else grounds in the public corpus. The classifier is optional (the Module 5 slot), and routing
-degrades gracefully to the heuristic when it is absent or unsure, so Module 4 has no backward
-dependency on a later module. The clean order is route -> retrieve from the right source -> ground
-and cite.
+We added `agent/routing.py`: `route_source(question, classifier=None)` (heuristic by default, the
+Module 5 classifier slot optional) and `dispatch_retrieval(question)` (runs the routed source and
+returns one `{source,text,score}` shape). We wired `route_source` into `run_medassist`'s `routing`
+trace span and recorded the chosen source on `model_call`, so a request's trace shows where it went.
+Local stays private (never sent remote), remote serves the public corpus, web serves current info.
 
 Production take-homes (we kept the teaching version simple on purpose):
-- Confidence-gated routing: a CRAG-style evaluator scores the retrieved chunks and, below a
-  threshold, re-routes or falls back to the web rather than trusting "remote returned something".
-- Learned routers are not free lunch: they need labelled data, behave as black boxes, and can route
-  unpredictably; a deterministic rule baseline (what we built) is testable and is the safety net the
-  classifier degrades to.
-- Multi-source fan-out for ambiguous questions: when the wording is genuinely ambiguous, query a
-  couple of sources and merge (Reciprocal Rank Fusion), capped at one extra attempt to avoid a
-  latency blow-up.
-- Route observability: log which source fired per request (cost and latency per path) so you can see
-  whether a bad answer was a routing failure, a retrieval failure, or a generation failure. This
-  feeds the end-to-end trace (Video 10) and the budget (Video 11).
-- Keep the private boundary explicit: a local (private-file) route must never silently leak to the
-  web; making the source explicit is what lets the next video keep that data out of memory.
+- Heuristic vs classifier: keyword cues are brittle (synonyms, paraphrases, mixed-intent questions
+  slip through). Production routers use a small trained classifier or a semantic router over query
+  embeddings; the optional classifier slot is exactly where that plugs in.
+- Confidence-aware routing: a strong router outputs a decision AND a confidence; below a threshold it
+  defaults to the safe source (here, the public corpus) or asks a clarifying question, rather than
+  committing to a low-confidence route.
+- Misroute cost: routing to the wrong source is expensive - a web call that was not needed, or a
+  corpus miss that should have been a web search. Track route accuracy as a first-class metric.
+- Private-data isolation is a hard boundary, not a preference: a private-file question must NEVER
+  reach the remote store. Keep the local branch isolated and audited; this is the line Video 8 holds
+  at the memory layer too.
+- Mixed-intent and multi-hop: one question can need two sources (a private value compared to a public
+  guideline). Production routers can fan out and merge; we route to one source per turn for clarity.
 
-Next (Video 8): routing makes "where did this come from" explicit. `memory/pii_filter.py`
-`safe_to_remember()` uses that to keep useful preferences in mem0 while never storing PII pulled from
-a private-file (local-routed) answer.
+Next (Video 8): the source label tells us when context came from a PRIVATE file. `memory/pii_filter.py`
+`safe_to_remember()` uses that to keep useful preferences in mem0 while never silently remembering
+PII pulled from a local-routed private file.
 ```
 
 # VERIFICATION CHECKLIST
 
 - [ ] Video title and learning objectives clear (Cell 0)
 - [ ] App Delta states before/app contents and the after/app additions, by exact artifact name
-      (`agent/routing.py` route_source / dispatch_retrieval / _heuristic_route / VALID_SOURCES)
+      (`agent/routing.py` route_source / dispatch_retrieval / VALID_SOURCES / _heuristic_route /
+      _LOCAL_CUES / _WEB_CUES; the run_medassist routing span)
 - [ ] Colab setup: install + imports + LiteLLM client + getpass, all runnable (Cells 2, 3)
 - [ ] Concept A has all 4 beats (problem 4/5, diagram 6, isolated # None 8, app-build # None 10)
 - [ ] Concept B has all 4 beats (problem 13, diagram 14, isolated # None 16, app-build # None 18)
-- [ ] Every concept has a diagram placeholder (source_routing_decision, classifier_with_fallback)
+- [ ] Every concept has a diagram placeholder (source_routing_decision, dispatch_to_three_sources)
 - [ ] Every teaching code cell is a bare `# None` (Cells 8, 10, 12, 16, 18, 20)
-- [ ] Beat 3 is an isolated demo (tiny router / fallback fn); Beat 4 advances MedAssist
+- [ ] Beat 3 is an isolated demo (tiny keyword router / plain web-hit list); Beat 4 advances MedAssist
 - [ ] Beat 4 references prior app artifacts by exact name (retrieve_local, public_retrieve,
-      web_search, run_medassist's routing span calling route_source)
+      web_search, the run_medassist routing/model_call trace spans, the GroundedAnswer passage shape)
 - [ ] app_artifact_in / app_artifact_out stated; before/app == Video 6 after/app recorded
 - [ ] Slides outline present (two groups, one per concept)
-- [ ] Public corpus referenced from assets/ (not copied); private files are user uploads; web from serper
+- [ ] Public corpus referenced from assets/ (not copied); uploads in-process; web from serper at run
 - [ ] All library versions reuse the web-verified Module 2/3 pins (no new library this video:
       langgraph v1, litellm + openai gpt-4o-mini, faiss-cpu, sentence-transformers all-MiniLM-L6-v2)
-- [ ] Recording timing reasonable for one video (~32 min)
+- [ ] Recording timing reasonable for one video (~31 min)
 - [ ] Bridges to Video 8 (memory/pii_filter.py safe_to_remember) in wrap-up
 
 # RESEARCH VALIDATED (June 2026)
 
-1. https://blog.bytebytego.com/p/how-agentic-rag-works - a router agent analyzes the query and
-   selects the optimal retrieval method (vectorstore, websearch, or a composite), routing each query
-   to the right source. Justifies route_source choosing local / remote / web per question before
-   grounding.
-2. https://medium.com/@sumeet7.kumar/most-rag-failures-are-routing-failures-e6e36748d224 - most RAG
-   failures are routing failures: misclassified intent sends a query to the wrong source and the
-   answer "is not wrong, just not focused". This is the felt-pain (Beat 1): grounding-first grounds
-   the wrong source.
-3. https://dev.to/exploredataaiml/building-an-intelligent-rag-system-with-query-routing-validation-and-self-correction-2e4k -
-   a simple keyword-based classifier gives an 18% accuracy gain in under 1ms and a heuristic on query
-   length + keyword detection "gets you 80% of the way there". Justifies the deterministic
-   _heuristic_route cue baseline over a learned router for the default path.
-4. https://futureagi.com/glossary/semantic-router/ - a semantic router classifies a request and sends
-   it to the right path, writing intent + confidence into metadata, with a default/fallback route for
-   no-match (graceful no-match handling). Justifies route_source falling back to the heuristic on an
-   absent classifier or an unknown label (VALID_SOURCES guard).
-5. https://arxiv.org/pdf/2510.02388 - "Learning to Route: A Rule-Driven Agent Framework for
-   Hybrid-Source RAG"; learned routers "require large labeled data, behave as black boxes during
-   deployment, and tend to produce uncontrollable routing", motivating a rule-driven, controllable
-   baseline. Justifies heuristic-first, classifier-optional design.
-6. https://aws.amazon.com/blogs/machine-learning/implement-rag-while-meeting-data-residency-requirements-using-aws-hybrid-and-edge-services/ -
-   private/sensitive documents in a local knowledge base are not transferred to cloud regions and
-   remain completely local. Justifies the LOCAL route for uploaded private files (data never sent to
-   a public web search), the medical data-leak felt-pain.
-7. https://futureagi.com/blog/agentic-rag-systems-2025/ - a query classifier (a small distil-BERT or
-   T5) predicts query difficulty; a CRAG-style retrieval evaluator scores chunks and below a
-   threshold triggers a web fallback (~200-500 tokens), and an Agent Command Center reports cost and
-   latency per routed path. Justifies the optional Module 5 classifier slot and the confidence-gate /
-   route-observability take-homes.
-8. https://towardsdatascience.com/agentic-rag-vs-classic-rag-from-a-pipeline-to-a-control-loop/ - the
-   agentic RAG order is classify/route first, then retrieve, then ground/validate, then a cited
-   answer. Confirms routing precedes the grounding/citation policy in run_medassist (routing span
-   before the model call).
+1. https://onyx.app/blog/best-enterprise-rag-platforms-2026 (Best Enterprise RAG Platforms for 2026,
+   via WSK/tavily) - the 2026 retrieval market has split into three layers (turnkey platforms,
+   cloud/hyperscaler services, local), each chosen on cost, latency, and quality. Justifies the
+   three-source model (local / remote / web) and routing per question rather than one fixed source.
+2. https://docs.langchain.com/oss/python/langgraph/multi-agent (Build a multi-source knowledge base
+   with routing, LangChain Docs, via WSK/tavily) - the ROUTER pattern is a multi-source architecture
+   where a routing step classifies the input and directs it to a specialized source, with results
+   synthesized. Justifies a dedicated `route_source` step BEFORE retrieval and the classifier-assisted
+   option.
+3. https://medium.com (Why You Need Semantic Routing in Your LangGraph Toolkit, via WSK/tavily) - a
+   semantic router is a lightweight layer that uses vector similarity to classify and route incoming
+   queries before they reach the LLM. Confirms routing happens before retrieval and that the optional
+   classifier/semantic-router slot is the production upgrade over keyword cues (the take-home).
+4. https://towardsdatascience.com/routing-in-rag-driven-applications (Routing in RAG Driven
+   Applications, via WSK/tavily) - routing the control flow on the intent of the user's query makes
+   RAG more useful; most systems fail by jumping straight to retrieval without understanding intent.
+   This is the felt-pain framing (Beat 1): one fixed source misses or misroutes.
+5. https://www.epsilla.com/blog/why-generic-rag-fails (Why Generic RAG Fails: The Critical Role of
+   Query Understanding, via WSK/tavily) - treating every query as a plain semantic search is the
+   primary reason enterprise RAG fails; query understanding must precede retrieval. Confirms the need
+   for a routing/intent step and the graceful-default behavior.
+6. https://medium.com (Confidence-Based Routing in LLM Systems, via WSK/tavily) - a robust router
+   outputs two signals, a routing decision AND a confidence level, so low-confidence queries fall
+   back to a safe default rather than committing to a risky route. Justifies the confidence-aware
+   take-home and the heuristic default to the public corpus.
+7. https://www.truefoundry.com/blog/pii-redaction-llm (PII Redaction in LLM Pipelines: Gateway vs
+   Application Layer, via WSK/tavily) - PII can enter an LLM pipeline at user input AND retrieved
+   context, and private data must be isolated from external services. Justifies keeping the local
+   (private upload) branch isolated from the remote store and the private-data-isolation take-home
+   bridging to Video 8.
