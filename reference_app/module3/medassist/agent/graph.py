@@ -16,6 +16,7 @@ from langgraph.prebuilt import create_react_agent
 
 from medassist.config import get_settings
 from medassist.memory.conversation import SYSTEM_PROMPT
+from medassist.rag import local_upload as local_upload_mod
 from medassist.rag import retrieve as retrieve_mod
 from medassist.tools import file_search as file_search_mod
 from medassist.tools import utilities
@@ -38,23 +39,46 @@ def file_search(query: str) -> str:
     return "\n".join(f"[{r['source']}] {r['text'][:300]}" for r in results)
 
 
-def retrieve(query: str) -> str:
-    """Look up relevant passages in MedAssist's medical-textbook library by meaning, with sources.
-
-    Returns the retrieved passages each tagged with its source textbook so the answer can cite them.
-    This is the Module 3 semantic retrieval tool that replaces the keyword file_search.
-    """
-    results = retrieve_mod.retrieve(query)
+def _format_passages(results: list[dict], empty_msg: str) -> str:
+    """Format retrieved passages as cited lines: '[source] text...'."""
     if not results:
-        return "No relevant passages found in the medical library."
+        return empty_msg
     return "\n".join(f"[{r['source']}] {r['text'][:300]}" for r in results)
 
 
-# The default toolset for the agent: web_search, the semantic retrieve tool (Module 3 replaces the
-# keyword file_search), plus the small utilities (video 8 of Module 2), all by exact name.
+def retrieve(query: str) -> str:
+    """Look up relevant passages in MedAssist's PUBLIC medical-textbook library, with sources.
+
+    Routes to the local FAISS index or the remote Pinecone store per config (video 5). Returns the
+    retrieved passages each tagged with its source textbook so the answer can cite them. This is the
+    Module 3 semantic retrieval tool that replaced the keyword file_search.
+    """
+    return _format_passages(
+        retrieve_mod.public_retrieve(query),
+        "No relevant passages found in the medical library.",
+    )
+
+
+def retrieve_local(query: str) -> str:
+    """Look up relevant passages in the user's UPLOADED files (private, local-only), with sources.
+
+    Backed by the in-process local index over attached files (video 6). Uploaded files never leave
+    the machine. Use this for questions about a document the user attached; use retrieve for the
+    public medical library.
+    """
+    return _format_passages(
+        local_upload_mod.retrieve_local(query),
+        "No uploaded files match that question (nothing has been attached yet).",
+    )
+
+
+# The default toolset for the agent: web_search, the PUBLIC semantic retrieve tool, the PRIVATE
+# retrieve_local tool over uploaded files (video 6), plus the small utilities (video 8 of Module 2),
+# all by exact name. The keyword file_search is superseded by retrieve and is off the agent.
 DEFAULT_TOOLS = [
     web_search,
     retrieve,
+    retrieve_local,
     utilities.calculator,
     utilities.now,
     utilities.bmi,
