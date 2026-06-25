@@ -1,0 +1,22 @@
+flowchart LR
+    p1["Probe: normal resting heart rate?<br/>(general knowledge)"]:::probe
+    p2["Probe: current CDC flu guidance?<br/>according to textbooks, what does insulin do?<br/>(needs fresh or source)"]:::probe
+
+    subgraph M1["Module 1 chat (no tools)"]
+        a1["Grounded general answer"]:::pass
+        a2["Stale or ungrounded answer<br/>FAIL"]:::fail
+    end
+
+    subgraph M2["Module 2 run_agent (web_search + file_search)"]
+        b1["Grounded general answer"]:::pass
+        b2["Grounded, current answer<br/>PASS - agent_added_value"]:::pass
+    end
+
+    p1 --> a1
+    p1 --> b1
+    p2 --> a2
+    p2 --> b2
+
+    classDef probe fill:#ede7f6,stroke:#5e35b1,color:#311b92
+    classDef pass fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef fail fill:#ffcdd2,stroke:#c62828,color:#b71c1c

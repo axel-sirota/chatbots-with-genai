@@ -1,0 +1,25 @@
+flowchart TD
+    user["User types in the Gradio window<br/>(unchanged since Module 1)"]:::window
+    respond["respond(message, history)"]:::step
+    checkin{"check_input<br/>allowed?"}:::gate
+    refusein["Return refusal<br/>to the same window"]:::refuse
+    agent["graph.run_agent<br/>model call, optional tool calls<br/>(web_search, file_search, utilities),<br/>observe, repeat"]:::agent
+    checkout{"check_output<br/>allowed?"}:::gate
+    refuseout["Return safe message"]:::refuse
+    answer["Answer shown back<br/>in the same window"]:::allow
+
+    user --> respond --> checkin
+    checkin -- "refuse" --> refusein
+    checkin -- "allow" --> agent
+    agent --> checkout
+    checkout -- "refuse" --> refuseout
+    checkout -- "allow" --> answer
+    refusein --> user
+    refuseout --> user
+
+    classDef window fill:#ede7f6,stroke:#5e35b1,color:#311b92
+    classDef step fill:#e3f2fd,stroke:#1565c0,color:#0d47a1
+    classDef gate fill:#fff8e1,stroke:#f9a825,color:#5d4037
+    classDef agent fill:#b3e5fc,stroke:#0277bd,color:#01579b
+    classDef refuse fill:#ffcdd2,stroke:#c62828,color:#b71c1c
+    classDef allow fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
