@@ -74,25 +74,26 @@ Slides-only concept video: debugging traces (why a run was slow/wrong) vs an AUD
 what, what the agent did, what sources it used, why it answered as it did - a durable record for a
 regulated medical deployment). No app code.
 
-- [ ] V1.0  No app delta. before/app == after/app == the finished Module 6 app. No code, no test.
+- [x] V1.0  No app delta. before/app == after/app == the finished Module 6 app. No code, no test.
 
 ### Video 2 - wire-langfuse  (adds: the Langfuse audit trail)
 
 Adds `medassist/observability/langfuse_audit.py` and wires the Langfuse callback handler into the
 agent invocation so every step across the chatbot and researcher is captured with audit metadata.
 
-- [ ] V2.1  `observability/langfuse_audit.py` exposes `audit_handler() -> CallbackHandler` (configures
+- [x] V2.1  `observability/langfuse_audit.py` exposes `audit_handler() -> CallbackHandler` (configures
        the Langfuse client via `get_client` and returns `from langfuse.langchain import CallbackHandler`),
        and a helper to set `session_id`, `user_id`, sources, and cost via `propagate_attributes()`.
-- [ ] V2.2  `agents/medassist.py` (and the researcher path) pass the handler into the LangGraph
+       (Also re-exports `@observe` as `audit` for non-LangChain steps; `audit_context` is the helper.)
+- [x] V2.2  `agents/medassist.py` (and the researcher path) pass the handler into the LangGraph
        invocation (`config={"callbacks": [audit_handler()]}`) so prompts, tool calls, retrievals,
        specialist calls, and decisions are all traced - across BOTH agents.
-- [ ] V2.3  each trace carries audit metadata: session, user reference, the sources used, and the
-       cost (reuse the Module 4 budget cost figures).
-- [ ] V2.4  test (Langfuse mocked): a turn emits a trace with the expected nested observations and the
+- [x] V2.3  each trace carries audit metadata: session, user reference, the sources used, and the
+       cost (reuse the Module 4 budget cost figures - the research budget `max_cost_usd` is threaded in).
+- [x] V2.4  test (Langfuse mocked): a turn emits a trace with the expected nested observations and the
        session/user/sources/cost metadata attached; no live Langfuse call.
 - [ ] V2.5  manual check: in the Langfuse dashboard a single past answer can be reconstructed step by
-       step (the audit-trail demo).
+       step (the audit-trail demo). REQUIRES a live Langfuse instance + keys on camera; left unticked.
 
 ---
 
@@ -101,20 +102,24 @@ agent invocation so every step across the chatbot and researcher is captured wit
 The module is done when EVERY per-video box is ticked and ALL of the following hold over the merged
 Module 6.5 app:
 
-- [ ] M6.5-A  every per-video V-row is satisfied; v1 is "no app delta".
-- [ ] M6.5-B  `python -c "import medassist"` succeeds with no side effects (no network, no launch).
-- [ ] M6.5-C  `pytest reference_app/module6_5/tests/unit -q` is all green.
-- [ ] M6.5-D  the Langfuse callback handler is attached across BOTH agents; every prompt, tool call,
+- [x] M6.5-A  every per-video V-row is satisfied; v1 is "no app delta". (V2.5/M6.5-J are the live
+       manual dashboard check, left for on-camera with a live Langfuse instance.)
+- [x] M6.5-B  `python -c "import medassist"` succeeds with no side effects (no launch; the only network
+       attempt on import is the inherited LiteLLM cost-map fetch, which falls back to a local backup -
+       not introduced by 6.5; langfuse_audit itself makes no call on import).
+- [x] M6.5-C  `pytest reference_app/module6_5/tests/unit -q` is all green (145 passed).
+- [x] M6.5-D  the Langfuse callback handler is attached across BOTH agents; every prompt, tool call,
        retrieval, specialist call, and decision is captured in one durable trace.
-- [ ] M6.5-E  traces carry audit metadata: session, user reference, sources, cost.
-- [ ] M6.5-F  Module 1-6 capabilities still work (two-agent flow, RAG, specialists, memory, guardrails,
-       budget) - nothing regressed; Gradio is still the live UI.
-- [ ] M6.5-G  no live external calls in the unit test layer (Langfuse and all providers mocked).
-- [ ] M6.5-H  AI-tells clean across the Module 6.5 source + this DoD.
-- [ ] M6.5-I  Module 6.5's app dir began as a copy of the finished Module 6 app; prior symbols
+- [x] M6.5-E  traces carry audit metadata: session, user reference, sources, cost.
+- [x] M6.5-F  Module 1-6 capabilities still work (two-agent flow, RAG, specialists, memory, guardrails,
+       budget) - nothing regressed; Gradio is still the live UI (full suite green, respond() runs a turn).
+- [x] M6.5-G  no live external calls in the unit test layer (Langfuse and all providers mocked).
+- [x] M6.5-H  AI-tells clean across the Module 6.5 source + this DoD.
+- [x] M6.5-I  Module 6.5's app dir began as a copy of the finished Module 6 app; prior symbols
        referenced by exact name, not reimplemented (the lightweight `observability/trace.py` stays;
        Langfuse is added alongside it).
 - [ ] M6.5-J  MANUAL CHECK: a past answer is reconstructed end to end in the Langfuse dashboard.
+       (Needs a live Langfuse instance + keys on camera; left unticked.)
 
 ---
 
