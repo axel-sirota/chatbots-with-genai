@@ -1,3 +1,7 @@
+# Git worktree dirs used by the build/research swarms (linked worktrees, never tracked in the repo)
+.worktrees/
+wf/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
