@@ -1,14 +1,12 @@
 """Light smoke test for conversation memory (video 4: simple-memory).
 
-Educational app: real proof is a multi-turn chat in the UI. These confirm the helpers build the
-messages list in order and that respond() threads history. llm mocked.
+Educational app: real proof is a multi-turn chat in the UI. These confirm the messages-list helpers
+seed the persona and preserve turn order. (In Module 2 the agent path carries conversation context;
+these helpers are still used by the hand loop and remain the short-term memory model.)
 """
 
 from __future__ import annotations
 
-from unittest.mock import patch
-
-from medassist import app
 from medassist.memory import conversation
 
 
@@ -21,15 +19,11 @@ def test_conversation_seeds_persona_and_preserves_order():
     assert msgs[0]["content"] == conversation.SYSTEM_PROMPT
 
 
-def test_respond_threads_history():
-    """respond() replays prior history into the messages list sent to the model."""
-    history = [
-        {"role": "user", "content": "I have a headache"},
-        {"role": "assistant", "content": "Tell me more."},
-    ]
-    with patch.object(app.client, "chat", return_value="ok") as m:
-        app.respond("it is worse today", history=history)
-    sent = m.call_args[0][0]
-    roles = [x["role"] for x in sent]
-    assert roles == ["system", "user", "assistant", "user"]
-    assert sent[-1]["content"] == "it is worse today"
+def test_helpers_build_a_multi_turn_messages_list():
+    """The helpers thread a multi-turn conversation in order (the loop relies on this)."""
+    msgs = conversation.new_conversation()
+    conversation.add_user(msgs, "I have a headache")
+    conversation.add_assistant(msgs, "Tell me more.")
+    conversation.add_user(msgs, "it is worse today")
+    assert [m["role"] for m in msgs] == ["system", "user", "assistant", "user"]
+    assert msgs[-1]["content"] == "it is worse today"

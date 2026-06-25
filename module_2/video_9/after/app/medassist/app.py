@@ -1,53 +1,36 @@
-"""medassist.app - the Gradio chat UI in front of the call layer.
+"""medassist.app - the Gradio chat UI in front of the agent.
 
-Video 3 (gradio-chat) turns the one-shot chat(messages) call into a browser back-and-forth. There is
-no memory yet: each turn is still independent (that gap is felt and fixed in video 4). The same chat
-window stays the front end of MedAssist for the whole course; only the brain behind it grows.
+The Gradio chat window has been the MedAssist front end since Module 1. The window never changes;
+the brain behind it grows across the module. By video 8 respond() drives the LangGraph react agent
+through graph.run_agent. Video 9 wraps that same agent call in a deterministic safety layer:
+check_input screens the user message before the agent ever runs (refuse a diagnosis request or a
+jailbreak), and check_output screens the reply before the user sees it (refuse a personalized
+diagnosis or specific dosing). The system prompt still helps, but it is no longer the only thing
+keeping MedAssist in its informational lane.
 """
 
 from __future__ import annotations
 
 import gradio as gr
 
+from medassist.agent import graph
 from medassist.guardrails import policy
-from medassist.llm import client
-from medassist.memory import conversation
 
 
 def respond(message: str, history: list) -> str:
-    """Answer one chat turn, with memory, the MedAssist persona, and guardrails on both sides.
+    """Answer one chat turn through the Module 2 agent, with guardrails on both sides.
 
-    Video 9 wraps the same call path in a deterministic safety layer: check_input screens the user
-    message before the model ever runs (refuse a diagnosis request or a jailbreak), and check_output
-    screens the reply before the user sees it (refuse a personalized diagnosis or specific dosing).
-    The system prompt still helps, but it is no longer the only thing keeping MedAssist in its
-    informational lane.
-
-    Gradio passes the new user message plus the prior history (a list of {role, content} dicts). We
-    start a fresh messages list seeded with SYSTEM_PROMPT, replay the history, append the new user
-    turn, and send the whole list - so the model remembers the conversation and stays in the
-    MedAssist persona. Returns the reply string (or a safe refusal).
+    check_input screens the user message (refuse diagnosis/jailbreak); on refusal we return the safe
+    message and never call the agent. Otherwise graph.run_agent (web_search, file_search, the small
+    utilities, the MedAssist persona) answers, then check_output screens the reply. Returns the reply
+    string (or a safe refusal). history is accepted for the Gradio signature; the agent carries its
+    own conversation context.
     """
     verdict_in = policy.check_input(message)
     if not verdict_in.allowed:
         return verdict_in.message
 
-    messages = conversation.new_conversation()
-    for turn in history:
-        # gradio history items are {"role": ..., "content": ...}; content may be a string or a
-        # list of content blocks in gradio 6 - normalize to text.
-        role = turn.get("role")
-        content = turn.get("content")
-        if isinstance(content, list):
-            content = " ".join(
-                block.get("text", "") for block in content if isinstance(block, dict)
-            )
-        if role == "user":
-            conversation.add_user(messages, content)
-        elif role == "assistant":
-            conversation.add_assistant(messages, content)
-    conversation.add_user(messages, message)
-    answer = client.chat(messages)
+    answer = graph.run_agent(message)
 
     verdict_out = policy.check_output(answer)
     if not verdict_out.allowed:

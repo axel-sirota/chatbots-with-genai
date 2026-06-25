@@ -1,42 +1,26 @@
-"""medassist.app - the Gradio chat UI in front of the call layer.
+"""medassist.app - the Gradio chat UI in front of the agent.
 
-Video 3 (gradio-chat) turns the one-shot chat(messages) call into a browser back-and-forth. There is
-no memory yet: each turn is still independent (that gap is felt and fixed in video 4). The same chat
-window stays the front end of MedAssist for the whole course; only the brain behind it grows.
+The Gradio chat window has been the MedAssist front end since Module 1. The window never changes;
+the brain behind it grows across the module. By video 8 that brain is the LangGraph react agent with
+the full toolset (web_search, file_search, and the small utilities), so respond() now drives the
+agent through graph.run_agent instead of replaying a flat messages list.
 """
 
 from __future__ import annotations
 
 import gradio as gr
 
-from medassist.llm import client
-from medassist.memory import conversation
+from medassist.agent import graph
 
 
 def respond(message: str, history: list) -> str:
-    """Answer one chat turn, with memory and the MedAssist persona.
+    """Answer one chat turn through the Module 2 LangGraph agent.
 
-    Gradio passes the new user message plus the prior history (a list of {role, content} dicts).
-    Video 4 threads them: we start a fresh messages list seeded with SYSTEM_PROMPT, replay the
-    history, append the new user turn, and send the whole list - so the model remembers the
-    conversation and stays in the MedAssist persona. Returns the reply string.
+    respond() hands the user message to graph.run_agent, which builds the react agent (web_search,
+    file_search, the small utilities, the MedAssist persona) and returns the final answer string.
+    history is accepted for the Gradio signature; the agent carries its own conversation context.
     """
-    messages = conversation.new_conversation()
-    for turn in history:
-        # gradio history items are {"role": ..., "content": ...}; content may be a string or a
-        # list of content blocks in gradio 6 - normalize to text.
-        role = turn.get("role")
-        content = turn.get("content")
-        if isinstance(content, list):
-            content = " ".join(
-                block.get("text", "") for block in content if isinstance(block, dict)
-            )
-        if role == "user":
-            conversation.add_user(messages, content)
-        elif role == "assistant":
-            conversation.add_assistant(messages, content)
-    conversation.add_user(messages, message)
-    return client.chat(messages)
+    return graph.run_agent(message)
 
 
 # The MedAssist chat UI. Gradio 6 ChatInterface uses the OpenAI-style {role, content} message
