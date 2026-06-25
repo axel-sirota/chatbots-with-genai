@@ -25,13 +25,17 @@ def _fake_brief():
 
 
 def test_delegate_tool_returns_brief_with_citations():
-    """V5.1/V5.2/V5.3: the delegate tool calls research and the result carries the brief's citations."""
-    with patch.object(chatbot_mod, "researcher_research", return_value=_fake_brief()) as rr:
+    """V5.1/V5.2/V5.3: the delegate tool calls research and the result carries the brief's citations.
+
+    The delegate path goes through guarded_research (v8); patch it here at the chatbot's call site so
+    the researcher is mocked (no live call) and the typed request handed across the boundary is checked.
+    """
+    with patch.object(chatbot_mod, "guarded_research", return_value=_fake_brief()) as rr:
         out = chatbot_mod.delegate_to_researcher(
             "What is the current guidance for resistant hypertension?", context="patient on 3 meds"
         )
     rr.assert_called_once()
-    # the typed request was built and handed to the researcher
+    # the typed request was built and handed to the researcher (via the guard)
     req = rr.call_args.args[0]
     assert req.question.startswith("What is the current guidance")
     assert req.context == "patient on 3 meds"
