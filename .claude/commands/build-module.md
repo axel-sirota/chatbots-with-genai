@@ -7,15 +7,21 @@ Build the whole module: $ARGUMENTS
 **CRITICAL INSTRUCTIONS - READ CAREFULLY BEFORE STARTING**
 
 `/build-module` is a **MODULE ORCHESTRATOR**. It is the user-facing entry point to BUILD an
-entire course module - every video in it - as a parallel swarm. It is NOT a thin alias and it does
-NOT reimplement per-video building.
+entire course module - every video in it - as a SEQUENTIAL build (NOT a parallel swarm). It is NOT a
+thin alias and it does NOT reimplement per-video building.
 
-It EXECUTES the module workflow by DRIVING `/workflow-execute <module>`: the parallel per-video
-build swarm. One git worktree per video; each video agent runs `/build-video <K>` in blanket-go
-mode and self-verifies; the master (you, this orchestrator) is the SOLE merger of the disjoint
-per-video folders back into the feature branch, reconciles the cross-video app continuity
-(`before/app` of video K == `after/app` of video K-1, byte-for-byte), and runs the codex audit on
-the merged module.
+It EXECUTES the module workflow by DRIVING `/workflow-execute <module>` in MODULE mode: a SEQUENTIAL
+loop over the videos in continuity order - build video K, COMMIT it (commit-per-video), codex-review
++ audit it, and only on PASS advance to video K+1. `before/app[K]` is carried forward byte-for-byte
+from `after/app[K-1]` (never reconstructed - that is why videos are sequential, not parallel). Each
+video runs `/build-video <K>` (also sequential internally: cell by cell). One working tree / one
+feature branch; no per-video worktrees, no merge step - continuity holds by construction. After all
+videos pass, a module-level codex audit + the final DoD-increment reconcile.
+
+`/build-module` is the SEQUENTIAL INNER runner for ONE module. PARALLELISM is MODULE-LEVEL ONLY: the
+COURSE-mode runner (`/workflow-execute --course`) fans out one worktree per MODULE and runs many
+`/build-module` instances in parallel, each sequential inside (see workflow-execute COURSE mode).
+`/build-module` itself never parallelizes; `/build-video` is sequential within it.
 
 This orchestrator owns ONLY the module-level execute loop: confirm the plan, kick off
 `/workflow-execute`, reconcile + audit the merged result, and keep `plans/module<N>/INDEX.md`

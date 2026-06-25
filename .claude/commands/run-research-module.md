@@ -221,6 +221,10 @@ All YES -> hand off. Any NO -> fix first.
 2. THE DoD IS THE SPINE. `reference_app/module<N>/plans/DEFINITION_OF_DONE_module<N>.md` must exist
    before research runs (hard refusal if missing); the video list and app_artifact in/out are PINNED
    to it; for N>1 the inherited symbols come from module N-1's DoD rollup (M<N-1>-I), DoD-to-DoD.
+   RESEARCH IS INDEPENDENT PER MODULE: each module's research needs only its DoD + its built
+   reference app, so in a course-wide run modules may be researched IN PARALLEL (Phase 2). Within a
+   module, research still runs in continuity-chain order. It drives `/workflow-plan N` to emit cards
+   PER MODULE so the module builds can be parallelized by the COURSE-mode runner.
 3. Per-video research is delegated to `/run-research-video`; the per-video gate to `/verify-research`.
 4. Card + transition creation is delegated to `/workflow-plan <module>` (card approval gate lives there).
 5. Video counts per module are NOT hardcoded; derive them from the DoD.

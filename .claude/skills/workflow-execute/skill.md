@@ -80,10 +80,47 @@ A video builds only the `sub_folders` it declares (a slides-only opening demo bu
 `before/slides/`; a pure Gradio-wiring video builds only `before/app` + `after/app`, no notebooks
 or slides). The build touches ONLY those sub-folders and never invents new ones.
 
+## Two modes: MODULE (sequential) and COURSE (modules in parallel)
+
+This runner has two modes. The DEFAULT and inner mode is MODULE mode (everything above): build ONE
+module's videos SEQUENTIALLY (build -> review -> next). The higher mode is COURSE mode: build MANY
+modules at once, with modules running IN PARALLEL while each module stays sequential inside.
+
+The parallelism granularity is fixed:
+- ACROSS MODULES: PARALLEL. One git worktree per MODULE; modules run concurrently. Safe because each
+  module writes a disjoint `module_<N>/` dir AND modules are independent once their reference apps
+  exist (a module's course build reads only `reference_app/module<N-1>`, `reference_app/module<N>`,
+  and its own cards/research/DoD - never another module's course-slice output).
+- WITHIN A MODULE: SEQUENTIAL. The video continuity chain (`before/app[K]` == `after/app[K-1]`)
+  forbids parallel videos. Each module worktree runs the MODULE-mode sequential loop internally
+  (`/build-module N` -> per video `/build-video` sequential, commit-per-video, per-video codex
+  review, final DoD-increment reconcile).
+
+COURSE mode is TWO PHASES, in order:
+- PHASE 1 (SERIAL, hard precondition): every module's REFERENCE APP must already be built green by
+  `/build-reference-app 1 -> 2 -> ... -> M` (a serial chain - each needs the prior reference app).
+  COURSE mode REFUSES to start the module-parallel phase if any module's reference app is unbuilt.
+- PHASE 2 (PARALLEL across modules): research each module (`/run-research-module N`, independent per
+  module) and emit per-module cards (`/workflow-plan N`), then fan out one worktree per module and run
+  each module's sequential build concurrently. Fan-in: a single merger unions the disjoint
+  `module_<N>/` dirs into the feature branch (trivial union; a real conflict means a module wrote
+  outside its dir - STOP).
+
+Runtime isolation per module worktree (mandatory in COURSE mode): each module worktree uses its own
+venv, makes NO live launches (import-smoke only) or uses distinct ports, and shares no mutable state -
+branch isolation alone is not enough.
+
+THIS COURSE (MedAssist) is being built fully SEQUENTIAL by the author - one module at a time in
+MODULE mode. COURSE mode is the enforced model for future course-wide runs; an optional `/build-course`
+orchestrator may drive Phase 1 then COURSE-mode Phase 2.
+
 ## Flags
 - `--only video_K` - run a single video (resume / fix one video).
 - `--dry-run` - list the videos, their worktrees, and the files each will own, then STOP. Always do
   this first.
+- `--course` (COURSE mode) - given multiple modules (or the whole course), build modules IN PARALLEL,
+  one worktree per module, each module sequential internally. Requires every module's reference app
+  built first (Phase 1 serial). Without this flag the runner is MODULE mode (one module, sequential).
 
 ## Step 0 - Load the plan (always `--dry-run` first)
 Read `plans/module_<N>/INDEX.md` and every `plans/module_<N>/tasks/video_<K>.card.yaml`. For each
@@ -246,6 +283,11 @@ build+review before starting the next, so the carry-forward (`before[K]` = `afte
    declares for video K (no leakage from a later video, nothing missing), and that the last video's
    after/app equals the built `reference_app/module<N>/`. Any mismatch is a FAIL -> fix + re-reconcile.
    See Step 4 item 4.
+10. **PARALLELISM IS MODULE-LEVEL ONLY (COURSE mode).** Parallelize ACROSS modules (one worktree per
+    module), never videos within a module (the continuity chain forbids it). Module-parallel (Phase 2)
+    requires all reference apps built first (Phase 1 serial chain) - refuse otherwise. Each module
+    worktree runs the MODULE-mode sequential loop internally and gets runtime isolation (own venv, no
+    shared port/state). Fan-in is a single merger unioning the disjoint `module_<N>/` dirs.
 
 ## Reference files
 - The planner: `.claude/skills/workflow-plan/skill.md` (produces this skill's `plans/module_<N>/` input).

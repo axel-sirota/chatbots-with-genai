@@ -132,7 +132,10 @@ Converse behind the same `chat(messages) -> str` contract, selected by config, b
 ## Non-negotiables
 1. The DoD is the spine: REFUSE without it (requires /iterative-app-building N first).
 2. For N>1: start as a copy of the FINISHED module N-1 app; reference prior symbols by EXACT name,
-   never reimplement; REFUSE if module N-1 is not built green.
+   never reimplement; REFUSE if module N-1 is not built green. The reference-app builds are the
+   SERIAL CHAIN (Phase 1) of the course: /build-reference-app 1 -> 2 -> ... -> M, each needing the
+   prior reference app. They MUST complete (and research needs them) BEFORE the COURSE-mode runner
+   builds modules in parallel (Phase 2). This serial chain cannot be parallelized.
 3. Sequential build in DoD video order; each slice's unit test green before the next.
 4. Build the WHOLE app, NOT sliced by video. No `module_<N>/video_<K>/` folders created here.
 5. MANUAL run check: the Gradio app launches and answers a turn (DoD "app runs"). DeepEval only where

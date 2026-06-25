@@ -1,37 +1,27 @@
 flowchart TD
-    SD[Source design<br/>new_version/plans/MedAssist_Module_N.md] --> DOD
-    COR[Corpus<br/>assets/medical_textbooks/] --> MAN[Manifest<br/>plans/CORE_TECHNOLOGIES_AND_DECISIONS.md]
+    SD[Source design + Manifest + Corpus] --> P0
 
-    DOD[SPINE: DoD<br/>iterative-app-building N<br/>DEFINITION_OF_DONE_module_N.md] --> MAN
-    DOD -. hard gate, read by .-> R
-    DOD ==> APP[BUILD APP<br/>build-reference-app N<br/>real app, sequential, per DoD<br/>NOT sliced by video]
-    APP -. hard gate, read by .-> B
-
-    MAN --> R
-
-    subgraph R[PHASE 1: RESEARCH - reads the DoD]
-        R1[/run-research-module N/] --> R2[one worktree per video<br/>worktree.sh up]
-        R2 --> R3[/run-research-video K/<br/>5 research cycles]
-        R3 --> R4[/verify-research K/<br/>14 checks]
-        R4 --> R5[commit plan on wf branch]
+    subgraph P0[PHASE 0: DoDs - human-gated, per module]
+        D1[/iterative-app-building 1/] --> D2[/iterative-app-building 2/] --> DN[/iterative-app-building N/]
     end
 
-    R --> A
+    P0 ==> P1
 
-    subgraph A[PHASE 2: AUDIT]
-        A1[merge plans to main<br/>disjoint paths] --> A2[reconcile continuity chain]
-        A2 --> A3[AI-tells scan]
-        A3 --> A4[write INDEX.md]
+    subgraph P1[PHASE 1: REFERENCE APPS - SERIAL chain]
+        RA1[/build-reference-app 1/] --> RA2[/build-reference-app 2/] --> RAN[/build-reference-app N/]
     end
 
-    A --> B
+    P1 ==> P2
 
-    subgraph B[PHASE 3: SLICE - carves course videos FROM the built app]
-        B1[/workflow-plan N<br/>cards validated vs DoD, GATE 2/] --> B2[load_wave validate<br/>overlaps == empty]
-        B2 --> B3[/build-module N/]
-        B3 --> B4[/workflow-execute swarm<br/>build-video slices from built app<br/>checks DoD V-rows]
-        B4 --> B5[/build-diagrams/]
-        B5 --> B6[module reconcile + audit]
+    subgraph P2[PHASE 2: PER-MODULE - PARALLEL across modules, SEQUENTIAL within]
+        direction TB
+        M1[module 1 worktree<br/>run-research-module 1 -> workflow-plan 1 -> build-module 1<br/>videos SEQUENTIAL: build -> codex review -> next]
+        M2[module 2 worktree<br/>run-research-module 2 -> workflow-plan 2 -> build-module 2<br/>videos SEQUENTIAL: build -> codex review -> next]
+        MN[module N worktree<br/>run-research-module N -> workflow-plan N -> build-module N<br/>videos SEQUENTIAL: build -> codex review -> next]
     end
 
-    B --> OUT[module_N/video_K/before+after<br/>app + notebooks + slides<br/>checkpoints of the built app]
+    P2 --> FAN[FAN-IN: single merger unions disjoint module_N/ dirs<br/>+ per-module final DoD-increment reconcile]
+    FAN --> OUT[module_N/video_K/before+after<br/>app + notebooks + slides<br/>sliced from the built reference apps]
+
+    NOTE[Parallel ACROSS modules only.<br/>WITHIN a module videos are SEQUENTIAL: before/app K == after/app K-1.<br/>workflow-execute --course manages module parallelism.]
+    P2 -.-> NOTE

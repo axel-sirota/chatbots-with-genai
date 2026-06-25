@@ -45,6 +45,11 @@ commands, the root `CLAUDE.md`, and the lessons in [08-LESSONS-LEARNED.md](08-LE
 16. No skipped gates. Every gate below must be honored.
 17. Sequential tool calls. One tool call per response block (a house rule). Parallelism is between
     agents, never batched tool calls in one block.
+18. Build parallelism is MODULE-LEVEL ONLY. Videos within a module build SEQUENTIALLY (the continuity
+    chain before/app[K] == after/app[K-1] forbids parallel videos). Modules build in PARALLEL (one
+    worktree per module, each sequential inside) ONLY in COURSE mode, and ONLY after every reference
+    app is built (the serial Phase 1 chain). The reference-app chain itself is serial. See
+    docs/10-REFERENCE-APP-MODEL.md and the workflow-execute two-mode model.
 
 ## The gates table
 

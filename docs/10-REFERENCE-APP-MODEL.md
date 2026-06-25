@@ -100,13 +100,27 @@ Enforcement is CHECKLIST ONLY (matching the Test Constitution's checklist discip
 are human-checkable boxes plus a unit test per slice. There is no dod-gate script and no marker
 files - those belong to SDD/kryla repos, and this is not one.
 
-## The build is sequential, not a parallel swarm
+## The build is sequential WITHIN a module; parallel ACROSS modules
 
 Within a module the videos genuinely depend on each other (the agent loop must exist before tools
-attach to it; LangGraph replaces the loop; LiteLLM rewires the call layer the loop uses). So the
-build runs in video order, one slice at a time: write the delta, write its unit test, run it,
-confirm green, then the next slice. This is deliberately different from the research phase, which
-fanned out in parallel worktrees - the build does not.
+attach to it; LangGraph replaces the loop; LiteLLM rewires the call layer the loop uses), and each
+video's `before/app` is the prior video's `after/app` byte-for-byte. So a module's build is
+SEQUENTIAL: build video K, commit it, codex-review it, then video K+1 - never parallel videos (a
+parallel agent would have to guess the intermediate app state, which drifts).
+
+Across MODULES it is different. A module's course build reads only `reference_app/module<N-1>`,
+`reference_app/module<N>`, and its own cards/research/DoD - never another module's course-slice
+output. So once every reference app is built, modules are INDEPENDENT and build in PARALLEL. The
+whole course is therefore TWO PHASES:
+
+- PHASE 1 (SERIAL): build every module's reference app in order (`/build-reference-app 1 -> 2 -> ...`),
+  each needing the prior. Research is pinned to these, so they come first.
+- PHASE 2 (PARALLEL across modules): one git worktree per module; each module runs its SEQUENTIAL
+  per-module build inside (`/build-module N` -> sequential `/build-video`). A single merger fan-ins
+  the disjoint `module_<N>/` dirs. Driven by the COURSE-mode runner (`/workflow-execute --course`).
+
+Rule: parallelism is MODULE-LEVEL ONLY - never within a module. (This course is being built fully
+sequential, one module at a time; COURSE mode is the enforced model for future course-wide runs.)
 
 ## Build then slice: how the course videos come off the app
 

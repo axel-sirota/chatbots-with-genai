@@ -157,6 +157,11 @@ it is considered final.
 6. The epilogue is ONE optional section (the Bedrock variant), separate from the main done-criteria.
 7. Plain ASCII, zero AI-tells (no em/en dash, no Unicode multiplication sign, no bare separators).
 8. DoD ONLY. This skill never builds the app or slices course videos.
+9. DoDs come FIRST, human-gated, per module. In a course-wide run the DoDs for all modules are
+   authored up front (each gated: confirm video list, approve DoD), because /build-reference-app and
+   /run-research-module are both pinned to the DoD. The reference apps then build SERIALLY, and only
+   after that do module course-builds run in parallel (COURSE mode). See
+   `.claude/skills/workflow-execute/skill.md` (two modes) for the full two-phase pipeline.
 
 ## Reference files
 - The build model: `docs/10-REFERENCE-APP-MODEL.md`.
