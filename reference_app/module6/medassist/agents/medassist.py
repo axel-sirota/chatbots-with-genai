@@ -99,3 +99,26 @@ def build_chatbot(tools: list | None = None, specialists: list | None = None):
     base_tools = list(tools) if tools is not None else default_tools()
     base_tools.append(delegate_to_researcher_tool)
     return build_integrated_agent(tools=base_tools, specialists=specialists)
+
+
+def answer(question: str, context: str = "", agent=None) -> str:
+    """Answer one turn through the chatbot, delegating to the researcher only when the policy says so.
+
+    The chatbot checks should_delegate(question, context) FIRST (v6.2): a trivial or quick factual
+    question is answered DIRECTLY by the chatbot agent (no researcher, so simple chats stay fast); a
+    deep / current / open-ended question is sent to delegate_to_researcher, whose cited brief is woven
+    into the reply. agent is the chatbot (defaults to build_chatbot()); it is injected so the unit layer
+    mocks it (no live call).
+    """
+    from medassist.agents.delegate_policy import should_delegate
+
+    if should_delegate(question, context):
+        return delegate_to_researcher(question, context=context)
+
+    agent = agent if agent is not None else build_chatbot()
+    result = agent.invoke({"messages": [{"role": "user", "content": question}]})
+    messages = result.get("messages", []) if isinstance(result, dict) else []
+    if not messages:
+        return ""
+    last = messages[-1]
+    return last.get("content") if isinstance(last, dict) else getattr(last, "content", "")
