@@ -23,7 +23,9 @@ from __future__ import annotations
 from medassist.agent.graph import build_agent
 from medassist.agent import graph as graph_mod
 from medassist.agent.system_prompt import SYSTEM_PROMPT
+from medassist.agent import routing
 from medassist.guardrails import policy
+from medassist.observability import trace
 
 
 def remote_retrieve(query: str) -> str:
@@ -88,16 +90,29 @@ def run_medassist(user_message: str) -> str:
     (a diagnosis or jailbreak request is refused without ever reaching the model); check_output
     screens the reply before it is returned. Because every caller goes through run_medassist, the
     guardrails hold on every path.
+
+    Video 10: the whole turn runs inside ONE end-to-end trace (request_trace). Child spans record the
+    components that fired - input guardrail, source routing, the model/agent call, output guardrail -
+    so a run reads as one story. reset_traces() starts a fresh trace per request; get_trace_tree()
+    after the call returns the single tree.
     """
-    verdict_in = policy.check_input(user_message)
-    if not verdict_in.allowed:
-        return verdict_in.message
+    trace.reset_traces()
+    with trace.request_trace("request", question=user_message[:80]):
+        with trace.trace("guardrail_input"):
+            verdict_in = policy.check_input(user_message)
+        if not verdict_in.allowed:
+            return verdict_in.message
 
-    agent = build_medassist()
-    result = agent.invoke({"messages": [{"role": "user", "content": user_message}]})
-    answer = result["messages"][-1].content
+        with trace.trace("routing"):
+            source = routing.route_source(user_message)
 
-    verdict_out = policy.check_output(answer)
-    if not verdict_out.allowed:
-        return verdict_out.message
-    return answer
+        agent = build_medassist()
+        with trace.trace("model_call", source=source):
+            result = agent.invoke({"messages": [{"role": "user", "content": user_message}]})
+        answer = result["messages"][-1].content
+
+        with trace.trace("guardrail_output"):
+            verdict_out = policy.check_output(answer)
+        if not verdict_out.allowed:
+            return verdict_out.message
+        return answer
