@@ -44,7 +44,7 @@ class Settings:
 def get_settings() -> Settings:
     """Read settings from the environment.
 
-    The model id defaults to the course manifest model (gpt-4o-mini) and can be overridden with
+    The model id defaults to the Bedrock Claude 3.5 Haiku model and can be overridden with
     MEDASSIST_MODEL_ID. OPENAI_API_KEY and SERPER_API_KEY are read from the environment; they are
     allowed to be missing here (each caller raises a clear error when it actually needs one), so
     the package imports cleanly with no environment set.

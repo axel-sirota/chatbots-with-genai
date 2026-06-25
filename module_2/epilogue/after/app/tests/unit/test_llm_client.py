@@ -16,7 +16,7 @@ from medassist.llm import client
 def test_settings_default_is_litellm_string(monkeypatch):
     """V6.2: the default model id is a LiteLLM provider-prefixed string."""
     monkeypatch.delenv("MEDASSIST_MODEL_ID", raising=False)
-    assert get_settings().model_id == "openai/gpt-4o-mini"
+    assert get_settings().model_id == "bedrock/us.anthropic.claude-3-5-haiku-20241022-v1:0"
 
 
 def _mock_completion(text="ok"):
