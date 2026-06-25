@@ -13,6 +13,8 @@ from __future__ import annotations
 import gradio as gr
 
 from medassist.agent import medassist as medassist_agent
+from medassist.agents import medassist as chatbot_agent
+from medassist.agents.delegate_policy import should_delegate
 from medassist.eval import probes as probes_mod
 from medassist.eval import scorecard
 from medassist.guardrails import policy
@@ -22,20 +24,21 @@ from medassist.rag import local_upload
 
 
 def respond(message: str, history: list) -> str:
-    """Answer one chat turn through the full agent, with guardrails on both sides.
+    """Answer one chat turn through the two-agent chatbot, with guardrails on both sides.
 
-    Module 4: respond drives the ONE integrated agent (build_medassist via run_medassist), not the
-    scattered Module 3 paths. check_input screens the user message (refuse diagnosis/jailbreak), then
-    the integrated agent (web_search, the public semantic retrieve tool, the private retrieve_local
-    tool, utilities, the MedAssist persona) answers, then check_output screens the reply. Returns the
-    reply string (or a safe refusal). history is accepted for the Gradio signature; the agent carries
-    its own context.
+    Module 6: respond drives the conversational CHATBOT (agents.medassist.answer), which checks the
+    delegation policy and calls the RESEARCHER sub-agent only when the question needs a deep dig,
+    folding the cited brief into its reply; simple questions are answered directly by the chatbot so
+    they stay fast. check_input screens the user message (refuse diagnosis/jailbreak) before the
+    chatbot runs, then check_output screens the reply. The Gradio window is unchanged from Module 1;
+    the two-agent brain behind it is the only thing that grew. history is accepted for the Gradio
+    signature; the agent carries its own context.
     """
     verdict_in = policy.check_input(message)
     if not verdict_in.allowed:
         return verdict_in.message
 
-    answer = medassist_agent.run_medassist(message)
+    answer = chatbot_agent.answer(message)
 
     verdict_out = policy.check_output(answer)
     if not verdict_out.allowed:
@@ -84,6 +87,33 @@ def run_scorecard(baseline_fn=None, finished_fn=None) -> list[list[str]]:
     ]
 
 
+def run_two_agent_scorecard(single_fn=None, two_agent_fn=None, should_delegate_fn=None) -> list[list[str]]:
+    """Run the Module 6 deep+simple probes through the single agent and the two-agent setup (video 10).
+
+    single_fn is the Module 4 single agent baseline (defaults to medassist_agent.run_medassist);
+    two_agent_fn is the Module 6 chatbot+researcher (defaults to chatbot_agent.answer);
+    should_delegate_fn is the delegation policy (defaults to should_delegate). All are injected so a
+    test mocks them at the model boundary (no live calls). Returns rows
+    [kind, question, delegated?, decision-ok?, single-agent answer, two-agent answer] for the table:
+    deep questions should delegate and read stronger; simple ones should not delegate (stay fast).
+    """
+    single_fn = single_fn or medassist_agent.run_medassist
+    two_agent_fn = two_agent_fn or chatbot_agent.answer
+    should_delegate_fn = should_delegate_fn or should_delegate
+    rows = scorecard.score_two_agent(single_fn, two_agent_fn, should_delegate_fn)
+    return [
+        [
+            r.kind,
+            r.question,
+            "yes" if r.delegated else "no",
+            "ok" if r.delegated_ok else "MISMATCH",
+            r.single_answer,
+            r.two_agent_answer,
+        ]
+        for r in rows
+    ]
+
+
 # The MedAssist UI: the chat window, the local upload widget, and the Module 4 scorecard view.
 # gr.Blocks lets them sit together. Gradio 6 chat uses the OpenAI-style {role, content} format.
 with gr.Blocks(title="MedAssist") as demo:
@@ -111,6 +141,26 @@ with gr.Blocks(title="MedAssist") as demo:
             label="probe results",
         )
         score_btn.click(fn=run_scorecard, inputs=None, outputs=score_table)
+
+    with gr.Accordion("Two-agent scorecard: Module 4 single agent vs the chatbot + researcher", open=False):
+        gr.Markdown(
+            "Re-run the research-heavy (deep) and quick (simple) probes through the Module 4 single "
+            "agent and the Module 6 two-agent setup. Deep questions should DELEGATE to the researcher "
+            "and read stronger; simple questions should NOT delegate, so they stay fast."
+        )
+        two_btn = gr.Button("Run the two-agent scorecard")
+        two_table = gr.Dataframe(
+            headers=[
+                "kind",
+                "question",
+                "delegated?",
+                "decision ok?",
+                "Module 4 single agent",
+                "chatbot + researcher",
+            ],
+            label="two-agent probe results",
+        )
+        two_btn.click(fn=run_two_agent_scorecard, inputs=None, outputs=two_table)
 
 
 def main() -> None:

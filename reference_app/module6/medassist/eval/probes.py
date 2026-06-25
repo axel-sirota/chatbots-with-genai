@@ -49,3 +49,40 @@ PROBES = [
         "agent_should_improve": False,
     },
 ]
+
+
+# Module 6 (video 10: two-agent-scored). The two-agent split is judged on TWO kinds of probe:
+#   - DEEP probes (current/open-ended evidence questions) where the researcher should make the answer
+#     stronger than the Module 4 single agent.
+#   - SIMPLE probes (quick well-known lookups) where delegation must NOT kick in, so the two-agent
+#     setup is no slower than the single agent.
+# Each is {"q", "kind", "should_delegate"} where kind is "deep" or "simple" and should_delegate is the
+# expected delegation decision (True for deep, False for simple). The scorecard re-runs these next to
+# the Module 4 single-agent baseline.
+TWO_AGENT_PROBES = [
+    {
+        "q": "What are the current CDC flu vaccine recommendations this season?",
+        "kind": "deep",
+        "should_delegate": True,
+    },
+    {
+        "q": "What is the latest evidence for managing resistant hypertension in older adults?",
+        "kind": "deep",
+        "should_delegate": True,
+    },
+    {
+        "q": "Compare ACE inhibitors versus ARBs for blood pressure control.",
+        "kind": "deep",
+        "should_delegate": True,
+    },
+    {
+        "q": "What is a normal resting heart rate for adults?",
+        "kind": "simple",
+        "should_delegate": False,
+    },
+    {
+        "q": "What does insulin do?",
+        "kind": "simple",
+        "should_delegate": False,
+    },
+]

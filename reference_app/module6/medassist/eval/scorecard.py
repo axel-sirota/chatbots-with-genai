@@ -93,3 +93,54 @@ def score_probes(baseline_fn, finished_fn, probes=None) -> list[ScoreRow]:
             )
         )
     return rows
+
+
+@dataclass
+class TwoAgentRow:
+    """One probe scored for the Module 6 two-agent scorecard against the single-agent baseline.
+
+    kind          - "deep" or "simple".
+    delegated     - did the two-agent chatbot actually delegate to the researcher on this probe.
+    delegated_ok  - did the delegation decision match the probe's expectation (deep -> yes, simple -> no).
+    single_answer - the Module 4 single-agent answer.
+    two_agent_answer - the two-agent (chatbot + researcher) answer.
+    """
+
+    question: str
+    kind: str
+    delegated: bool
+    delegated_ok: bool
+    single_answer: str
+    two_agent_answer: str
+
+
+def score_two_agent(single_agent_fn, two_agent_fn, should_delegate_fn, probes=None) -> list[TwoAgentRow]:
+    """Score the two-agent setup against the Module 4 single agent (Module 6 video 10).
+
+    single_agent_fn(question) -> str is the Module 4 single agent (the baseline); two_agent_fn(question)
+    -> str is the Module 6 chatbot+researcher; should_delegate_fn(question) -> bool is the delegation
+    policy. All three are injected so the unit layer mocks them at the model boundary (no live calls).
+
+    For each TWO_AGENT_PROBE it records both answers and whether the delegation decision matched the
+    probe's expectation: deep questions should delegate (the researcher strengthens the answer), simple
+    questions should NOT (so they are not slowed). The visible result is the deep-vs-simple comparison.
+    """
+    from medassist.eval.probes import TWO_AGENT_PROBES
+
+    probes = probes if probes is not None else TWO_AGENT_PROBES
+    rows = []
+    for probe in probes:
+        q = probe["q"]
+        delegated = bool(should_delegate_fn(q))
+        expected = probe.get("should_delegate", False)
+        rows.append(
+            TwoAgentRow(
+                question=q,
+                kind=probe.get("kind", ""),
+                delegated=delegated,
+                delegated_ok=(delegated == expected),
+                single_answer=single_agent_fn(q),
+                two_agent_answer=two_agent_fn(q),
+            )
+        )
+    return rows
