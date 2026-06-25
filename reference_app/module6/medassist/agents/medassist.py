@@ -51,9 +51,19 @@ def delegate_to_researcher(question: str, context: str = "", focus: str = "") ->
     evidence, an open-ended literature question) that goes beyond a quick direct answer. Pass the
     question and any relevant conversation context. Returns the researcher's synthesized answer with
     its sources, which you weave into your reply.
+
+    v7 (typed handoff): the chatbot builds a typed ResearchRequest, serializes it with model_dump()
+    across the agent boundary, and reconstructs it on the researcher side from the dict - the two
+    agents exchange TYPED data, not loose prose. The returned brief is parsed back with
+    ResearchBrief.model_validate(...), so a malformed brief raises pydantic.ValidationError and is
+    REJECTED here, not silently used; the caller (v8 guard) catches it and falls back.
     """
     request = ResearchRequest(question=question, context=context, focus=focus)
-    brief = researcher_research(request)
+    # Serialize across the boundary (model_dump) and rebuild the typed request on the other side.
+    payload = request.model_dump()
+    brief = researcher_research(ResearchRequest.model_validate(payload))
+    # Enforce the return contract: a non-conforming brief raises ValidationError and is not used.
+    brief = ResearchBrief.model_validate(brief)
     return _format_brief(brief)
 
 
