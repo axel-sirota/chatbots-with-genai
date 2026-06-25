@@ -1,0 +1,8 @@
+flowchart LR
+    U["User message"] --> CI{"check_input:<br/>diagnosis or jailbreak?"}
+    CI -- "refuse" --> R["REFUSAL_MESSAGE<br/>returned to user"]
+    CI -- "allow" --> AG["graph.run_agent<br/>(the agent answers)"]
+    AG --> OUT["answer to user"]
+
+    note["Deterministic gate runs OUTSIDE the model, before it.<br/>The model never sees the unsafe message."]
+    CI -.-> note

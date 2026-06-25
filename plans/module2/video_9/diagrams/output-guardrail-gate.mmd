@@ -1,0 +1,14 @@
+flowchart LR
+    AG["graph.run_agent<br/>(agent answer)"] --> CO{"check_output:<br/>personalized diagnosis or dosing?"}
+    CO -- "refuse" --> R["REFUSAL_MESSAGE<br/>replaces the answer"]
+    CO -- "allow" --> OUT["answer returned to user"]
+
+    subgraph WRAP["defense in depth: both gates wrap the agent"]
+        direction LR
+        SP["SYSTEM_PROMPT<br/>(inner layer: helps, not guaranteed)"]
+        AG
+        CO
+    end
+
+    note["Clean inputs can still produce unsafe outputs,<br/>so we screen the reply too."]
+    CO -.-> note
