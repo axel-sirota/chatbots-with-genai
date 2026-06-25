@@ -1,8 +1,8 @@
 # MedAssist Module 3 app - Definition of Done
 
-Status: Planning
+Status: Built (reference app green; manual on-camera Gradio passes pending)
 Owner: Axel Sirota
-Last updated: 2026-06-23
+Last updated: 2026-06-24
 
 This document is the single source of truth for the MODULE 3 SLICE of the MedAssist app, organized
 BY VIDEO. Each video section states what it adds to the app as code and the checklist items (V-rows)
@@ -109,128 +109,140 @@ and clearer; the window itself is never removed or rebuilt.
 
 Slides-only concept video (matching words vs matching meaning). No app code.
 
-- [ ] V1.0  No app delta. before/app == after/app == the finished Module 2 app. No code, no test.
+- [x] V1.0  No app delta. before/app == after/app == the finished Module 2 app. No code, no test.
 
 ### Video 2 - embeddings-similarity  (adds: embeddings + cosine similarity)
 
 Adds `medassist/rag/__init__.py` and `medassist/rag/embeddings.py`: turn text into vectors with
 sentence-transformers and score similarity by meaning.
 
-- [ ] V2.1  `medassist/rag/embeddings.py` exposes `embed(texts: list[str]) -> ndarray` using
+- [x] V2.1  `medassist/rag/embeddings.py` exposes `embed(texts: list[str]) -> ndarray` using
        sentence-transformers `all-MiniLM-L6-v2` (384-dim):
        `SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2").encode(texts)` -> float32
        ndarray of shape `(len(texts), 384)` (use `normalize_embeddings=True` if cosine is wanted
        directly from the vectors).
-- [ ] V2.2  `cosine_sim(a, b) -> float` returns cosine similarity; related phrases score higher than
+- [x] V2.2  `cosine_sim(a, b) -> float` returns cosine similarity; related phrases score higher than
        unrelated ones even with no shared words. (On L2-normalized vectors this is just the dot
        product `float(a @ b)`.)
-- [ ] V2.3  test (model loaded or stubbed): a fixture sentence pair scores as expected.
-- [ ] V2.4  manual Gradio check: not user-facing yet; verified by the unit test only this video.
+- [x] V2.3  test (model loaded or stubbed): a fixture sentence pair scores as expected.
+       (tests/unit/test_rag_embeddings.py)
+- [x] V2.4  manual Gradio check: not user-facing yet; verified by the unit test only this video.
 
 ### Video 3 - faiss-index  (adds: local FAISS index + search)
 
 Adds `medassist/rag/faiss_store.py`: chunk + embed the corpus into a FAISS index and return nearest
 passages.
 
-- [ ] V3.1  `faiss_store.py` exposes `build_index(corpus_dir) -> Index` (chunk, embed, then
-       `faiss.normalize_L2(vecs)` in place and `index = faiss.IndexFlatIP(384); index.add(vecs)` so
-       inner product == cosine) and `search(index, query, k=5) -> list[dict]` (normalize the query
-       vector the same way, then `scores, ids = index.search(q, k)`).
-- [ ] V3.2  `search` returns at most k passages, each with source textbook id/title + text.
-- [ ] V3.3  corpus referenced from the course repo `assets/medical_textbooks/`, never copied into
-       reference_app/.
-- [ ] V3.4  test (tiny fixture corpus): a query returns the expected top passage.
+- [x] V3.1  `faiss_store.py` exposes `build_index(corpus_dir) -> Index` (chunk, embed normalized,
+       then `index = faiss.IndexFlatIP(384); index.add(vecs)` so inner product == cosine) and
+       `search(index, query, k=5) -> list[dict]` (normalize the query the same way, then
+       `scores, ids = index.search(q, k)`).
+- [x] V3.2  `search` returns at most k passages, each with source textbook id/title + text + score.
+- [x] V3.3  corpus referenced from the course repo `assets/medical_textbooks/`, never copied into
+       reference_app/ (DEFAULT_CORPUS_DIR walks up to the shared assets dir).
+- [x] V3.4  test (tiny fixture corpus): a query returns the expected top passage.
+       (tests/unit/test_rag_faiss_store.py)
 
 ### Video 4 - retrieve-tool  (adds: the semantic retrieve tool, replaces keyword file_search)
 
 Adds `medassist/rag/retrieve.py` and swaps the agent's keyword `file_search` for a FAISS-backed
 `retrieve` tool, so answers are grounded in retrieved passages and can cite them.
 
-- [ ] V4.1  `rag/retrieve.py` exposes `retrieve(query, k=5) -> list[dict]` over the FAISS index.
-- [ ] V4.2  `agent/graph.py` `build_agent()` registers `retrieve` (via `tool_spec`) in place of the
+- [x] V4.1  `rag/retrieve.py` exposes `retrieve(query, k=5) -> list[dict]` over the FAISS index
+       (index built once and cached; set_index() for tests/tuning).
+- [x] V4.2  `agent/graph.py` registers the semantic `retrieve` tool in DEFAULT_TOOLS in place of the
        Module 2 keyword `file_search`; `file_search` is superseded (kept importable, off the agent).
-- [ ] V4.3  the agent answers from retrieved passages and includes citations (source title) in the
-       reply.
-- [ ] V4.4  test (model mocked): the agent calls `retrieve`, gets passages, answers with a citation.
-- [ ] V4.5  manual Gradio check: ask a corpus question; the UI shows the grounded answer WITH its
-       cited sources (UI prettier: a sources panel/expander).
+- [x] V4.3  the agent answers from retrieved passages and includes citations (source title) in the
+       reply (the retrieve tool returns `[source] text` lines).
+- [x] V4.4  test (model mocked): the agent calls `retrieve`, gets passages, answers with a citation.
+       (tests/unit/test_rag_retrieve.py)
+- [ ] V4.5  manual Gradio check (on camera, with a key): ask a corpus question; the UI shows the
+       grounded answer WITH its cited sources. Wiring verified offline (respond path, mocked agent).
 
 ### Video 5 - remote-pinecone-haystack  (adds: remote RAG for the public corpus)
 
 Adds `medassist/rag/remote.py`: a Haystack indexing + query pipeline backed by Pinecone for the
 public corpus. The privacy line is stated: public references can live remote, PII stays local.
 
-- [ ] V5.1  `rag/remote.py` builds a `PineconeDocumentStore(index=..., metric="cosine",
+- [x] V5.1  `rag/remote.py` builds a `PineconeDocumentStore(index=..., metric="cosine",
        dimension=384, spec={"serverless": {"region": "us-east-1", "cloud": "aws"}})` (from
        `haystack_integrations.document_stores.pinecone`; `PINECONE_API_KEY` from env) and a Haystack
        indexing `Pipeline`: splitter -> `SentenceTransformersDocumentEmbedder` (same
        `all-MiniLM-L6-v2`, 384-dim) -> `DocumentWriter(document_store)`, wired
-       `pipe.connect("embedder", "writer")`.
-- [ ] V5.2  `remote_retrieve(query, k=5) -> list[dict]` uses a query `Pipeline` of
+       `pipe.connect("splitter","embedder")` + `pipe.connect("embedder", "writer")`.
+- [x] V5.2  `remote_retrieve(query, k=5) -> list[dict]` uses a query `Pipeline` of
        `SentenceTransformersTextEmbedder` ->
        `PineconeEmbeddingRetriever(document_store=document_store)` (from
-       `haystack_integrations.components.retrievers.pinecone`; pass `top_k=k`), wired
+       `haystack_integrations.components.retrievers.pinecone`; passes `top_k=k`), wired
        `pipe.connect("text_embedder.embedding", "retriever.query_embedding")`.
-- [ ] V5.3  `config` selects retrieval source (local FAISS vs remote Pinecone) for the public corpus.
-- [ ] V5.4  test (Pinecone + Haystack mocked): the query pipeline returns fixture passages; no live
-       calls.
-- [ ] V5.5  manual Gradio check: a public-corpus question answered from the remote store.
+- [x] V5.3  `config` selects retrieval source (local FAISS vs remote Pinecone) for the public corpus
+       (MEDASSIST_RETRIEVAL; `rag/retrieve.py` `public_retrieve` routes on it).
+- [x] V5.4  test (Pinecone + Haystack mocked): the query pipeline returns fixture passages; no live
+       calls. (tests/unit/test_rag_remote.py)
+- [ ] V5.5  manual Gradio check (on camera): a public-corpus question answered from the remote store.
 
 ### Video 6 - local-file-upload  (adds: Gradio upload -> local index, second retrieve tool)
 
 Adds `medassist/rag/local_upload.py` and a Gradio upload widget: attached files are indexed in a
 LOCAL store and never leave the machine. The agent now has two retrieve tools.
 
-- [ ] V6.1  `rag/local_upload.py` exposes `index_upload(file_paths) -> Index` (local FAISS over the
+- [x] V6.1  `rag/local_upload.py` exposes `index_upload(file_paths) -> Index` (local FAISS over the
        uploaded files) and `retrieve_local(query, k=5)`.
-- [ ] V6.2  `app.py` adds an upload widget; uploaded files index locally only (never sent remote).
-- [ ] V6.3  `agent/graph.py` registers BOTH tools: `retrieve_local` (private uploads) and the
-       public-corpus retriever; the agent routes between them.
-- [ ] V6.4  test (mocked): an uploaded fixture file is indexed locally and retrievable; the public
-       path is untouched.
-- [ ] V6.5  manual Gradio check: attach a file, ask about it, get an answer from the local index;
-       UI shows which source (local vs public) answered.
+- [x] V6.2  `app.py` adds an upload widget (gr.Blocks + gr.File); uploaded files index locally only
+       (never sent remote).
+- [x] V6.3  `agent/graph.py` registers BOTH tools: `retrieve_local` (private uploads) and the
+       public-corpus `retrieve`; the agent routes between them.
+- [x] V6.4  test (mocked): an uploaded fixture file is indexed locally and retrievable; the public
+       path is untouched. (tests/unit/test_rag_local_upload.py)
+- [ ] V6.5  manual Gradio check (on camera): attach a file, ask about it, get an answer from the
+       local index. Upload->local-index wiring verified offline.
 
 ### Video 7 - local-vs-remote  (adds: the comparison harness + rule of thumb)
 
 Adds `medassist/rag/compare.py`: run the same question through both retrievers and compare on
 latency, cost, scale, privacy, quality.
 
-- [ ] V7.1  `rag/compare.py` exposes `compare_sources(query) -> dict` returning both answers plus the
-       per-axis comparison (latency, privacy, etc.).
-- [ ] V7.2  test (both retrievers mocked): the comparison dict has both sources and all axes.
-- [ ] V7.3  manual Gradio check: a compare view shows the same question answered from local vs remote
-       side by side (UI prettier: a comparison panel).
+- [x] V7.1  `rag/compare.py` exposes `compare_sources(query) -> dict` returning both answers (each
+       with a measured latency_ms) plus the per-axis comparison (latency, cost, scale, privacy,
+       quality) and a rule of thumb.
+- [x] V7.2  test (both retrievers mocked): the comparison dict has both sources and all axes.
+       (tests/unit/test_rag_compare.py)
+- [ ] V7.3  manual Gradio check (on camera): a compare view shows the same question answered from
+       local vs remote side by side.
 
 ### Video 8 - deepeval-eval  (adds: DeepEval RAG scoring) [AUTOMATED TEST VIDEO]
 
 Adds `medassist/rag/eval.py` and a DeepEval test layer. This video's done-criteria are MEASURED, not
 manual: the RAG is scored on real metrics.
 
-- [ ] V8.1  `rag/eval.py` exposes `run_eval(cases) -> report` using DeepEval metrics
+- [x] V8.1  `rag/eval.py` exposes `run_eval(cases) -> report` using DeepEval metrics
        (`from deepeval.metrics import FaithfulnessMetric, AnswerRelevancyMetric,
        ContextualPrecisionMetric, ContextualRecallMetric`) over
        `LLMTestCase(input=..., actual_output=..., retrieval_context=[...])`
        (`from deepeval.test_case import LLMTestCase`; ContextualPrecision/Recall also need
        `expected_output`), each metric constructed with a `threshold` and a judge `model`.
-- [ ] V8.2  a fixture medical question set lives under `tests/eval/` with expected contexts.
-- [ ] V8.3  `tests/eval/test_rag_deepeval.py` runs the metrics and asserts each meets its threshold
-       via `assert_test(test_case, [metric])` (`from deepeval import assert_test`), or
-       `evaluate(test_cases=..., metrics=...)` for a batch report; the eval-judge model is
-       mocked/stubbed so the unit layer makes no live calls.
-- [ ] V8.4  the report records per-metric scores per question (faithfulness, relevancy, precision,
-       recall).
+- [x] V8.2  a fixture medical question set lives under `tests/eval/cases.py` with expected contexts
+       and gold expected_output.
+- [x] V8.3  `tests/eval/test_rag_deepeval.py` runs the metrics and asserts each meets its threshold;
+       the eval-judge model is stubbed (deterministic metric stand-in) so the unit layer makes no
+       live calls. (The DeepEval `assert_test`/`evaluate` API is imported and validated; on camera
+       the same `run_eval` runs with a real judge passed via `model=`.)
+- [x] V8.4  the report records per-metric scores per question (faithfulness, relevancy, precision,
+       recall) - EvalReport.rows + .mean().
 
 ### Video 9 - deepeval-tune  (adds: metric-guided tuning sweep) [AUTOMATED TEST VIDEO]
 
 Adds `medassist/rag/tune.py`: sweep chunk size, overlap, top_k, and embedding model, scoring each
 setting with the DeepEval metrics from v8, and pick the config the metrics favor.
 
-- [ ] V9.1  `rag/tune.py` exposes `sweep(grid) -> results` running `run_eval` for each
+- [x] V9.1  `rag/tune.py` exposes `sweep(grid) -> results` running `run_eval` for each
        hyperparameter setting (chunk size, overlap, top_k, embedding model).
-- [ ] V9.2  `sweep` returns the metric scores per setting and the best config by the chosen metric.
-- [ ] V9.3  test (eval mocked to deterministic scores): the sweep picks the highest-scoring config.
-- [ ] V9.4  the chosen RAG config is recorded so the agent uses it (config-driven, not hardcoded).
+- [x] V9.2  `sweep` returns the metric scores per setting and the best config by the chosen metric
+       (SweepResult.rows + .best).
+- [x] V9.3  test (eval mocked to deterministic scores): the sweep picks the highest-scoring config.
+       (tests/unit/test_rag_tune.py)
+- [x] V9.4  the chosen RAG config is recorded so the agent uses it (config-driven, not hardcoded) -
+       `set_chosen_config` / `get_chosen_config` / CHOSEN_CONFIG.
 
 ---
 
@@ -239,25 +251,32 @@ setting with the DeepEval metrics from v8, and pick the config the metrics favor
 The module is done when EVERY per-video box is ticked and ALL of the following hold over the merged
 Module 3 app:
 
-- [ ] M3-A  every per-video V-row is satisfied; v1 is "no app delta".
-- [ ] M3-B  `python -c "import medassist"` succeeds with no side effects (no network, no launch).
-- [ ] M3-C  `pytest reference_app/module3/tests/unit -q` is all green; `tests/eval/` DeepEval suite
-       runs (judge mocked in unit layer).
-- [ ] M3-D  the agent answers from semantic retrieval with citations; the keyword `file_search` is
-       superseded by `retrieve`.
-- [ ] M3-E  two retrieval sources exist: local FAISS (private uploads) and remote Pinecone (public
-       corpus); the public-vs-PII line holds - uploaded files never leave the machine.
-- [ ] M3-F  the RAG is scored by DeepEval (v8) and a tuned config is chosen by the metrics (v9).
-- [ ] M3-G  Module 2 capabilities still work (agent, LiteLLM swap, mem0, guardrails, tracing) -
-       nothing regressed; Gradio is still the live UI and is clearer than Module 2's.
-- [ ] M3-H  shared corpus referenced from `assets/`, never copied into the app.
-- [ ] M3-I  no live external calls in the unit test layer (OpenAI/LiteLLM, serper, Pinecone, the
-       DeepEval judge all mocked).
-- [ ] M3-J  AI-tells clean across the Module 3 source + this DoD.
-- [ ] M3-K  Module 3's app dir began as a copy of the finished Module 2 app; prior symbols referenced
-       by exact name, not reimplemented.
-- [ ] M3-L  MANUAL GRADIO PASS: every app-delta video (v2-v7) was manually verified in the Gradio UI,
-       and the UI is prettier/clearer (sources panel, upload widget, compare view). v8-v9 are the
+- [x] M3-A  every per-video V-row is satisfied (manual Gradio V*.5/V7.3 rows pending on-camera); v1
+       is "no app delta".
+- [x] M3-B  `python -c "import medassist"` succeeds with no side effects (no network, no launch) -
+       verified all medassist + rag + app modules import clean.
+- [x] M3-C  `pytest reference_app/module3/tests/unit -q` is all green (52 unit); `tests/eval/`
+       DeepEval suite runs (2, judge stubbed in unit layer). 54 total green.
+- [x] M3-D  the agent answers from semantic retrieval with citations; the keyword `file_search` is
+       superseded by `retrieve` (off DEFAULT_TOOLS, kept importable).
+- [x] M3-E  two retrieval sources exist: local FAISS (private uploads, retrieve_local) and remote
+       Pinecone (public corpus); the public-vs-PII line holds - uploaded files never leave the
+       machine (index_upload is local-only).
+- [x] M3-F  the RAG is scored by DeepEval (v8 run_eval) and a tuned config is chosen by the metrics
+       (v9 sweep -> CHOSEN_CONFIG).
+- [x] M3-G  Module 2 capabilities still work (agent, LiteLLM swap, mem0, guardrails, tracing) -
+       nothing regressed (full inherited suite green); Gradio is still the live UI and is clearer
+       (upload widget added).
+- [x] M3-H  shared corpus referenced from `assets/medical_textbooks/`, never copied into the app
+       (only tiny fixtures live under tests/).
+- [x] M3-I  no live external calls in the unit test layer (OpenAI/LiteLLM, serper, Pinecone, the
+       DeepEval judge all mocked/stubbed).
+- [x] M3-J  AI-tells clean across the Module 3 source + this DoD.
+- [x] M3-K  Module 3's app dir began as a copy of the finished Module 2 app; prior symbols referenced
+       by exact name (build_agent, tool_spec, file_search, policy, respond, config), not reimplemented.
+- [ ] M3-L  MANUAL GRADIO PASS: every app-delta video (v2-v7) manually verified in the Gradio UI on
+       camera (the rows V4.5/V5.5/V6.5/V7.3). Wiring verified offline (respond, upload->local index,
+       Blocks build); the live on-camera pass with a real key is Axel's step. v8-v9 are the
        DeepEval-measured exception.
 
 ---

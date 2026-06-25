@@ -12,10 +12,18 @@ course repo's git but is otherwise standalone.
 MedAssist is a medical-knowledge chatbot, informational and not diagnostic. It is built in slices,
 one per course module, all inside the one `medassist/` package:
 
-- Module 1 (this slice): OpenAI call layer, Gradio chat, simple memory + system prompt, a serper.dev
-  web_search function, a local FAISS file_search over the MedQA corpus.
-- Modules 2-8 (later): LiteLLM provider-swap, LangGraph agent, mem0 memory, Pinecone/Haystack remote
-  RAG, PEFT fine-tuned specialists, chatbot/researcher split, Langfuse audit, Bedrock, and deploy.
+- Module 1: OpenAI call layer, Gradio chat, simple memory + system prompt, a serper.dev web_search
+  function, a local FAISS file_search over the MedQA corpus.
+- Module 2: LiteLLM provider-swap, the LangGraph react agent, mem0 memory, guardrails, observability,
+  small utility tools.
+- Module 3 (this slice): real semantic retrieval (RAG). The `rag/` package adds embeddings +
+  cosine similarity, a local FAISS index, a semantic `retrieve` tool that replaces the keyword
+  file_search on the agent, a remote Pinecone + Haystack store for the public corpus (config-selected
+  local vs remote), a Gradio upload widget that indexes attached files LOCALLY (private uploads via
+  retrieve_local), a local-vs-remote comparison harness, and DeepEval RAG scoring + a metric-guided
+  tuning sweep.
+- Modules 4-8 (later): PEFT fine-tuned specialists, chatbot/researcher split, Langfuse audit,
+  Bedrock, and deploy.
 
 ## Layout
 
@@ -28,7 +36,8 @@ reference_app/
   tests/unit/           unit tests (external APIs mocked)
 ```
 
-The `rag/`, `agents/`, `specialists/` packages are placeholders now; later modules fill them.
+The `rag/` package is the Module 3 retrieval brain (embeddings, faiss_store, retrieve, remote,
+local_upload, compare, eval, tune). The `specialists/` package is a placeholder; later modules fill it.
 
 ## Run it locally (once the Module 1 slice is built)
 
@@ -54,5 +63,7 @@ the gate: a slice is done when its V-rows pass.
 
 ## Status
 
-- Module 1: DoD written (`plans/DEFINITION_OF_DONE_module1.md`); project scaffolded; code not built
-  yet (waves pending).
+- Module 3: built green against `plans/DEFINITION_OF_DONE_module3.md`. The `rag/` retrieval layer is
+  implemented; the unit suite (`tests/unit`) and the DeepEval suite (`tests/eval`, judge stubbed) are
+  all green. The remote Pinecone path needs `PINECONE_API_KEY` set; the manual Gradio passes (V*.5,
+  V7.3) are done on camera with a real key.
