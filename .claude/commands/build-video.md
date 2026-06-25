@@ -329,14 +329,22 @@ Keep these true; they are the cross-video invariants the validator enforces.
 
 ## Slides build (before/slides)
 
-(Applies only when this video declares `slides` in its `sub_folders`.)
+(Applies only when this video declares `slides` in its `sub_folders` - i.e. a theoretical/concept
+video, or a slide-only opening demo.)
 
-- Build `before/slides/` only - the HTML concept deck for this video. Slides are BEFORE-only;
-  there is NEVER an `after/slides/`.
+- **DELEGATE to `/build-slides <N> <K>`.** Do NOT hand-author the deck HTML. The `/build-slides`
+  skill builds the Dometrain-themed, offline Reveal.js concept deck (vendored Reveal, embedded
+  diagram PNGs, the five brand layouts) into `before/slides/`. This fires automatically for any
+  video that declares `slides`.
+- Build `before/slides/` only - slides are BEFORE-only; there is NEVER an `after/slides/`.
 - Slides are teaching material the instructor presents, not something the learner fills in - so
   there are no `# None` placeholders in slides.
-- Authored with normal Write/Edit. Same AI-tells rule: plain ASCII, no em/en dashes, no bare
-  `---` separators, no Unicode multiplication sign. Emojis in headers are fine.
+- Diagrams in slides are pre-rendered to PNG by the skill (via mmdc); they are NOT live mermaid
+  (live mermaid clips node labels). Diagram `.mmd` sources follow the repo convention at
+  `plans/module<N>/video_<K>/diagrams/<slug>.mmd` (built by `/build-diagrams`).
+- Same AI-tells rule applies to all slide text: plain ASCII, no em/en dashes, no bare `---`
+  separators, no Unicode multiplication sign. Emojis in headers are fine.
+- See `.claude/skills/build-slides/skill.md` for the outline JSON shape and the build/verify steps.
 
 ---
 
