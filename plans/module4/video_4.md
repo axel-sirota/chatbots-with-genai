@@ -532,8 +532,8 @@ set; `default_tools()` now returns it, so `build_medassist()` selects reliably.
 Production take-homes:
 - Treat the description as a CONTRACT and write it for the MODEL, not for a human reader. Spell out the
   trigger condition and, just as importantly, when NOT to use the tool. Negative boundaries that name
-  the sibling tool cut false positives sharply; "unlike X, this one..." phrasing is a smell only when
-  the tools should not overlap at all.
+  the sibling tool cut false positives sharply; explicit "use this when X; use <other tool> when Y"
+  disambiguation is the single most reliable description pattern.
 - Put argument descriptions on an explicit `args_schema` Pydantic model with `Field(description=...)`.
   create_react_agent can drop docstring-only ARGUMENT descriptions (langchain-ai issue #31070); the
   args_schema is the robust, machine-parsed path that reaches the model.
@@ -542,9 +542,11 @@ Production take-homes:
 - Regression-test selection with a small, fixed probe set of (question -> expected tool) and a
   DETERMINISTIC tool-correctness check (no LLM judge needed - you assert the chosen tool name). Because
   model output is nondeterministic, a one-off "it worked once" is not evidence; a probe set is.
-- Watch the per-turn token cost: every tool's schema sits in the prompt on EVERY turn (roughly a
-  thousand tokens per tool for rich schemas), so keep descriptions tight and the catalogue small.
-  Keeping the tools array STABLE across a conversation also preserves the provider's prompt cache.
+- Watch the per-turn token cost: every tool's schema sits in the prompt on EVERY turn, so keep
+  descriptions tight and the catalogue small. Keeping the tools array STABLE across a conversation also
+  preserves the provider's prompt cache (cached prefixes are billed at a fraction of the input rate).
+- Tool selection degrades sharply as the catalogue grows past a few dozen overlapping tools; fewer,
+  well-named, non-overlapping tools beat a large pile of look-alikes.
 
 Next video: the descriptions tell the model what each tool IS, but MedAssist's overall instructions
 (persona, scope, when to use each tool, refusal rules) are still scattered fragments. We merge them
@@ -575,34 +577,41 @@ descriptions we sharpened here.
 # RESEARCH VALIDATED (June 2026)
 
 1. https://reference.langchain.com/python/langgraph.prebuilt/chat_agent_executor/create_react_agent -
-   create_react_agent selects tools from the list it is passed; the model reads each tool's name and
-   description, and you should pass docstrings so the model understands each function. Confirms the
-   selection mechanic and the "the model reads name + description" framing for the diagram.
+   create_react_agent builds an agent that calls tools from the list it is passed; the model reads each
+   tool's name and description to choose. Confirms the selection mechanic and the "the model reads name
+   + description" framing for the diagram. (Verified via kryla wsk; the reference also notes
+   create_react_agent is now deprecated in favor of create_agent - we keep create_react_agent to match
+   the built Module 3 build_agent and add no new library.)
 2. https://github.com/langchain-ai/langchain/issues/31070 - the default react agent from
    create_react_agent LOSES tool ARGUMENT descriptions when they live only in the docstring; declaring
    an explicit args_schema Pydantic model with Field(description=...) is the fix. Justifies the
    args_schema-vs-docstring nuance and the take-home, exactly as the built agent_tools.py does.
-3. https://pypi.org/project/langchain-core/ - current stable (June 2026) is langchain-core 1.4.8
-   (released 2026-06-18); langgraph 1.2.6; both require pydantic 2 with full user-side support. Pins
-   the install cell; no new library is needed for this wiring video.
+3. https://pypistats.org/packages/langchain-core - current stable (June 2026) is langchain-core 1.4.8;
+   requires pydantic 2. https://pypistats.org/packages/langgraph - langgraph 1.2.6 (requires
+   langchain-core, langgraph-prebuilt, pydantic). Pins the install cell; no new library is needed for
+   this wiring video.
 4. https://www.anthropic.com/engineering/writing-tools-for-agents - write tool descriptions for the
-   AGENT, not for other engineers; each tool needs a clear, distinct purpose; use clear names and
-   namespacing. Supports the "description is a contract, write it for the model" and naming take-homes.
-5. https://labs.adaline.ai/p/ai-agent-tool-calling-failures - the most reliable descriptions explain
-   when NOT to use a tool; a disambiguation sentence "Use this when X; use <other tool> when Y" makes
-   the boundary explicit; a bad description is "Search the web for information." Justifies the
-   positive-trigger + negative-boundary pattern and the felt-pain framing.
-6. https://arxiv.org/html/2602.20426 - when tool descriptions overlap the model resolves the ambiguity
-   arbitrarily, while single, non-overlapping trigger conditions succeed consistently; rewriting
-   descriptions yields measurable before/after gains in selection accuracy. Justifies the v4 test's
-   "previously-misrouted case now routes right" and the no-new-router approach.
-7. https://github.com/modelcontextprotocol/modelcontextprotocol/issues/2808 - tool schemas cost roughly
-   a thousand tokens per tool, consumed in the prompt every session/turn. Supports the per-turn
-   token-cost take-home and "keep descriptions tight, catalogue small."
-8. https://arxiv.org/html/2602.14878v1 - a tool description is a strict functional contract; keeping the
-   tools array stable preserves the provider's prompt cache (re-sorting or mid-conversation changes
-   invalidate it). Supports the "contract" framing and the stable-array caching take-home.
-9. https://www.confident-ai.com/blog/llm-agent-evaluation-complete-guide - tool-selection accuracy is
-   best tracked with a deterministic Tool-Correctness check (no LLM judge: assert the chosen tool name)
-   over a fixed probe set, because LLM output is nondeterministic. Supports the regression-probe
+   AGENT, not for other engineers; pick names that reflect natural task subdivisions and keep the tool
+   set small so the model can disambiguate. Supports the "description is a contract, write it for the
+   model" and naming take-homes.
+5. https://arxiv.org/abs/2410.13616 - "Learning to Rewrite Tool Descriptions for Reliable LLM-Agent
+   Tool Use": agent performance depends on the quality of the tool interfaces it consumes; rewriting
+   tool descriptions to explicitly state when to use a tool versus another, and when NOT to use it,
+   improves selection reliability measurably. Justifies the positive-trigger + negative-boundary
+   pattern, the "previously-misrouted case now routes right" test design, and the no-new-router approach.
+6. https://machinelearningmastery.com/ai-agent-tool-design-what-works-and-what-doesnt/ - tool
+   descriptions are model-facing documentation that must do two things: explain when to use the tool
+   and explain when NOT to use it. Reinforces the disambiguating-description pattern and the felt-pain
+   framing.
+7. https://www.confident-ai.com/blog/llm-agent-evaluation-metrics-in-2026 - tool-selection quality is
+   tracked with a deterministic Tool Correctness check that compares the tools actually called against
+   the tools expected (asserts the chosen tool name; no LLM judge). Supports the regression-probe
    take-home and the v4.2 test design.
+8. https://deepeval.com/docs/metrics-tool-correctness - the Tool Correctness metric assesses an agent's
+   tool-calling by comparing whether every expected tool was actually used, matching on tool name (and
+   optionally parameters). Confirms the deterministic, name-based tool-correctness check the unit test
+   uses.
+9. https://crosscheck.cloud/blog/llm-prompt-caching - every tool schema sits in the prompt on each turn;
+   keeping the prompt prefix (including the tools array) stable lets the provider serve cached input
+   tokens at roughly a tenth of the standard rate. Supports the per-turn token-cost and stable-array
+   prompt-caching take-homes.
