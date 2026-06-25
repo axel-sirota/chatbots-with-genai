@@ -1,5 +1,11 @@
-# MedAssist Module 6.5 reference app - resolved deps (built into the shared ~/.venv/ai-global,
-# CPython 3.12.12 arm64, via uv). Versions confirmed working together 2026-06-24.
+# MedAssist Module 7 reference app - the PINNED runtime deps the Hugging Face Space build installs.
+# Every line is an EXACT pin (==) so the Space build is reproducible (V2.2 / V2.4). This is the same
+# resolved set that runs in the shared ~/.venv/ai-global (CPython 3.12.12 arm64, via uv); versions
+# confirmed working together 2026-06-24.
+# Module 7 DEPLOYS the existing app; it adds NO new runtime library to the bot's brain - the deploy
+# layer (app.py entry, README frontmatter, Dockerfile) needs nothing beyond gradio, which is already
+# pinned below. huggingface-hub (used only to manage the Space programmatically, never at request
+# time) is also already present.
 # Module 6.5 = Module 6 deps PLUS langfuse (the compliance-grade audit trail across both agents).
 # Module 6 added the two-agent (chatbot + researcher) layer over Module 5's fine-tuning stack.
 
