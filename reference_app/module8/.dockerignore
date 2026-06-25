@@ -1,0 +1,35 @@
+# .dockerignore - keep the ECS image small and reproducible (Module 8, video 2).
+#
+# The build context should carry ONLY the app code and the pinned requirements. Everything below is
+# either runtime junk, large data, local-only tooling, or infra/test files that have no place in the
+# running container. A lean context also makes `docker build` faster and the image layers cacheable.
+
+# Python runtime artifacts
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.deepeval/
+.ipynb_checkpoints/
+
+# Virtualenvs and local env files (secrets come from Secrets Manager on ECS, never the image)
+.venv/
+venv/
+.env
+.env.*
+
+# Large shared data - referenced from assets/, mounted or rebuilt on start, never baked into the image
+assets/
+*.faiss
+*.index
+
+# Infra, tests, docs, and plans - not part of the running container
+terraform/
+deploy/
+tests/
+plans/
+*.md
+.git/
+.gitignore
+.DS_Store
