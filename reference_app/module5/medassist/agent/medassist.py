@@ -59,6 +59,65 @@ def default_tools() -> list:
     return agent_tools.agent_tools()
 
 
+def specialist_tools(
+    summarizer_dir: str, classifier_dir: str, classifier_labels: list | None = None
+) -> list:
+    """The Module 5 fine-tuned specialists as agent tools, filling the Module 4 optional slots.
+
+    Returns two structured @tool functions registered by EXACT name - `summarize` and `classify` -
+    that wrap the trained LoRA specialists (specialists.summarizer.summarize and
+    specialists.classifier.classify). These are passed to build_medassist(specialists=...) so the
+    integrated agent can DELEGATE: call classify to tag/route a question and summarize to condense
+    retrieved passages before answering. classify also surfaces whether the question touches a
+    sensitive topic so the answer can carry an extra-care note (V9.2).
+
+    The adapter dirs point at the saved LoRA artifacts from v4 / v7. The labels are the classifier's
+    label set (defaults to the data_clf.LABELS routing set). The specialists are imported lazily so
+    importing this package never loads transformers/peft.
+    """
+    from langchain_core.tools import tool
+    from pydantic import BaseModel, Field
+
+    from medassist.specialists import classifier as classifier_mod
+    from medassist.specialists import summarizer as summarizer_mod
+    from medassist.specialists.data_clf import LABELS as DEFAULT_CLF_LABELS
+
+    labels = list(classifier_labels) if classifier_labels is not None else list(DEFAULT_CLF_LABELS)
+    # Topics that warrant an extra-care note when the classifier routes to them. The "web" / current
+    # bucket (recalls, outbreaks, latest guidance) is the sensitive one here; extend as labels grow.
+    sensitive_labels = {"web"}
+
+    class _SummarizeArgs(BaseModel):
+        text: str = Field(description="The retrieved medical passage(s) to condense before answering.")
+
+    class _ClassifyArgs(BaseModel):
+        text: str = Field(description="The user's medical question to tag / route.")
+
+    @tool("summarize", args_schema=_SummarizeArgs)
+    def summarize(text: str) -> str:
+        """Condense a retrieved medical passage into a short, faithful summary before answering.
+
+        Use this AFTER retrieving passages, to shorten long context into the key facts the answer
+        needs. It is the fine-tuned LoRA summarizer, faster and cheaper than asking the general model
+        to summarize.
+        """
+        return summarizer_mod.summarize(text, summarizer_dir)
+
+    @tool("classify", args_schema=_ClassifyArgs)
+    def classify(text: str) -> str:
+        """Tag a medical question with its retrieval source (local / remote / web) and a care flag.
+
+        Use this FIRST to decide where to look and whether the topic is sensitive. Returns the label
+        plus a confidence and, when the topic is sensitive, an extra-care note for the answer. It is
+        the fine-tuned LoRA classifier, faster and cheaper than asking the general model to route.
+        """
+        label, confidence = classifier_mod.classify(text, classifier_dir, labels)
+        note = " [extra-care: sensitive/current topic]" if label in sensitive_labels else ""
+        return f"label={label} confidence={confidence:.2f}{note}"
+
+    return [summarize, classify]
+
+
 def build_medassist(tools: list | None = None, specialists: list | None = None):
     """Build THE one integrated MedAssist agent with the full tool set.
 
