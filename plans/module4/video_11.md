@@ -5,160 +5,210 @@ slug: cost-latency-budget
 
 ## Context
 
-By the start of this video the integrated MedAssist agent is complete and observable, but blind to
-what it spends. From video 2 there is ONE entry point, `agent/medassist.py` `build_medassist()`,
-driven through `run_medassist(user_message)` (the single answer contract `app.py` `respond()` calls).
-From videos 3 to 9 that one agent carries the full tool set (`web_search`, `retrieve`,
-`remote_retrieve`, the utilities, optional specialist slots), the one `agent/system_prompt.py`
-`SYSTEM_PROMPT`, the grounding/citation policy (`agent/policy.py` `grounding_policy`), source routing
-(`agent/routing.py` `route_source`), PII-safe memory (`memory/pii_filter.py` `safe_to_remember`), and
-whole-flow guardrails (`guardrails/policy.py` `check_input`/`check_output`). From video 10 the whole
-turn already runs inside ONE end-to-end trace: `observability/trace.py` `request_trace`/`trace`/
-`reset_traces`/`get_trace_tree`, where each `Span` carries `latency_s`, an `info` dict, and nested
-`children`, so a request reads as one story of what fired and in what order.
+At the start of this video MedAssist is the ONE integrated agent built across Module 4. Every turn
+flows through a single entry point, `medassist/agent/medassist.py` `run_medassist(user_message)`,
+which: resets tracing, opens ONE end-to-end trace `with trace.request_trace("request", ...)` (video
+10), screens the message with `guardrails/policy.py` `check_input` inside a `guardrail_input` span
+(video 9), routes the question with `agent/routing.py` `route_source` inside a `routing` span (video
+7), builds the one agent with `build_medassist()` (the full tool set from `tools/agent_tools.py`, the
+one `agent/system_prompt.py` `SYSTEM_PROMPT`, the grounding policy, PII-safe memory), invokes it
+inside a `model_call` span, then screens the reply with `check_output` inside a `guardrail_output`
+span. Observability already records ONE trace TREE per request: `medassist/observability/trace.py`
+gives each `Span` a `children` list, keeps a module-level `_STACK` of open spans so each `trace`
+nests under the span on top (or becomes a root), `request_trace("request")` opens the one root, and
+`get_trace_tree()` returns it. Each span carries its own `latency_s` (set in `trace.__exit__` from
+`time.perf_counter()`). The Gradio chat window from Module 1 is still the live front end.
 
-The gap this video closes: that one trace shows the SHAPE of a request but puts no number on what it
-COST or how LONG it took end to end, and sets no ceiling. An integrated agent can call the model and
-several tools per question, so it can quietly get slow and expensive without anyone noticing until the
-bill arrives. The key insight the learner leaves with: you do not hand-derive cost from token math.
-LiteLLM already returns the true per-call cost (`response._hidden_params["response_cost"]`, with
-`litellm.completion_cost(completion_response=...)` as the fallback) and the token `usage`
-(`prompt_tokens` / `completion_tokens` / `total_tokens`); LATENCY is the one thing you measure
-yourself, with `time.perf_counter()` around the turn. You read those true numbers, accumulate them per
-request, and set per-request caps (cost, calls, latency) that halt gracefully BEFORE the next call so
-the finished system stays affordable and responsive.
+The felt problem: the trace now shows each step's LATENCY, but nothing watches the BILL or the
+CLOCK while the turn runs, and nothing STOPS a turn that runs away. A react agent (LangGraph
+`create_react_agent`) can call the model and several tools in a loop; LangGraph's own default cap is
+`recursion_limit=25`, and when it is hit it raises `GraphRecursionError` with the turn already
+expensive and the user already waiting. Cost is the same story: the agent that retrieves, web
+searches, and calls the model three times in one turn can quietly cost ten times a one-shot answer,
+and the practitioner literature is blunt that runaway agent loops are the main driver of surprise
+LLM bills, so you set a budget limit in code before costs spiral rather than discovering it on the
+invoice. MedAssist has no per-request budget: no dollar cap, no call cap, no wall-clock cap, and no
+graceful stop. It records what a turn cost AFTER the fact (latency in the trace) but never reads the
+cost, never sums it, and never halts before the next expensive call.
+
+The key insight the learner leaves with: a budget is a GUARD you carry through the turn, not a number
+you read at the end. You configure caps (max dollars, max calls, max wall-clock seconds), and BEFORE
+each model call you ask "am I over budget?"; if yes you stop gracefully instead of spending more. The
+two numbers the guard tracks come from two different places, and that distinction is the whole
+lesson: COST and TOKENS are NOT hand-derived from token math - LiteLLM already returns them. Every
+LiteLLM `completion()` response carries `response._hidden_params["response_cost"]` (a per-call dollar
+cost) and an OpenAI-compatible `usage` object with `prompt_tokens` / `completion_tokens` /
+`total_tokens`; `litellm.completion_cost(completion_response=response)` and
+`litellm.token_counter(model=..., messages=...)` are the fallbacks. LATENCY, by contrast, IS
+hand-rolled with `time.perf_counter()` (the highest-resolution wall clock, the right tool for
+measuring elapsed time), because no library knows your wall-clock budget. We add a `budget_guard`
+context manager to MedAssist that reads cost and tokens FROM LiteLLM, times the request with
+`perf_counter`, checks the caps before each call, and produces a `BudgetReport` (dollars, tokens,
+latency, calls) the trace or a Gradio panel can show. No new library.
 
 **Coordination with Video 10**: `before/app/` of this video is byte-for-byte equal to video 10's
-`after/app/`. That state is: the one entry point `agent/medassist.py` `build_medassist`/`run_medassist`
-with guardrails wrapping every path; `agent/system_prompt.py` `SYSTEM_PROMPT`; `agent/policy.py`
-`grounding_policy`; `agent/routing.py` `route_source`; `memory/pii_filter.py` `safe_to_remember`;
-`guardrails/policy.py` `check_input`/`check_output`; and the end-to-end tracing in
-`observability/trace.py` (`Span` with `latency_s`/`info`/`children`, `request_trace`, `trace`,
-`reset_traces`, `get_trace_tree`). This video ADDS a new module `agent/budget.py`; it reuses the
-LiteLLM cost/usage data and the `time.perf_counter` pattern already seen in `trace.py`. None of the
-prior modules change. `app_artifact_in` of this video equals `app_artifact_out` of video 10.
+`after/app/` (the integrated agent whose `run_medassist` opens one end-to-end trace tree, with each
+span recording its own `latency_s` via `perf_counter`). This video does not change tracing, routing,
+tools, the system prompt, memory, or guardrails; it ADDS a cost/latency budget. So `app_artifact_in`
+of video 11 equals `app_artifact_out` of video 10: `run_medassist` wrapped in `request_trace`, plus
+the nested `observability/trace.py` (`Span.children`, `_STACK`, `request_trace`, `get_trace_tree`).
+The budget reads the same `perf_counter` latency the trace already uses, so cost/latency becomes a
+property of the one end-to-end trace, not a separate measurement.
 
-**Coordination with Video 12**: this video hands forward `agent/budget.py` with `budget_guard`,
-`BudgetConfig`, and `BudgetReport` (the per-request cost/latency surface plus its caps). Video 12
-(finished-medassist-scored) runs the full probe set in Gradio against the Module 1 baseline; it adds
-`eval/probes.py` and the scorecard view in `app.py`. It does not change `budget.py`; the budget report
-is one of the things the finished, scored agent can now show per request.
+**Coordination with Video 12**: this video hands forward `agent/budget.py` `budget_guard` /
+`BudgetConfig` / `BudgetReport`, so the integrated agent stays affordable and responsive. Video 12
+(finished-medassist-scored) runs the full probe set against the Module 1 baseline in Gradio; the
+budget guard means the scorecard run cannot blow up on one runaway probe, and the per-request
+cost/latency report is part of what the finished MedAssist demonstrates next to the baseline.
 
 **Key decisions:**
 - **Environment**: local + Google Colab (Bedrock only in the epilogue/deploy work).
-- **LLM**: OpenAI `gpt-4o-mini` via LiteLLM (inherited). This video reads LiteLLM's cost and token
-  accounting; the notebook MOCKS LiteLLM responses (fake objects with `_hidden_params` and `usage`) so
-  it is deterministic and needs no live key, no network, and no spend.
-- **Library choices**: this video adds NO new library. Cost and tokens come from LiteLLM (already
-  pinned in Module 2); LATENCY uses Python's stdlib `time.perf_counter`. (Step 2 web-validation,
-  June 2026, confirmed: cost/tokens are NOT hand-rolled; LiteLLM exposes `response_cost` plus
-  `completion_cost`/`token_counter` and the `usage` object.)
-- **Dataset / source choices**: none. The notebook uses a couple of fake LiteLLM-style response
-  objects so the focus stays on the accounting and the caps, not the corpus.
-- **App artifact**: carried IN = `agent/medassist.py` `run_medassist`, `observability/trace.py`
-  `request_trace`/`trace`/`Span` (the end-to-end trace the budget numbers attach to). Produced OUT =
-  `agent/budget.py` `budget_guard` (context manager) plus `BudgetConfig` (the caps) and `BudgetReport`
-  (cost, tokens, latency, calls, capped, cap_reason).
+- **LLM**: OpenAI `gpt-4o-mini` (per manifest), routed through LiteLLM inside the agent. The budget
+  mechanic reads cost/tokens from LiteLLM-shaped response objects; in the notebook those are mocked
+  (a `SimpleNamespace` with `_hidden_params={"response_cost": ...}` and a `usage` object) so the
+  demos are deterministic and offline. On camera the integrated app uses the real model; the unit
+  layer mocks the response so there are no live calls.
+- **Library choices**: NO new dependency. Cost and tokens come from LiteLLM, already in the stack
+  since Module 2 (`response._hidden_params["response_cost"]`, the `usage` object, with
+  `litellm.completion_cost` / `litellm.token_counter` as fallbacks). Latency is the Python standard
+  library only (`time.perf_counter`). The guard itself is `dataclasses` + a context manager. The
+  install line keeps `litellm` + `langgraph` already present, unpinned by design.
+- **Dataset / source choices**: none new. The corpus stays referenced from repo-root
+  `assets/medical_textbooks/` (gitignored); this video adds no data.
+- **App artifact**: carried IN = `agent/medassist.py` `run_medassist` (wrapped in `request_trace`,
+  video 10) + `observability/trace.py` nested tracer (`Span.children`, `_STACK`, `request_trace`,
+  `get_trace_tree`, each span timed with `perf_counter`); produced OUT = `agent/budget.py` exposing
+  `BudgetConfig` (max_cost_usd / max_calls / max_latency_s caps), `BudgetReport` (cost_usd,
+  prompt_tokens, completion_tokens, total_tokens, latency_s, calls, capped, cap_reason), the
+  `budget_guard` context manager (`record_call(response)` reads LiteLLM cost+usage,
+  `over_budget() -> (bool, reason)` checks the caps, `cap(reason)` marks a halt, `report()` returns
+  the `BudgetReport`), and module-level `_cost_from_response` / `_usage_from_response` helpers; plus
+  `tests/unit/test_budget.py`.
 - **Diagram index**:
-  - Concept A (where time and tokens go, and reading the true cost from LiteLLM):
-    - Diagram slug: `cost-token-waterfall.mmd`
-    - Diagram path: `plans/module4/video_11/diagrams/cost-token-waterfall.mmd`
-    - Description: A request waterfall showing where latency and tokens go in one MedAssist turn, top
-      to bottom: input guardrail (fast, no tokens), source routing (fast, no model tokens), retrieval
-      / tool calls (variable latency, on the critical path), the model call (the dominant latency and
-      where prompt_tokens + completion_tokens are spent, output tokens costing several times input),
-      output guardrail (fast). Beside the model-call row, a callout: cost is NOT hand-derived; it is
-      read from LiteLLM as `response._hidden_params["response_cost"]` with
-      `litellm.completion_cost(completion_response=...)` as the fallback, and tokens from the response
-      `usage` (prompt_tokens / completion_tokens / total_tokens). A side note: latency is the one
-      number you measure yourself, with `time.perf_counter()` around the whole turn.
-  - Concept B (a per-request budget guard with caps that halt gracefully):
-    - Diagram slug: `budget-guard.mmd`
-    - Diagram path: `plans/module4/video_11/diagrams/budget-guard.mmd`
-    - Description: A loop diagram of one request inside `budget_guard`. ENTER starts the
-      `time.perf_counter` clock. Before each model/tool call a decision gate `over_budget()` checks the
-      three caps from `BudgetConfig` (max_calls, max_cost_usd, max_latency_s); if any is reached, the
-      flow takes the STOP branch to `cap(reason)` (graceful halt, recorded in `BudgetReport`) instead
-      of making another call. If under budget, the call runs and `record_call(response)` adds the
-      LiteLLM cost + token usage to the running totals; the loop repeats. EXIT stamps the final
-      latency. `report()` emits the `BudgetReport` (cost_usd, tokens, latency_s, calls, capped,
-      cap_reason) for the trace or a UI panel.
+  - Concept A (cost/tokens come FROM LiteLLM, latency is hand-rolled): `cost-tokens-latency-sources.mmd`
+    - Diagram slug: `cost-tokens-latency-sources.mmd`
+    - Diagram path: `plans/module4/video_11/diagrams/cost-tokens-latency-sources.mmd`
+    - Description: a sourcing diagram showing where each budget number comes from. A central
+      `BudgetReport` box (cost_usd, prompt/completion/total tokens, latency_s, calls). On the LEFT, a
+      `LiteLLM completion() response` box with two outputs feeding the report: `_hidden_params
+      ["response_cost"]` -> cost_usd (with a dashed fallback arrow `litellm.completion_cost
+      (completion_response=...)`), and `usage` object (`prompt_tokens`, `completion_tokens`,
+      `total_tokens`) -> the token fields. On the RIGHT, a `time.perf_counter()` clock box with an
+      arrow `end - start` -> latency_s, labeled "hand-rolled (no library knows your wall-clock
+      budget)". A caption: "cost + tokens are READ from LiteLLM, never derived from token math;
+      latency is the only number we measure ourselves". Teaching point: two numbers, two sources -
+      do not reinvent what LiteLLM already returns.
+  - Concept B (the budget guard: check caps BEFORE each call, stop gracefully): `budget-guard-loop.mmd`
+    - Diagram slug: `budget-guard-loop.mmd`
+    - Diagram path: `plans/module4/video_11/diagrams/budget-guard-loop.mmd`
+    - Description: a flowchart of one turn under `budget_guard`. Enter the `with budget_guard
+      (BudgetConfig(max_cost_usd, max_calls, max_latency_s)):` block, which starts the `perf_counter`
+      clock. A loop: a decision diamond `over_budget()?` reading three caps (calls >= max_calls,
+      cost >= max_cost_usd, elapsed >= max_latency_s). If NO -> make the model call ->
+      `record_call(response)` adds the LiteLLM cost + token usage -> back to the diamond. If YES ->
+      `cap(reason)` marks `capped=True` with the reason -> stop gracefully (return the best-so-far
+      answer, do not raise). On block exit, `report()` returns the `BudgetReport`. A side note ties
+      `max_calls` to LangGraph's own `recursion_limit=25` default (we cap sooner, on purpose). A
+      caption: "ask BEFORE the next call, not after the bill". Teaching point: a budget is a guard
+      checked before each call, so the turn halts cheaply instead of failing expensively.
 
 ## App Delta
 
 What `before/app/` already contains (== prior video `after/app/`, byte-for-byte):
-- `agent/medassist.py`: `build_medassist()` (the one integrated agent) and `run_medassist(user_message)`
-  (the single answer contract), with guardrails wrapping every path and the whole turn already running
-  inside `observability/trace.py` `request_trace`.
-- `observability/trace.py`: `Span` (with `name`, `latency_s`, `info`, `children`), `request_trace`,
-  `trace` (context manager + decorator), `reset_traces`, `get_traces`, `get_trace_tree`.
-- `agent/system_prompt.py` `SYSTEM_PROMPT`, `agent/policy.py` `grounding_policy`, `agent/routing.py`
-  `route_source`, `memory/pii_filter.py` `safe_to_remember`, `guardrails/policy.py`
-  `check_input`/`check_output`; `app.py` `respond()` driving `run_medassist`.
+- `medassist/agent/medassist.py` with `build_medassist(tools=None, specialists=None)` (the one
+  integrated agent) and `run_medassist(user_message) -> str` that resets tracing, opens
+  `with trace.request_trace("request", question=...)`, and runs `guardrail_input` / `routing` /
+  `model_call` / `guardrail_output` each inside its own `trace` child span (videos 9 and 10). At this
+  point `run_medassist` does NOT read cost, sum tokens, or cap anything.
+- `medassist/observability/trace.py` (video 10, nested): `Span(name, latency_s, info, children)`; a
+  `_STACK` of open spans; `reset_traces()`, `trace` (context manager / decorator) timing each step
+  with `time.perf_counter()`; `request_trace(name)` opening the one root; `get_trace_tree()` and the
+  flat `get_traces()`.
+- The rest of the Module 4 app (tools, RAG sources, routing, system prompt, mem0 + PII filter,
+  guardrails) and the Gradio app, all unchanged by this video. No `agent/budget.py` exists yet.
 
 What `after/app/` must add this video (the delta over `before/app/`):
-- A new file `medassist/agent/budget.py` exposing:
-  - `BudgetConfig` (frozen dataclass): the per-request caps `max_cost_usd` (default 0.05), `max_calls`
-    (default 5), `max_latency_s` (default 15.0); `None` means uncapped for that dimension.
-  - `BudgetReport` (dataclass): `cost_usd`, `prompt_tokens`, `completion_tokens`, `total_tokens`,
-    `latency_s`, `calls`, `capped`, `cap_reason` - what a request actually spent.
-  - `_cost_from_response(response) -> float`: reads `response._hidden_params["response_cost"]`; if
-    absent, falls back to `litellm.completion_cost(completion_response=response)`. Never hand-derived.
-  - `_usage_from_response(response) -> (prompt, completion, total)`: reads the response `usage` object
-    (`prompt_tokens` / `completion_tokens` / `total_tokens`), tolerant of dict or attribute access.
-  - `budget_guard` (context manager): `__enter__` starts `time.perf_counter`; `record_call(response)`
-    adds one call's LiteLLM cost + tokens to the running totals; `over_budget() -> (bool, reason)`
-    checks the caps so the caller stops BEFORE the next call; `cap(reason)` marks a graceful halt;
-    `report() -> BudgetReport`; `__exit__` stamps the final `latency_s`.
-- `budget.py` imports `litellm` lazily ONLY inside the cost fallback, so the package imports with no
-  side effects. It reuses the `time.perf_counter` pattern already in `trace.py`; it reimplements
-  nothing. None of the prior modules change. `after/app/` stays a FULL runnable copy.
+- Add a NEW module `medassist/agent/budget.py` that measures and caps a request's cost + latency,
+  reading cost/tokens FROM LiteLLM (never hand-derived) and timing with `time.perf_counter()`:
+  - `BudgetConfig` (frozen dataclass): the per-request caps `max_cost_usd: float | None = 0.05`,
+    `max_calls: int | None = 5`, `max_latency_s: float | None = 15.0`. `None` means uncapped for
+    that dimension.
+  - `BudgetReport` (dataclass): what a request actually cost - `cost_usd`, `prompt_tokens`,
+    `completion_tokens`, `total_tokens`, `latency_s`, `calls`, `capped: bool`, `cap_reason: str`.
+  - `_cost_from_response(response) -> float`: read `response._hidden_params["response_cost"]`; if
+    absent, fall back to `litellm.completion_cost(completion_response=response)`. Never derived from
+    token math.
+  - `_usage_from_response(response) -> tuple[int, int, int]`: read `(prompt_tokens,
+    completion_tokens, total_tokens)` off the response `usage` object (dict- or attribute-shaped).
+  - `budget_guard` (context manager): `__enter__` starts the `perf_counter` clock; `__exit__` records
+    final `latency_s`. `record_call(response)` increments `calls` and adds the LiteLLM cost + token
+    usage. `over_budget() -> (bool, reason)` checks the three caps (calls, accumulated cost, elapsed
+    latency) so the caller stops BEFORE the next call. `cap(reason)` sets `capped=True` +
+    `cap_reason`. `report() -> BudgetReport` returns the totals for the trace or a UI panel.
+- Add `tests/unit/test_budget.py` (LiteLLM mocked via fake response objects, no live call):
+  - `test_normal_request_passes_with_cost_and_latency_recorded` (V11.2): a normal request is not
+    capped; `record_call` on a fake response (`_hidden_params={"response_cost": 0.002}`,
+    `usage` with prompt/completion tokens) makes the report show `calls == 1`, `cost_usd == 0.002`,
+    `prompt_tokens == 100`, `completion_tokens == 40`, `total_tokens == 140`, `latency_s >= 0.0`,
+    `capped is False`.
+  - `test_request_over_cost_budget_is_capped_gracefully` (V11.2): one pricey call pushes accumulated
+    cost past `max_cost_usd`; `over_budget()` returns `(True, reason)` with `max_cost_usd` in the
+    reason; `cap(reason)` sets `capped=True`.
+  - `test_request_over_call_cap_is_capped` (V11.2): reaching `max_calls` makes `over_budget()` true
+    with `max_calls` in the reason (halt before another call).
+  - `test_cost_fallback_to_completion_cost` (V11.1): with `_hidden_params={}` and `litellm` mocked,
+    cost falls back to `litellm.completion_cost(completion_response=...)`.
+- `after/app/` stays a FULL runnable copy of the whole package.
 
-These map to the DoD V-rows for video 11:
-- V11.1: `agent/budget.py` `budget_guard()` measures per-request cost + latency and caps calls
-  (model/retrieval/specialist) against a configured budget. Cost/tokens are read from LiteLLM
-  (`response_cost` + `usage`, with `completion_cost`/`token_counter` fallbacks), not re-derived;
-  LATENCY is hand-rolled with `time.perf_counter()`. No new library.
-- V11.2: test - a request over budget is capped/halted gracefully; a normal request passes with its
-  cost/latency recorded (`tests/unit/test_budget.py`, LiteLLM mocked via fake response objects).
-- V11.3: manual Gradio check (on camera): the bot stays responsive; cost/latency are visible in the
-  trace or a panel.
-
-before/app == video 10 after/app byte-for-byte; `app_artifact_in` (this video) == `app_artifact_out`
-(video 10). The new `budget.py` builds strictly on top of `run_medassist` and the `time.perf_counter`
-pattern from `trace.py`, reading cost/tokens from the LiteLLM responses the agent already produces.
+This delta exactly realizes Beat 4 of both concepts: Concept A wires `_cost_from_response` /
+`_usage_from_response` / `record_call` + `BudgetReport` (read cost+tokens from LiteLLM, time with
+`perf_counter`); Concept B wires `BudgetConfig` + `over_budget` / `cap` (check the caps before each
+call, stop gracefully). Both reference the prior `agent/medassist.py` `run_medassist` and
+`observability/trace.py` (the `perf_counter` latency the budget reuses) by exact name. The budget is
+the GUARD a caller carries around the model calls inside the integrated agent; the trace tree from
+video 10 is where its report is read.
 
 ## Slides Outline
 
 BEFORE-side concept deck (`before/slides/`) - presented, not filled in. Two slide groups, one per
 concept, problem-first and diagram-first.
 
-Group 1 - Where time and tokens go (read the true cost from LiteLLM):
-- Slide 1: "Our agent works, our trace is beautiful, and we have no idea what it costs." - the hook.
-  One question can fan out to the model plus several tool and retrieval calls.
-- Slide 2: The problem felt - an integrated agent quietly gets slow and expensive; a single runaway
-  session has hit thousands of dollars before anyone noticed. The video 10 trace shows the SHAPE of a
-  request but puts no number on cost or end-to-end latency.
-- Slide 3: The concept + diagram - break a request down: where does the latency go (model inference
-  dominates, retrieval/tool calls sit on the critical path) and where do the tokens go (output tokens
-  cost several times input). Do NOT hand-derive cost: read it from LiteLLM. Presents
-  `cost-token-waterfall.mmd`.
-- Slide 4: Bridge into the build - we read `response._hidden_params["response_cost"]` (with
-  `completion_cost` as the fallback) and the `usage` tokens, and time the turn with `perf_counter`.
+Group 1 - Two numbers, two sources (do not reinvent the bill):
+- Slide 1: "The trace shows latency. Who is watching the bill?" - the hook. Video 10 gave each span a
+  latency; an integrated agent can call the model and tools several times a turn, but nothing reads
+  the dollar cost or sums the tokens.
+- Slide 2: The problem felt - one turn that retrieves, web searches, and calls the model three times
+  quietly costs ten times a one-shot answer. Hand-deriving cost from token counts is the wrong fix:
+  it duplicates LiteLLM's pricing table and drifts the moment prices change.
+- Slide 3: The concept + diagram - cost and tokens are READ from LiteLLM, never derived. Every
+  LiteLLM response carries `_hidden_params["response_cost"]` and an OpenAI-compatible `usage` object
+  (`prompt_tokens` / `completion_tokens` / `total_tokens`); `completion_cost` and `token_counter`
+  are the fallbacks. Latency is the only number we measure ourselves, with `time.perf_counter()`.
+  Presents `cost-tokens-latency-sources.mmd`.
+- Slide 4: Bridge into the build - we build a `BudgetReport` and a `record_call(response)` that pulls
+  cost + token usage straight off the LiteLLM response and times the request with `perf_counter`.
 
-Group 2 - A budget guard with caps that halt gracefully:
-- Slide 5: "Knowing the cost is not enough; you need a ceiling." - the hook.
-- Slide 6: The problem felt - without a hard cap, "I'll just check one more time" loops can burn the
-  budget; the fix is a token/cost budget per task, not merely an iteration count.
-- Slide 7: The concept + diagram - a per-request guard that checks the caps BEFORE the next call and
-  halts gracefully (returns a clean stop, not a crash). Presents `budget-guard.mmd`.
-- Slide 8: Bridge into the build - we add `agent/budget.py` `budget_guard` with `BudgetConfig` caps and
-  a `BudgetReport`; then we see cost/latency for a turn in Gradio.
+Group 2 - A budget is a guard, checked before each call:
+- Slide 5: "Stop before the bill, not after" - the hook. A react agent loops; LangGraph's own default
+  cap is `recursion_limit=25` and hitting it raises `GraphRecursionError` after the turn is already
+  expensive and slow.
+- Slide 6: The problem felt - a budget you only read at the END cannot prevent anything. By the time
+  you know the turn cost too much or took too long, the money is spent and the user has waited. The
+  runaway-agent-loop is the main driver of surprise LLM bills; you set the limit in code before costs
+  spiral.
+- Slide 7: The concept + diagram - a budget is a GUARD carried through the turn. Configure caps (max
+  dollars, max calls, max wall-clock seconds); BEFORE each model call ask `over_budget()`; if yes,
+  `cap(reason)` and stop gracefully (return the best answer so far, do not raise). We cap sooner than
+  LangGraph's 25 on purpose. Presents `budget-guard-loop.mmd`.
+- Slide 8: Bridge into the build - we add `agent/budget.py` with `BudgetConfig`, `over_budget`, and
+  `cap`, then name the limit: this guard lives around the model calls inside the one integrated
+  agent, its report attaches to the video-10 trace tree, and video 12 runs the full probe scorecard
+  with this guard keeping every probe affordable.
 
 ## Deliverables
 
-- **Before notebook (unsolved)**: `module_4/video_11/before/notebooks/cost-latency-budget.ipynb`
-- **After notebook (solved)**:    `module_4/video_11/after/notebooks/cost-latency-budget.ipynb`
+- **Before notebook (unsolved)**: `module_4/video_11/before/notebooks/cost_latency_budget.ipynb`
+- **After notebook (solved)**:    `module_4/video_11/after/notebooks/cost_latency_budget.ipynb`
 - **Before app (full copy)**:     `module_4/video_11/before/app/`  (== video 10 after/app)
 - **After app (full copy)**:      `module_4/video_11/after/app/`
 - **Before slides (HTML deck)**:  `module_4/video_11/before/slides/`
@@ -167,37 +217,40 @@ Group 2 - A budget guard with caps that halt gracefully:
 
 | Section | Duration | Type |
 |---------|----------|------|
-| Section 0: Colab Setup (imports, fake LiteLLM responses) | 3 min | Code (runnable) |
-| Section 1: Concept A - where time and tokens go, true cost from LiteLLM (problem + diagram + 2 live-fill cells) | 13 min | Problem + Diagram + 2 `# None` |
-| Section 2: Concept B - a budget guard with caps that halt gracefully (problem + diagram + 2 live-fill cells) | 14 min | Problem + Diagram + 2 `# None` |
-| Section 3: Wrap-up, caps in production, take-homes | 4 min | Bridge |
-| **Total** | **~34 min** | |
+| Section 0: Colab Setup (install, imports, key, mock-LiteLLM-response helper) | 5 min | Code (runnable) |
+| Section 1: Concept A - Two numbers, two sources (problem + diagram + 2 live-fill cells) | 12 min | Problem + Diagram + 2 `# None` |
+| Section 2: Concept B - The budget guard (problem + diagram + 2 live-fill cells) | 12 min | Problem + Diagram + 2 `# None` |
+| Section 3: App build (after/app delta) + wrap-up | 7 min | Live app code + bridge |
+| **Total** | **~36 min** | |
 
-# CONCEPT NOTEBOOK - Cell-by-Cell Content (Target: ~22 cells)
+# CONCEPT NOTEBOOK - Cell-by-Cell Content (Target: ~20-25 cells)
 
-The notebook is `cost-latency-budget.ipynb`. Setup cells (0 to 4) are fully runnable in BOTH the
-before and after copies. Teaching code cells are a bare `# None` in `before/notebooks/`; the after copy
-fills each `# None` with the runnable code shown under "AFTER fill" for that cell. Each `# None` cell is
-preceded by a short markdown lead-in and an HTML-comment narration cue. To teach the accounting without
-a live key or any spend, the notebook uses tiny FAKE LiteLLM-style response objects (with
-`_hidden_params` and a `usage` object) so the cost/token reads and the caps are deterministic.
+The notebook is `cost_latency_budget.ipynb`. Setup cells (0 to 4) are fully runnable in BOTH the
+before and after copies. Teaching code cells are a bare `# None` in `before/notebooks/`; the after
+copy fills each `# None` with the runnable code shown under "AFTER fill" for that cell. Each `# None`
+cell is preceded by a short markdown lead-in and an HTML-comment narration cue.
 
 ## Cell 0 - Markdown: Title and Overview
 
 ```markdown
-# MedAssist - A Cost and Latency Budget for the Whole Agent 🩺
+# MedAssist - A Cost and Latency Budget for the Whole Agent 💰
 
-Our integrated agent answers one question by calling the model and, often, several tools and retrieval
-steps. It works, and from the last video we can trace exactly what fired. What we still cannot see is
-what a request COST or how LONG it took end to end, and there is no ceiling stopping a request from
-quietly getting slow and expensive.
+MedAssist is now one integrated agent, and video 10 gave every step its own latency in a single trace
+tree per request. But an agent that calls the model and several tools in one turn can quietly get
+slow and expensive, and nothing today watches the bill or the clock WHILE the turn runs, or stops a
+turn that runs away. In this notebook we add a per-request budget: caps on dollars, calls, and
+wall-clock seconds, checked BEFORE each model call so the agent stops gracefully instead of spending
+more.
 
 What we cover:
-1. Break a request down: where the latency goes (the model call dominates, tool/retrieval calls sit on
-   the critical path) and where the tokens go. Read the TRUE per-call cost and token usage from
-   LiteLLM instead of hand-deriving them, and time the turn with `time.perf_counter`.
-2. Build `agent/budget.py` `budget_guard`: a per-request guard that accumulates cost + tokens + latency
-   and caps the work (cost, calls, latency) so the agent halts gracefully before it overruns the budget.
+1. Two numbers, two sources: cost and tokens are READ from LiteLLM (never hand-derived); latency is
+   the one number we measure ourselves with `time.perf_counter()`.
+2. The budget guard: configure caps, ask `over_budget()` before each call, and stop gracefully,
+   producing a `BudgetReport` the trace or a Gradio panel can show.
+
+Learning objective: measure a request's end-to-end cost and latency by reading LiteLLM's
+`response_cost` + `usage` and timing with `perf_counter`, then cap the turn against a `BudgetConfig`
+so MedAssist stays affordable and responsive, and wire it as `medassist/agent/budget.py`.
 ```
 
 ## Cell 1 - Markdown: Section 0 - Environment Setup (Colab)
@@ -205,118 +258,131 @@ What we cover:
 ```markdown
 ## Section 0 - Setup
 
-This notebook is about ACCOUNTING for a request, not about making live calls, so we mock LiteLLM with
-tiny fake response objects that carry the same two things a real response carries: a cost in
-`_hidden_params["response_cost"]` and a `usage` object with `prompt_tokens`, `completion_tokens`, and
-`total_tokens`. In MedAssist these are the real responses returned by `litellm.completion` inside the
-agent. We only need the standard library here: `time` for latency and `types.SimpleNamespace` to build
-the fakes.
+The budget mechanic is pure standard-library Python (`dataclasses`, `time.perf_counter`) plus the
+numbers LiteLLM already returns, so there is nothing new to install. We bring in `getpass` for the
+OpenAI key only because the real integrated agent calls the model on camera; the budget logic itself
+makes no model call, so the demos below use a small MOCK of a LiteLLM response (a `SimpleNamespace`
+with `_hidden_params={"response_cost": ...}` and a `usage` object) and stay deterministic and
+offline.
 ```
 
 ## Cell 2 - Code: Installs (RUNNABLE in before and after)
 
 ```python
-# Nothing to install for this notebook: the accounting uses only the standard library (time).
-# In the real app the cost/token numbers come from litellm (installed back in Module 2); here we mock
-# litellm responses so the notebook runs with no key, no network, and no spend.
-print("No extra installs needed for the budget notebook.")
+!pip install -q litellm langgraph
 ```
 
-## Cell 3 - Code: Imports + fake-response helper (RUNNABLE in before and after)
+## Cell 3 - Code: Imports + key (RUNNABLE in before and after)
 
 ```python
+import os
 import time
+from getpass import getpass
 from types import SimpleNamespace
+from dataclasses import dataclass, field
 
-# A LiteLLM-style response carries a per-call cost in _hidden_params and a usage object with token
-# counts. We build fakes with exactly that shape so our cost/token reads match the real thing.
-def fake_litellm_response(cost, prompt_tokens, completion_tokens):
+# The integrated MedAssist agent calls the OpenAI model on camera (via LiteLLM). The budget mechanic
+# in this notebook reads numbers off a response object and makes no model call, so the key is only
+# for the live app demo.
+if not os.environ.get("OPENAI_API_KEY"):
+    os.environ["OPENAI_API_KEY"] = getpass("Paste your OpenAI API key (hidden): ")
+
+MODEL = "gpt-4o-mini"
+```
+
+## Cell 4 - Code: A mock LiteLLM response helper (RUNNABLE in before and after)
+
+```markdown
+LiteLLM returns the cost and tokens for every call on the response object: a per-call dollar cost in
+`response._hidden_params["response_cost"]` and an OpenAI-compatible `usage` object with
+`prompt_tokens`, `completion_tokens`, and `total_tokens`. So we never have to compute cost ourselves.
+To keep this notebook offline and deterministic we build a tiny stand-in with that exact shape; the
+real app reads it off a live `litellm.completion(...)` response.
+```
+
+```python
+def fake_litellm_response(cost, prompt, completion):
+    """A LiteLLM-shaped response: response_cost in _hidden_params + a usage object."""
     return SimpleNamespace(
         _hidden_params={"response_cost": cost},
         usage=SimpleNamespace(
-            prompt_tokens=prompt_tokens,
-            completion_tokens=completion_tokens,
-            total_tokens=prompt_tokens + completion_tokens,
+            prompt_tokens=prompt,
+            completion_tokens=completion,
+            total_tokens=prompt + completion,
         ),
     )
 
-print("Ready. Using time.perf_counter for latency and fake LiteLLM responses for cost/tokens.")
+demo = fake_litellm_response(0.002, 100, 40)
+print("response_cost:", demo._hidden_params["response_cost"])
+print("usage:", demo.usage.prompt_tokens, demo.usage.completion_tokens, demo.usage.total_tokens)
 ```
 
-## Cell 4 - Code: A sample request's calls (RUNNABLE in before and after)
+## Cell 5 - Markdown: Concept A Beat 1 - The problem (the trace times steps but never reads the bill)
+
+```markdown
+## Section 1 - Two numbers, two sources
+
+Video 10 gave each span its latency, so the trace can tell us a turn took, say, 1.8 seconds. But it
+never reads the DOLLAR cost and never sums the TOKENS. An agent that retrieves, web searches, and
+calls the model three times in one turn can cost ten times a one-shot answer, and we would not know.
+The tempting fix is to compute cost ourselves from the token counts and a price-per-token table. That
+is the WRONG fix: it duplicates LiteLLM's pricing, and it silently drifts the moment OpenAI changes a
+price.
+
+<!-- on camera: this is the felt pain. The trace shows time, not money. And do not hand-roll cost from tokens - that is a second copy of the price list waiting to go stale. LiteLLM already returns the cost; we just have to read it. -->
+```
+
+## Cell 6 - Code: Concept A Beat 1 - the hand-rolled-cost trap demo (RUNNABLE, not # None)
+
+This is the felt-pain demo, fully runnable in BOTH before and after (NOT a teaching `# None`). It
+shows hand-derived cost drifting from the cost LiteLLM actually reports the moment a price changes.
 
 ```python
-# One MedAssist turn can produce several model/tool calls. We stage a few fake responses to stand in
-# for the calls a single request makes (a retrieval-grounding call, then the answer call).
-sample_calls = [
-    fake_litellm_response(cost=0.0018, prompt_tokens=900, completion_tokens=60),   # grounding step
-    fake_litellm_response(cost=0.0021, prompt_tokens=1100, completion_tokens=180), # answer step
-]
-print(f"Staged {len(sample_calls)} fake calls for one request.")
+# The naive way: derive cost from tokens with a hardcoded price (drifts when prices change).
+PRICE_IN, PRICE_OUT = 0.00000015, 0.00000060   # a guess we have to maintain by hand
+resp = fake_litellm_response(0.002, 100, 40)    # what LiteLLM actually reports for this call
+hand_rolled = resp.usage.prompt_tokens * PRICE_IN + resp.usage.completion_tokens * PRICE_OUT
+print("hand-rolled cost:      $%.6f" % hand_rolled)
+print("LiteLLM response_cost: $%.6f" % resp._hidden_params["response_cost"])
+print("\nTwo numbers that should be one. The hand-rolled table is a maintenance trap;")
+print("LiteLLM already returns the authoritative cost on every response.")
 ```
 
-## Cell 5 - Markdown: Concept A Beat 1 - The problem (a working agent, no price tag)
+## Cell 7 - Markdown: Concept A Beat 2 - Diagram (where each budget number comes from)
 
 ```markdown
-## Section 1 - Where the time and tokens go
+The fix is to stop computing cost and start READING it. Two of the three budget numbers come straight
+off the LiteLLM response: the dollar cost from `_hidden_params["response_cost"]` (with
+`litellm.completion_cost(completion_response=...)` as a fallback) and the token counts from the
+`usage` object (`prompt_tokens` / `completion_tokens` / `total_tokens`). Only the third number,
+LATENCY, do we measure ourselves, because no library knows YOUR wall-clock budget. We time it with
+`time.perf_counter()`, the highest-resolution wall clock, the right tool for measuring elapsed time.
 
-Our agent answers, and the trace from last video shows the shape of the request. But the trace puts no
-number on the bill. A single question can fan out to the model plus retrieval and tool calls, and
-without a price tag a chatty or looping agent gets expensive quietly. A naive instinct is to estimate
-cost by counting characters or guessing a token price. Watch why that is the wrong move: the real cost
-depends on the model's own pricing and on prompt-vs-completion token split, which LiteLLM already knows.
+<!-- DIAGRAM: a BudgetReport in the center; on the left a LiteLLM response feeding cost (from _hidden_params, fallback completion_cost) and tokens (from usage); on the right a perf_counter clock feeding latency. -->
 
-<!-- on camera: show that eyeballing "this prompt looks short so it is cheap" is guesswork; the model call is where both the latency and the tokens actually go, and LiteLLM already returns the exact cost. -->
+[View diagram](video_11/diagrams/cost-tokens-latency-sources.mmd)
 ```
 
-## Cell 6 - Code: Concept A Beat 1 - guessing cost is wrong (RUNNABLE, not # None)
+- Diagram slug: `cost-tokens-latency-sources.mmd`
+- Diagram path: `plans/module4/video_11/diagrams/cost-tokens-latency-sources.mmd`
+- Description: a sourcing diagram. A central `BudgetReport` box (cost_usd, prompt/completion/total
+  tokens, latency_s, calls). LEFT, a `LiteLLM completion() response` box with two outputs:
+  `_hidden_params["response_cost"]` -> cost_usd (dashed fallback arrow
+  `litellm.completion_cost(completion_response=...)`), and `usage` (`prompt_tokens`,
+  `completion_tokens`, `total_tokens`) -> the token fields. RIGHT, a `time.perf_counter()` clock box
+  with `end - start` -> latency_s, labeled "hand-rolled (no library knows your wall-clock budget)".
+  Caption: "cost + tokens are READ from LiteLLM, never derived from token math; latency is the only
+  number we measure ourselves".
 
-```python
-# The tempting-but-wrong way: guess cost from text length.
-prompt_text = "What is a normal resting heart rate?"
-guessed = len(prompt_text) / 4 * 0.000001  # a made-up per-"token" price
-print(f"Naive guess for the whole request: ${guessed:.6f}")
-print("But one request is several calls, output tokens cost several times input, and the price is the")
-print("model's, not ours. The real number for one fake call is already on the response:")
-print("  response_cost =", sample_calls[0]._hidden_params["response_cost"])
-```
-
-## Cell 7 - Markdown: Concept A Beat 2 - Diagram (the request waterfall + read cost from LiteLLM)
+## Cell 8 - Markdown: Concept A Beat 3 - isolated demo lead-in
 
 ```markdown
-So where does it all go? Lay one request out top to bottom: the input guardrail and routing are fast
-and spend no model tokens; retrieval and tool calls add variable latency on the critical path; the
-model call is the dominant latency and where the prompt and completion tokens are spent (output tokens
-cost several times input); the output guardrail is fast again. The crucial habit: do not hand-derive
-cost. Read it from LiteLLM - `response._hidden_params["response_cost"]`, with
-`litellm.completion_cost(completion_response=...)` as the fallback - and read tokens from the response
-`usage`. Latency is the one number you measure yourself.
+Let us read the two LiteLLM numbers in isolation, with no app and no caps yet. Write two tiny
+readers: one that pulls the dollar cost from `response._hidden_params["response_cost"]`, and one that
+pulls `(prompt, completion, total)` off `response.usage`. Run them against the mock response so we see
+the numbers come straight off the object, not from any math of ours.
 
-<!-- DIAGRAM: see cost-token-waterfall.mmd. Walk the request top to bottom (guardrail, routing, retrieval/tools, model call, output guardrail), mark where latency and tokens concentrate, and call out reading cost from LiteLLM and timing with perf_counter. -->
-
-[View diagram](video_11/diagrams/cost-token-waterfall.mmd)
-```
-
-- Diagram slug: `cost-token-waterfall.mmd`
-- Diagram path: `plans/module4/video_11/diagrams/cost-token-waterfall.mmd`
-- Description: A request waterfall showing where latency and tokens go in one MedAssist turn, top to
-  bottom: input guardrail (fast, no tokens), source routing (fast, no model tokens), retrieval / tool
-  calls (variable latency, on the critical path), the model call (the dominant latency and where
-  prompt_tokens + completion_tokens are spent, output tokens costing several times input), output
-  guardrail (fast). Beside the model-call row, a callout: cost is NOT hand-derived; it is read from
-  LiteLLM as response._hidden_params["response_cost"] with
-  litellm.completion_cost(completion_response=...) as the fallback, and tokens from the response usage
-  (prompt_tokens / completion_tokens / total_tokens). A side note: latency is the one number you
-  measure yourself, with time.perf_counter() around the whole turn.
-
-## Cell 8 - Markdown: Concept A Beat 3 - isolated demo lead-in (read cost + tokens off a response)
-
-```markdown
-Let us read the real numbers off a single response in isolation, no MedAssist app yet. Given one
-LiteLLM-style response, pull the cost from `_hidden_params["response_cost"]` and the token counts from
-`usage`. This is the exact accounting the budget guard will do per call.
-
-<!-- on camera: fill this live. Read response._hidden_params["response_cost"] for cost and usage.prompt_tokens / completion_tokens / total_tokens for the tokens, then print them. -->
+<!-- on camera: fill this live. The whole point: cost is a lookup on _hidden_params, tokens are a lookup on usage. No arithmetic over a price table. -->
 ```
 
 ## Cell 9 - Code: Concept A Beat 3 - isolated demo (# None in before)
@@ -328,28 +394,32 @@ LiteLLM-style response, pull the cost from `_hidden_params["response_cost"]` and
 AFTER fill (the on-camera reference):
 
 ```python
-def read_cost_and_tokens(response):
-    cost = response._hidden_params.get("response_cost", 0.0)
-    usage = response.usage
-    return cost, usage.prompt_tokens, usage.completion_tokens, usage.total_tokens
+def cost_of(response):
+    return float(response._hidden_params["response_cost"])
 
-cost, p, c, t = read_cost_and_tokens(sample_calls[1])
-print(f"cost = ${cost:.6f}")
-print(f"prompt_tokens = {p}, completion_tokens = {c}, total_tokens = {t}")
-print("Read straight from the response. No guessing, no character counting.")
+def tokens_of(response):
+    u = response.usage
+    return u.prompt_tokens, u.completion_tokens, u.total_tokens
+
+r = fake_litellm_response(0.002, 100, 40)
+print("cost:   $%.6f" % cost_of(r))
+print("tokens:", tokens_of(r))
+# cost:   $0.002000
+# tokens: (100, 40, 140)
 ```
 
-## Cell 10 - Markdown: Concept A Beat 4 - app build lead-in (the cost/usage readers in budget.py)
+## Cell 10 - Markdown: Concept A Beat 4 - app build lead-in (the BudgetReport + record_call half)
 
 ```markdown
-Now the real thing in MedAssist. We start `medassist/agent/budget.py` with the two readers the budget
-guard depends on: `_cost_from_response` (reads `response._hidden_params["response_cost"]`, falling back
-to `litellm.completion_cost(completion_response=response)` when it is absent, for example in streaming),
-and `_usage_from_response` (reads `prompt_tokens` / `completion_tokens` / `total_tokens` off the
-response `usage`). These are exactly what `run_medassist` will feed with the responses the agent
-already produces.
+Now we put those readers into MedAssist's real budget module, `medassist/agent/budget.py`. We define
+a `BudgetReport` dataclass (cost_usd, prompt/completion/total tokens, latency_s, calls, capped,
+cap_reason) and two module-level helpers, `_cost_from_response` (with the
+`litellm.completion_cost(completion_response=...)` fallback when `_hidden_params` lacks the cost) and
+`_usage_from_response`. Then `record_call(response)` on the guard accumulates one call's cost and
+tokens into the report. This is the "read the numbers from LiteLLM" half of the after/app delta; the
+next concept adds the caps.
 
-<!-- on camera: this is the start of after/app budget.py. Point out the cost read with its completion_cost fallback, the usage read tolerant of dict or attribute, and that litellm is imported lazily only inside the fallback so the package imports clean. -->
+<!-- on camera: this is the after/app budget.py reading half. _cost_from_response with the completion_cost fallback, _usage_from_response, and record_call summing into BudgetReport. We never compute cost from tokens. -->
 ```
 
 ## Cell 11 - Code: Concept A Beat 4 - app build (# None in before)
@@ -358,153 +428,10 @@ already produces.
 # None
 ```
 
-AFTER fill (the on-camera reference, this is the after/app agent/budget.py readers):
+AFTER fill (the on-camera reference; this is the read/report half of after/app budget.py):
 
 ```python
-def _cost_from_response(response):
-    # Read the per-call cost from LiteLLM; completion_cost is the fallback. Never hand-derived.
-    hidden = getattr(response, "_hidden_params", None) or {}
-    cost = hidden.get("response_cost")
-    if cost is not None:
-        return float(cost)
-    try:
-        import litellm
-        return float(litellm.completion_cost(completion_response=response) or 0.0)
-    except Exception:
-        return 0.0
-
-def _usage_from_response(response):
-    # Read (prompt, completion, total) tokens from the response usage object.
-    usage = getattr(response, "usage", None)
-    if usage is None and isinstance(response, dict):
-        usage = response.get("usage")
-    if usage is None:
-        return 0, 0, 0
-    def _g(name):
-        if isinstance(usage, dict):
-            return int(usage.get(name, 0) or 0)
-        return int(getattr(usage, name, 0) or 0)
-    return _g("prompt_tokens"), _g("completion_tokens"), _g("total_tokens")
-```
-
-## Cell 12 - Markdown: Concept B Beat 1 - The problem (no ceiling, runaway cost)
-
-```markdown
-## Section 2 - A budget with caps that halt gracefully
-
-Reading the true cost is half the job. The other half is a ceiling. Most agent loops run "keep calling
-tools until the model says it is done", which falls apart when the model is unsure: "I'll just check one
-more time" can repeat until the budget is gone. Runaway sessions costing thousands of dollars are a
-documented 2026 production reality. Watch a request with no cap accumulate cost call after call, with
-nothing to stop it.
-
-<!-- on camera: loop over several fake calls adding up cost with no ceiling; point out there is no point at which anything says "stop, that is enough". -->
-```
-
-## Cell 13 - Code: Concept B Beat 1 - unbounded accumulation (RUNNABLE, not # None)
-
-```python
-# No ceiling: keep accounting calls and the total just grows.
-runaway = [fake_litellm_response(0.02, 2000, 800) for _ in range(6)]
-total = 0.0
-for i, resp in enumerate(runaway, 1):
-    total += resp._hidden_params["response_cost"]
-    print(f"after call {i}: ${total:.4f}")
-print("Nothing here ever says 'stop'. That is how a request quietly overruns its budget.")
-```
-
-## Cell 14 - Markdown: Concept B Beat 2 - Diagram (the budget guard loop)
-
-```markdown
-The fix is a guard around the request that checks the caps BEFORE each call and halts gracefully when
-any is reached. We set three caps in a `BudgetConfig`: a max cost, a max number of calls, and a max
-latency. Entering the guard starts a `perf_counter` clock; before each call `over_budget()` checks the
-caps; if one is hit we take the stop branch and record a graceful cap rather than crash; otherwise the
-call runs and we add its LiteLLM cost and tokens to the running total. On exit we stamp the latency and
-emit a report.
-
-<!-- DIAGRAM: see budget-guard.mmd. Trace one request: enter (start clock) -> over_budget? -> if yes cap() and stop; if no, run the call, record_call(), loop -> exit (stamp latency) -> report(). -->
-
-[View diagram](video_11/diagrams/budget-guard.mmd)
-```
-
-- Diagram slug: `budget-guard.mmd`
-- Diagram path: `plans/module4/video_11/diagrams/budget-guard.mmd`
-- Description: A loop diagram of one request inside budget_guard. ENTER starts the time.perf_counter
-  clock. Before each model/tool call a decision gate over_budget() checks the three caps from
-  BudgetConfig (max_calls, max_cost_usd, max_latency_s); if any is reached, the flow takes the STOP
-  branch to cap(reason) (graceful halt, recorded in BudgetReport) instead of making another call. If
-  under budget, the call runs and record_call(response) adds the LiteLLM cost + token usage to the
-  running totals; the loop repeats. EXIT stamps the final latency. report() emits the BudgetReport
-  (cost_usd, tokens, latency_s, calls, capped, cap_reason) for the trace or a UI panel.
-
-## Cell 15 - Markdown: Concept B Beat 3 - isolated demo lead-in (a tiny guard with one cost cap)
-
-```markdown
-Let us build the guard idea in isolation first: a tiny class that accumulates cost as calls are
-recorded and answers `over_budget()` against a single cost cap. We drive it over the runaway calls and
-watch it say "stop" the moment the cap is reached, instead of letting the total grow forever.
-
-<!-- on camera: fill this live. Keep a running cost, add each recorded call's cost, and return True from over_budget once the running cost reaches the cap; loop until it trips, then stop. -->
-```
-
-## Cell 16 - Code: Concept B Beat 3 - isolated demo (# None in before)
-
-```python
-# None
-```
-
-AFTER fill (the on-camera reference):
-
-```python
-class TinyGuard:
-    def __init__(self, max_cost):
-        self.max_cost = max_cost
-        self.cost = 0.0
-    def record(self, response):
-        self.cost += response._hidden_params["response_cost"]
-    def over_budget(self):
-        return self.cost >= self.max_cost
-
-guard = TinyGuard(max_cost=0.05)
-for i, resp in enumerate(runaway, 1):
-    if guard.over_budget():
-        print(f"STOP before call {i}: ${guard.cost:.4f} reached the ${guard.max_cost} cap.")
-        break
-    guard.record(resp)
-    print(f"call {i} ok, running cost ${guard.cost:.4f}")
-```
-
-## Cell 17 - Markdown: Concept B Beat 4 - app build lead-in (agent/budget.py budget_guard)
-
-```markdown
-Now the real budget guard in MedAssist. We finish `medassist/agent/budget.py` with `BudgetConfig` (the
-three caps), `BudgetReport` (what a request spent), and `budget_guard`, a context manager that times the
-turn with `time.perf_counter`, accumulates cost + tokens through `record_call` (reusing
-`_cost_from_response` and `_usage_from_response` from Concept A), checks all three caps in
-`over_budget()`, halts gracefully with `cap()`, and emits a `report()`. This is the surface `run_medassist`
-wraps a turn in, so cost and latency are visible per request.
-
-<!-- on camera: this is the after/app budget.py. Show __enter__ starting the clock, record_call reusing the Concept A readers, over_budget checking max_calls / max_cost_usd / elapsed latency, cap() recording the reason, and report() returning the BudgetReport. -->
-```
-
-## Cell 18 - Code: Concept B Beat 4 - app build (# None in before)
-
-```python
-# None
-```
-
-AFTER fill (the on-camera reference, this is the after/app agent/budget.py core):
-
-```python
-from dataclasses import dataclass
-
-@dataclass(frozen=True)
-class BudgetConfig:
-    max_cost_usd: float | None = 0.05
-    max_calls: int | None = 5
-    max_latency_s: float | None = 15.0
-
+# In medassist/agent/budget.py: read cost + tokens from LiteLLM into a BudgetReport.
 @dataclass
 class BudgetReport:
     cost_usd: float = 0.0
@@ -516,6 +443,156 @@ class BudgetReport:
     capped: bool = False
     cap_reason: str = ""
 
+def _cost_from_response(response):
+    hidden = getattr(response, "_hidden_params", None) or {}
+    cost = hidden.get("response_cost")
+    if cost is not None:
+        return float(cost)
+    try:
+        import litellm
+        return float(litellm.completion_cost(completion_response=response) or 0.0)
+    except Exception:
+        return 0.0
+
+def _usage_from_response(response):
+    usage = getattr(response, "usage", None)
+    if usage is None:
+        return 0, 0, 0
+    g = lambda n: int(getattr(usage, n, 0) or 0)
+    return g("prompt_tokens"), g("completion_tokens"), g("total_tokens")
+
+# record_call (a method on budget_guard, built next concept) does:
+#   self._report.calls += 1
+#   self._report.cost_usd += _cost_from_response(response)
+#   p, c, t = _usage_from_response(response)
+#   self._report.prompt_tokens += p; self._report.completion_tokens += c; self._report.total_tokens += t
+```
+
+## Cell 12 - Markdown: Concept B Beat 1 - The problem (reading cost after the fact prevents nothing)
+
+```markdown
+## Section 2 - A budget is a guard, checked before each call
+
+Reading the numbers is only half a budget. If we only read the cost and latency at the END of the
+turn, we cannot PREVENT anything: by the time we know the turn cost too much or took too long, the
+money is spent and the user has waited. A react agent loops, and LangGraph's own safety net,
+`recursion_limit=25`, only fires after the turn is already expensive, and then it raises
+`GraphRecursionError` rather than returning a graceful answer. A budget that does not stop the work
+is just a receipt.
+
+<!-- on camera: show the gap. A report is after-the-fact. To control cost you have to ASK before the next call: am I over budget? And if yes, stop nicely - return the best answer so far, do not crash. -->
+```
+
+## Cell 13 - Code: Concept B Beat 1 - the after-the-fact-report demo (RUNNABLE, not # None)
+
+This is the felt-pain demo for the cap problem, fully runnable in BOTH before and after (not a
+teaching `# None`). It runs an unbounded loop of cheap calls and only notices the total at the end.
+
+```python
+total_cost, calls = 0.0, 0
+for _ in range(8):                       # a runaway loop with no cap
+    resp = fake_litellm_response(0.01, 200, 80)
+    total_cost += resp._hidden_params["response_cost"]
+    calls += 1
+print("calls made:", calls, " total cost: $%.4f" % total_cost)
+print("We only learned it cost $%.4f AFTER making all 8 calls." % total_cost)
+print("A report cannot stop spending. We need a check BEFORE each call.")
+```
+
+## Cell 14 - Markdown: Concept B Beat 2 - Diagram (the budget guard loop)
+
+```markdown
+The fix is to make the budget a GUARD we carry through the turn. We configure caps in a
+`BudgetConfig` (max dollars, max calls, max wall-clock seconds), start a `perf_counter` clock when
+the turn begins, and BEFORE each model call ask `over_budget()`: are we at the call cap, the dollar
+cap, or the time cap? If not, make the call and `record_call(response)`. If yes, `cap(reason)` and
+stop gracefully - return the best answer so far, do not raise. We deliberately cap sooner than
+LangGraph's `recursion_limit=25`, because a medical assistant should be cheap and responsive.
+
+<!-- DIAGRAM: a loop - over_budget()? no -> call -> record_call -> back; yes -> cap(reason) -> stop gracefully; perf_counter starts on enter, report() on exit. -->
+
+[View diagram](video_11/diagrams/budget-guard-loop.mmd)
+```
+
+- Diagram slug: `budget-guard-loop.mmd`
+- Diagram path: `plans/module4/video_11/diagrams/budget-guard-loop.mmd`
+- Description: a flowchart of one turn under `budget_guard`. Enter
+  `with budget_guard(BudgetConfig(max_cost_usd, max_calls, max_latency_s)):` -> start the
+  `perf_counter` clock. Loop: decision diamond `over_budget()?` reading three caps
+  (`calls >= max_calls`, `cost >= max_cost_usd`, `elapsed >= max_latency_s`). NO -> model call ->
+  `record_call(response)` adds LiteLLM cost + tokens -> back to the diamond. YES -> `cap(reason)`
+  sets `capped=True` with the reason -> stop gracefully (return best-so-far, do not raise). On exit,
+  `report()` returns the `BudgetReport`. Side note: `max_calls` vs LangGraph `recursion_limit=25` (we
+  cap sooner, on purpose). Caption: "ask BEFORE the next call, not after the bill".
+
+## Cell 15 - Markdown: Concept B Beat 3 - isolated demo lead-in
+
+```markdown
+Let us build the guard in isolation. Keep a running cost and call count and a `perf_counter` start
+time. Write `over_budget()` that returns `(True, reason)` if any cap is reached, and a loop that asks
+it before each call, records the call when allowed, and breaks with a reason when not. Run it with a
+tight dollar cap so we watch it stop AFTER the call that crosses the line and BEFORE the next one.
+
+<!-- on camera: fill this live. The two pieces: over_budget() checks calls/cost/elapsed against the caps; the loop asks it BEFORE each call and breaks gracefully. -->
+```
+
+## Cell 16 - Code: Concept B Beat 3 - isolated demo (# None in before)
+
+```python
+# None
+```
+
+AFTER fill (the on-camera reference):
+
+```python
+max_cost, max_calls = 0.025, 10
+cost, calls, capped, reason = 0.0, 0, False, ""
+start = time.perf_counter()
+
+for _ in range(20):
+    # ask BEFORE the next call
+    if calls >= max_calls:
+        capped, reason = True, "max_calls"; break
+    if cost >= max_cost:
+        capped, reason = True, "max_cost_usd"; break
+    resp = fake_litellm_response(0.01, 200, 80)   # the model call
+    cost += resp._hidden_params["response_cost"]; calls += 1
+
+print("calls:", calls, " cost: $%.4f" % cost, " capped:", capped, " reason:", reason)
+print("elapsed: %.4f s" % (time.perf_counter() - start))
+# stopped after cost crossed $0.025, before spending more
+```
+
+## Cell 17 - Markdown: Concept B Beat 4 - app build lead-in (budget_guard wraps the model calls)
+
+```markdown
+Now we finish MedAssist's real budget module and name where it lives. In `medassist/agent/budget.py`
+we add `BudgetConfig` (the caps), and the `budget_guard` context manager: `__enter__` starts the
+`perf_counter` clock, `__exit__` records final `latency_s`, `record_call(response)` accumulates the
+LiteLLM cost + tokens (Concept A), `over_budget()` checks the three caps before the next call, and
+`cap(reason)` plus `report()` finish the `BudgetReport`. The guard is carried around the model calls
+inside the one integrated agent (`agent/medassist.py` `run_medassist`), and its report attaches to
+the video-10 trace tree, so cost/latency is a property of the same end-to-end trace.
+
+<!-- on camera: this is the finished after/app budget.py. BudgetConfig caps; budget_guard with __enter__/__exit__ timing via perf_counter, record_call, over_budget, cap, report. It wraps the model calls inside run_medassist; the report lands on the trace. -->
+```
+
+## Cell 18 - Code: Concept B Beat 4 - app build (# None in before)
+
+```python
+# None
+```
+
+AFTER fill (the on-camera reference; this is the finished after/app budget.py guard + caps):
+
+```python
+# --- medassist/agent/budget.py: the caps + the guard that completes the budget ---
+@dataclass(frozen=True)
+class BudgetConfig:
+    max_cost_usd: float | None = 0.05
+    max_calls: int | None = 5
+    max_latency_s: float | None = 15.0
+
 class budget_guard:
     def __init__(self, config=None):
         self.config = config or BudgetConfig()
@@ -524,7 +601,7 @@ class budget_guard:
     def __enter__(self):
         self._start = time.perf_counter()
         return self
-    def __exit__(self, exc_type, exc, tb):
+    def __exit__(self, et, e, tb):
         self._report.latency_s = time.perf_counter() - self._start
         return False
     def _elapsed(self):
@@ -552,88 +629,110 @@ class budget_guard:
         if self._report.latency_s == 0.0:
             self._report.latency_s = self._elapsed()
         return self._report
+
+# Carried around the model calls inside agent/medassist.py run_medassist (the one entry point):
+#   guard = budget_guard(BudgetConfig(max_cost_usd=0.05, max_calls=5, max_latency_s=10.0))
+#   with guard:
+#       over, why = guard.over_budget()
+#       if over:
+#           guard.cap(why)              # stop gracefully, return best-so-far
+#       else:
+#           resp = litellm.completion(...)
+#           guard.record_call(resp)
+#   report = guard.report()             # attach to the video-10 trace tree / a Gradio panel
 ```
 
-## Cell 19 - Markdown: Drive the real guard over one request (lead-in)
+## Cell 19 - Code: Read one request's budget report (RUNNABLE in before and after)
 
 ```markdown
-With `budget_guard` written, we drive it the way `run_medassist` will: open the guard, check
-`over_budget()` before each call, record the call, and read the report at the end. We use the staged
-sample calls so it runs deterministically; in the app the same guard wraps the real `litellm.completion`
-responses.
+To make the payoff concrete we run one turn through a `budget_guard` with the finished code in this
+notebook's namespace: a couple of mock calls, a cap check before each, and the final report. This is
+what the instructor reads off the Gradio panel on camera: dollars, tokens, latency, calls, and
+whether the turn was capped.
 ```
-
-## Cell 20 - Code: Drive budget_guard over the sample request (RUNNABLE, not # None)
 
 ```python
-guard = budget_guard(BudgetConfig(max_cost_usd=0.05, max_calls=5, max_latency_s=30.0))
+guard = budget_guard(BudgetConfig(max_cost_usd=0.05, max_calls=5, max_latency_s=10.0))
 with guard:
-    for resp in sample_calls:
-        over, reason = guard.over_budget()
+    for _ in range(3):
+        over, why = guard.over_budget()
         if over:
-            guard.cap(reason)
-            break
-        guard.record_call(resp)
-report = guard.report()
-print(f"calls={report.calls}  cost=${report.cost_usd:.4f}  total_tokens={report.total_tokens}")
-print(f"latency={report.latency_s:.4f}s  capped={report.capped}  reason='{report.cap_reason}'")
+            guard.cap(why); break
+        guard.record_call(fake_litellm_response(0.002, 100, 40))
+r = guard.report()
+print("cost: $%.4f" % r.cost_usd, " tokens:", r.total_tokens, " calls:", r.calls)
+print("latency: %.4f s" % r.latency_s, " capped:", r.capped, r.cap_reason)
+print("\nOne request, one budget report: dollars, tokens, latency, and calls, checked before each call.")
 ```
 
-## Cell 21 - Markdown: Wrap-up and bridge to Video 12
+## Cell 20 - Markdown: Wrap-up and bridge to video 12
 
 ```markdown
 ## Wrap-up
 
-MedAssist now has a cost and latency budget. We added `medassist/agent/budget.py` with `budget_guard`,
-`BudgetConfig`, and `BudgetReport`. The guard reuses the TRUE numbers LiteLLM already returns - the
-per-call `response_cost` (with `litellm.completion_cost` as the fallback) and the `usage` tokens - and
-measures latency itself with `time.perf_counter`. It checks three caps (cost, calls, latency) BEFORE
-each call and halts gracefully with `cap()` rather than crashing, then `report()` gives the trace or a
-UI panel the per-request cost, tokens, latency, and call count.
+MedAssist now has a per-request cost and latency BUDGET. `medassist/agent/budget.py` exposes
+`BudgetConfig` (the caps: max dollars, max calls, max wall-clock seconds), `BudgetReport` (what the
+turn actually cost), and the `budget_guard` context manager. `record_call(response)` READS the dollar
+cost from `response._hidden_params["response_cost"]` (falling back to
+`litellm.completion_cost(completion_response=...)`) and the token counts from the `usage` object - it
+never derives cost from token math. `over_budget()` checks the three caps BEFORE the next call so the
+turn stops gracefully with `cap(reason)` instead of spending more, and latency is timed with
+`time.perf_counter()`. The guard wraps the model calls inside the one entry point `run_medassist`,
+and its report attaches to the video-10 trace tree, so cost/latency is a property of the same
+end-to-end trace.
 
 A few things worth keeping in mind:
-- Set a budget per task, not just an iteration count. A loop that fits in five calls but each pulls a
-  50k-token document is just as dangerous as an infinite loop; cost and tokens are the real ceiling.
-- Cost from streaming or some providers may not populate `response_cost`; that is exactly why we keep
-  the `litellm.completion_cost(completion_response=...)` fallback. For non-streaming `gpt-4o-mini`
-  calls the cost is on the response directly.
-- Latency is a distribution, not one number. A single timed turn is illustrative; in production track
-  p50 and p99 and watch tail latency separately, and remember tool/retrieval calls sit on the critical
-  path.
-- Prompt caching is the biggest single cost lever: a properly instrumented, cache-aware agent can cost
-  several times less than a naive one. The budget makes the savings visible.
-- In production the cap usually lives at a gateway/proxy with per-tenant ceilings and alerts at 50, 80,
-  and 100 percent of budget; the per-request guard here is the same idea at the single-request scale.
+- Read cost, do not derive it. LiteLLM returns `response_cost` and a `usage` object on every call;
+  re-deriving cost from a hand-kept price table duplicates LiteLLM's pricing and goes stale the
+  moment a price changes. `completion_cost(completion_response=...)` and `token_counter(...)` are the
+  sanctioned fallbacks.
+- Check before, not after. A budget read at the end is a receipt; a budget checked with
+  `over_budget()` before each call is a control. Cap sooner than LangGraph's `recursion_limit=25`
+  default, which only fires after the turn is already expensive (and raises rather than degrading).
+- Stop gracefully. When over budget, return the best answer so far with a note, do not raise. A
+  medical assistant that says "I capped this to stay responsive" beats one that crashes mid-turn.
+- Latency is wall clock. Use `time.perf_counter()` (highest-resolution, monotonic), not `time.time()`
+  which can jump when the system clock changes; the budget reuses the exact clock the trace spans
+  already use.
+- Tune the caps to the use case. The defaults (`$0.05`, 5 calls, 15 s) are a starting point; a
+  cheaper model or a stricter SLA moves them. `None` means uncapped for that one dimension.
 
-Next video: we run the FULLY integrated MedAssist on the entire probe set in Gradio, side by side with
-the Module 1 baseline, paying off the demo from the very first video of the course. The budget report
-from this video is one of the things that finished, scored agent can now show per request.
+Next up is video 12, the finished MedAssist in Gradio, scored. We run the full probe set against the
+Module 1 baseline; this budget guard means no single runaway probe can blow up the scorecard run, and
+each turn's cost/latency report is part of what the finished MedAssist shows next to the baseline.
+That closes the loop on the very first demo video of the course.
 ```
 
 # VERIFICATION CHECKLIST
 
-- [ ] Video title and learning objectives clear (measure end-to-end cost + latency from LiteLLM, set per-request caps that halt gracefully)
-- [ ] App Delta states before/app contents and the after/app additions, by exact artifact name (`agent/budget.py`, `budget_guard`, `BudgetConfig`, `BudgetReport`, `_cost_from_response`, `_usage_from_response`; reuses `run_medassist`, `time.perf_counter` from `trace.py`)
-- [ ] Colab setup: imports + fake LiteLLM response helper + staged sample calls, all runnable (cells 2, 3, 4)
+- [ ] Video title and learning objectives clear (measure end-to-end cost/latency by reading LiteLLM `response_cost` + `usage` and timing with `perf_counter`, then cap the turn against a `BudgetConfig` so MedAssist stays affordable and responsive, wired as `agent/budget.py`)
+- [ ] App Delta states before/app contents and the after/app additions, by exact artifact name (new `agent/budget.py`: `BudgetConfig`, `BudgetReport`, `_cost_from_response`, `_usage_from_response`, `budget_guard` with `record_call`/`over_budget`/`cap`/`report`; carried-in `agent/medassist.py` `run_medassist` + `observability/trace.py` `perf_counter` latency)
+- [ ] Colab setup: install + imports + key + mock-LiteLLM-response helper, all runnable (cells 2, 3, 4)
 - [ ] Every concept has all 4 beats (problem, diagram, isolated `# None`, app-build `# None`): Concept A cells 5-11, Concept B cells 12-18
-- [ ] Every concept has a diagram placeholder (`cost-token-waterfall.mmd`, `budget-guard.mmd`)
-- [ ] Every teaching code cell is a bare `# None` (cells 9, 11, 16, 18); felt-pain and proof demos (cells 6, 13, 20) are runnable, not `# None`
-- [ ] Beat 3 is an isolated demo (read cost/tokens off one response; a TinyGuard with one cost cap, no MedAssist app); Beat 4 advances MedAssist (`agent/budget.py` readers, then `budget_guard`/`BudgetConfig`/`BudgetReport`)
-- [ ] Beat 4 references the prior app artifact by exact name (`agent/medassist.py` `run_medassist`, `observability/trace.py` `time.perf_counter` pattern)
-- [ ] app_artifact_in / app_artifact_out stated (in = `run_medassist` + `request_trace`/`trace`/`Span`; out = `agent/budget.py` `budget_guard` + `BudgetConfig` + `BudgetReport`)
-- [ ] Slides outline present (two groups: where time/tokens go + read cost from LiteLLM; a budget guard with caps that halt gracefully)
-- [ ] No new library; uses stdlib `time.perf_counter` + LiteLLM cost/usage (already pinned); notebook mocks LiteLLM responses so it needs no live key or spend
-- [ ] LiteLLM cost/token APIs validated against current docs (response_cost in _hidden_params; completion_cost(completion_response=...); token_counter; usage prompt/completion/total)
-- [ ] Recording timing reasonable for one video (~34 min, within 20-40)
-- [ ] Bridges to next video in wrap-up (finished-medassist-scored)
-- [ ] before/app == video 10 after/app, byte-for-byte (one entry point + end-to-end trace present)
-- [ ] after/app is a FULL runnable copy with `agent/budget.py` added and the prior modules unchanged
+- [ ] Every concept has a diagram placeholder (`cost-tokens-latency-sources.mmd`, `budget-guard-loop.mmd`)
+- [ ] Every teaching code cell is a bare `# None` (cells 9, 11, 16, 18); felt-pain demos (cells 6, 13) and the read-the-report demo (cell 19) are runnable, not `# None`
+- [ ] Beat 3 is an isolated demo (plain readers / a tiny loop, no app import); Beat 4 advances MedAssist (`agent/budget.py` read half, then caps + guard)
+- [ ] Beat 4 references the prior app artifact by exact name (`agent/medassist.py` `run_medassist`; `observability/trace.py` `perf_counter` latency / the video-10 trace tree; LiteLLM `response_cost` / `usage` / `completion_cost`)
+- [ ] app_artifact_in / app_artifact_out stated (in = `run_medassist` wrapped in `request_trace` + nested `trace.py`; out = `agent/budget.py` `BudgetConfig`/`BudgetReport`/`budget_guard` + `tests/unit/test_budget.py`)
+- [ ] Slides outline present (two groups: two numbers two sources; a budget is a guard checked before each call)
+- [ ] Dataset: none new; corpus referenced from `assets/medical_textbooks/`, never copied
+- [ ] All library versions: no new dependency (cost/tokens from LiteLLM already in the stack; latency from stdlib `perf_counter`); install line keeps litellm + langgraph, unpinned by design
+- [ ] Recording timing reasonable for one video (~36 min, within 20-40)
+- [ ] Bridges to next video in wrap-up (video 12 finished-medassist-scored: full probe scorecard vs Module 1 baseline, the budget keeps each probe affordable)
+- [ ] before/app == video 10 after/app, byte-for-byte (the integrated agent with one end-to-end trace tree and per-span `perf_counter` latency, no budget yet)
+- [ ] after/app is a FULL runnable copy adding `agent/budget.py` and `tests/unit/test_budget.py`
+- [ ] INTEGRATION VIDEO: primary check is manual via Gradio (the bot stays responsive; cost/latency visible in trace or panel, V11.3 on-camera); the automated rows V11.1/V11.2 are unit-tested with LiteLLM mocked (no live call)
+- [ ] Stack alignment: OpenAI gpt-4o-mini via LiteLLM inside the agent; cost/tokens read from LiteLLM; latency from stdlib; no Bedrock/SageMaker on the main path
+- [ ] AI-tells clean (plain ASCII, no em/en dash, no Unicode multiplication, no bare separators)
+- [ ] No branding (no Datatrainers/Pluralsight/etc.)
 
 # RESEARCH VALIDATED (June 2026)
 
-1. https://docs.litellm.ai/docs/completion/token_usage - Official LiteLLM docs confirm cost is read via `response._hidden_params["response_cost"]`, `litellm.completion_cost(completion_response=response)` (and the prompt/completion-string form), and `litellm.token_counter(model=, messages=)`; usage carries prompt_tokens/completion_tokens/total_tokens. Basis for `_cost_from_response` and `_usage_from_response` reading from LiteLLM rather than hand-deriving.
-2. https://github.com/BerriAI/litellm/issues/16021 - response_cost is NOT reliably populated for streaming (and some providers): in non-streaming mode cost is on the response, in streaming it can be missing. Basis for keeping the `litellm.completion_cost(...)` fallback in `_cost_from_response` and for the notebook using non-streaming responses.
-3. https://streamkap.com/resources-and-guides/agent-decision-latency-budget - An agent request's latency breaks down across routing, context retrieval (variable, on the critical path), the model call (the dominant contributor, gpt-4o-mini 150-500ms), and tool execution; retrieval/tool calls can be 40-50% of execution time. Basis for the cost-token-waterfall diagram and Concept A's "where the time and tokens go".
-4. https://relayplane.com/blog/agent-runaway-costs-2026 - Runaway cost is a real failure mode (a documented single session reaching thousands of dollars); the fix is a token/cost budget per task, not just an iteration count, with hard caps that return a clean stop so the planner terminates instead of looping. Basis for Concept B's felt pain and the three-cap (cost/calls/latency) BudgetConfig with graceful cap().
-5. https://dev.to/alanwest/how-to-stop-your-llm-agent-from-looping-itself-into-oblivion-27eh - Hard iteration caps plus a token budget per task, with the budget hit returning an error to the agent so the bill stops growing, are the standard guardrails against agent loops. Basis for over_budget() being checked BEFORE the next call and cap() recording a graceful halt.
-6. https://www.truefoundry.com/blog/rate-limiting-ai-agents-preventing-llm-api-exhaustion - Production budget enforcement uses per-request/per-trace token-budget caps and alerts at 50/80/100 percent of budget at a gateway layer; the same idea scales down to a per-request guard. Basis for the wrap-up take-home on where caps live in production.
+1. https://docs.litellm.ai/docs/completion/token_usage - LiteLLM returns `response_cost` in all calls, accessible as `response._hidden_params["response_cost"]`; `completion_cost(completion_response=response)` returns the overall USD cost for a given LLM API call (combining token_counter and cost_per_token), and `token_counter(model=..., messages=...)` returns the token count using the model-specific tokenizer (tiktoken fallback). This is the exact "read cost + tokens from LiteLLM, never hand-derive" mechanism `_cost_from_response` / `_usage_from_response` implement, with `completion_cost` as the documented fallback.
+2. https://docs.litellm.ai/docs/completion/output - LiteLLM returns an OpenAI-compatible `usage` object on every completion with `prompt_tokens`, `completion_tokens`, and `total_tokens`; by default token usage is returned in all completion requests. Confirms the `usage` fields `_usage_from_response` reads and the `BudgetReport` token fields.
+3. https://www.braintrust.dev/blog/track-llm-token-usage - Prompt bloat, context-window pressure, and runaway agent loops all increase token usage; per-step visibility (prompt vs completion vs context window) is the basis for cost control. Justifies the felt-pain framing that an integrated agent calling the model and tools per turn can quietly get expensive, and that you track prompt/completion tokens separately.
+4. https://www.braintrust.dev/blog/track-llm-costs - LLM cost tracking breaks when the provider invoice is the only source of truth; per-user, per-feature, and per-agent-run attribution must be captured in code at call time. Supports building a per-request `BudgetReport` rather than relying on the after-the-fact invoice, and capturing cost at `record_call` time.
+5. https://langchain-ai.github.io/langgraph/troubleshooting/errors/GRAPH_RECURSION_LIMIT/ - LangGraph's default `recursion_limit` is 25; when an agent loop reaches it, LangGraph raises `GraphRecursionError` rather than returning gracefully, and the limit is set via the `recursion_limit` key in the run config. This is the real loop-cap MedAssist's `max_calls` cap sits in front of (we cap sooner and degrade gracefully instead of raising).
+6. https://docs.python.org/3/library/time.html#time.perf_counter - `time.perf_counter()` returns the value of a performance counter, the clock with the highest available resolution to measure a short duration; it is monotonic and includes time elapsed during sleep, which is exactly what a wall-clock latency budget needs. Justifies hand-rolling latency with `perf_counter` (not deriving it, and not using `time.time()` which can jump on a clock change).
+7. https://peps.python.org/pep-0418/ - PEP 418 added `time.monotonic()` and `time.perf_counter()` specifically because `time.time()` is not monotonic and can move backward when the system clock is adjusted; `perf_counter` is the recommended performance/benchmarking clock. Confirms the wrap-up note that latency uses `perf_counter`, not `time.time()`.
+8. https://www.learnbyexample.org/python-time-module/ - `time.perf_counter()` provides the highest available resolution in wall-clock time, ideal for precise benchmarking of code segments, measured as `end - start` around the block. Matches the budget guard's `__enter__`/`__exit__` `perf_counter` timing and `_elapsed()`.
