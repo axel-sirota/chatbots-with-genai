@@ -1,0 +1,54 @@
+{
+  "title": "The Hand Loop Gets Clunky, Enter LangGraph - MedAssist Module 2 Video 5",
+  "module": "2",
+  "slides": [
+    { "layout":"opener",
+      "eyebrow":"MODULE 2  -  VIDEO 5",
+      "title":"Enter LangGraph",
+      "subhead":"Our loop works, but we wrote all of it",
+      "number":"05" },
+
+    { "layout":"statement",
+      "eyebrow":"THE PROBLEM, FELT",
+      "title":["The plumbing ", "does not scale"],
+      "body":"To add memory or retries next, we would thread more code through run_loop. The mechanic is sound, but every new capability means more hand-written wiring in one function." },
+
+    { "layout":"diagram",
+      "eyebrow":"CONCEPT A  -  AN AGENT IS A GRAPH",
+      "title":["An agent is a ", "state graph"],
+      "subhead":"A model node, a tool node, and a loop edge - create_react_agent gives us exactly this",
+      "diagram":"react-agent-graph.mmd" },
+
+    { "layout":"statement",
+      "eyebrow":"INTO THE BUILD",
+      "title":["Same tools, ", "same prompt"],
+      "body":"We hand LangGraph our two tools and our system prompt, and get the same agent back as a compiled graph. Nothing new is invented; the graph is a mature implementation of the loop we already know." },
+
+    { "layout":"statement",
+      "eyebrow":"CONCEPT B  -  WHAT ACTUALLY CHANGES",
+      "title":["The behavior is ", "identical"],
+      "body":"Switching to a library is only worth it if the agent behaves the same. The hand loop chose a tool, ran it, observed, and looped until it answered. The graph does exactly that - only the amount of code we maintain changes." },
+
+    { "layout":"image-right",
+      "title":["Boxes we ", "no longer own"],
+      "bullets":[
+        "build tool specs",
+        "call the model and parse tool_calls",
+        "dispatch each call by name",
+        "append the result and re-loop",
+        "the max_steps cap"
+      ],
+      "diagram":"handloop-to-graph.mmd" },
+
+    { "layout":"diagram",
+      "eyebrow":"CONCEPT B  -  HAND LOOP TO ONE CALL",
+      "title":["One call replaces ", "the whole loop"],
+      "subhead":"Every hand-loop box maps to a single create_react_agent(model, tools, prompt)",
+      "diagram":"handloop-to-graph.mmd" },
+
+    { "layout":"statement",
+      "eyebrow":"INTO THE BUILD",
+      "title":["Write ", "graph.py"],
+      "body":"We add build_agent and run_agent in agent/graph.py, keep loop.py as the teaching reference, and confirm the graph answers a tool-using turn just like the loop did - same string in, same string out." }
+  ]
+}

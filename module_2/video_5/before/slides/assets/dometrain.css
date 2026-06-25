@@ -1,0 +1,153 @@
+/* ============================================================================
+   Dometrain course deck theme - MedAssist
+   One file, all 5 layouts. Pairs with vendored reveal/reveal.css.
+   Palette extracted from the official Dometrain .pptx theme.
+   Diagrams are EMBEDDED PNGs (rendered by mmdc) - never live mermaid.
+   ============================================================================ */
+:root{
+  --dt-violet:#7A2FB5;
+  --dt-violet-deep:#4B1E86;
+  --dt-green:#158158;
+  --dt-blue:#1920E9;        /* title second-colour accent (from template) */
+  --dt-ink:#262626;
+  --dt-muted:#3F3F3F;
+  --dt-bg1:#ffffff;
+  --dt-bg2:#EFEAFB;         /* soft violet wash */
+  --dt-panel:#1b1b24;       /* dark code panel */
+  --dt-row-a:#F6F0FC;       /* table zebra a */
+  --dt-row-b:#FBF7FE;       /* table zebra b */
+}
+
+/* deck is authored against a 1280x720 canvas (Reveal width/height) */
+.reveal{ font-family:Arial,"Segoe UI",Helvetica,sans-serif; color:var(--dt-ink); }
+
+/* every slide is a full-bleed absolute canvas (house rule for reveal 5) */
+.reveal .slides section{
+  position:absolute!important; inset:0;
+  box-sizing:border-box; padding:5% 6%;
+  text-align:left;
+  background:linear-gradient(135deg,var(--dt-bg1) 0%,var(--dt-bg2) 100%);
+}
+
+/* ---- shared furniture (logo, eyebrow, title, page badge, copyright) ---- */
+.dt-logo{ position:absolute; top:5%; right:6%; height:46px; }
+.dt-eyebrow{
+  text-transform:uppercase; letter-spacing:.12em;
+  font-size:18px; color:var(--dt-muted); margin:0 0 10px 0;
+}
+.dt-title{
+  font-size:54px; font-weight:700; line-height:1.05;
+  color:var(--dt-ink); margin:0 0 6px 0;
+}
+.dt-title .accent{ color:var(--dt-blue); }
+.dt-subhead{ font-size:24px; color:var(--dt-muted); margin:8px 0 0 0; }
+.dt-pagenum{
+  position:absolute; bottom:4%; right:6%;
+  width:34px; height:34px; border-radius:50%;
+  background:linear-gradient(135deg,var(--dt-violet),var(--dt-green));
+  color:#fff; font-size:16px; display:flex; align-items:center; justify-content:center;
+}
+.dt-copyright{ position:absolute; bottom:4.5%; left:6%; font-size:13px; color:var(--dt-muted); }
+
+/* ===================== LAYOUT: diagram (template slide 4) ================== */
+/* the diagram is the point of the slide - give it the lower two-thirds of the canvas */
+.dt-diagram .dt-figure{
+  position:absolute; left:5%; right:5%; top:300px; bottom:7%;
+  display:flex; align-items:center; justify-content:center;
+}
+/* fit by BOTH dimensions so wide (LR) and tall (TD) diagrams both fill the zone,
+   aspect ratio preserved, never clipped or stretched. */
+.dt-diagram .dt-figure img{
+  max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain;
+}
+
+/* ===================== LAYOUT: code (template slide 8) ==================== */
+.dt-code .dt-left{
+  position:absolute; left:6%; top:30%; width:30%;
+}
+.dt-code .dt-left .dt-title{ font-size:48px; }
+.dt-code .dt-panel{
+  position:absolute; right:6%; top:14%; width:55%; bottom:14%;
+  background:var(--dt-panel); border-radius:14px;
+  padding:30px 34px; box-sizing:border-box;
+  box-shadow:0 18px 40px rgba(40,20,80,.18);
+}
+.dt-code .dt-panel pre{
+  margin:0; color:#e8e8f0; font-family:"SF Mono",Menlo,Consolas,monospace;
+  font-size:19px; line-height:1.5; white-space:pre; overflow:hidden;
+}
+.dt-code .dt-panel .kw{ color:#c792ea; }   /* keyword violet */
+.dt-code .dt-panel .st{ color:#7ee787; }   /* string green   */
+.dt-code .dt-panel .cm{ color:#8b8ba0; }   /* comment grey   */
+
+/* ===================== LAYOUT: table (template slide 11) ================== */
+.dt-table .dt-title{ text-align:center; font-size:48px; margin-top:6%; }
+.dt-table table{
+  position:absolute; left:8%; right:8%; top:34%;
+  border-collapse:collapse; width:84%;
+  border-radius:12px; overflow:hidden;
+  box-shadow:0 14px 34px rgba(40,20,80,.14);
+  font-size:20px;
+}
+.dt-table thead th{
+  background:linear-gradient(90deg,var(--dt-violet),#b06fe0);
+  color:#fff; font-weight:600; padding:16px 22px; text-align:left;
+}
+.dt-table tbody td{ padding:13px 22px; color:var(--dt-ink); }
+.dt-table tbody tr:nth-child(odd) td{ background:var(--dt-row-a); }
+.dt-table tbody tr:nth-child(even) td{ background:var(--dt-row-b); }
+
+/* ===================== LAYOUT: module-opener (template slide 12) ========== */
+.dt-opener{
+  background:linear-gradient(120deg,#241a4d 0%,#3a2270 55%,#1a1430 100%)!important;
+  color:#fff;
+}
+.dt-opener .dt-eyebrow{ color:#c9b6ef; }
+.dt-opener .dt-panel{
+  position:absolute; left:6%; top:18%; width:52%;
+}
+.dt-opener .dt-title{ color:#fff; font-size:60px; }
+.dt-opener .dt-subhead{ color:#d8ccf3; position:absolute; left:6%; bottom:14%; font-size:26px; }
+.dt-opener .dt-bignum{
+  position:absolute; right:7%; bottom:8%;
+  font-size:200px; font-weight:800; line-height:.8;
+  color:#fff; opacity:.92;
+}
+.dt-opener .dt-logo{ height:40px; }
+
+/* ===================== LAYOUT: statement (text-only hook/bridge) ========== */
+/* A big-title + short body slide for problem hooks and build bridges - no media. */
+.dt-statement{ display:flex; flex-direction:column; justify-content:center; }
+.dt-statement .dt-eyebrow{ margin-bottom:18px; }
+.dt-statement .dt-title{
+  font-size:60px; max-width:80%; margin-bottom:24px;
+}
+.dt-statement .dt-body{
+  font-size:28px; color:var(--dt-muted); line-height:1.45; max-width:74%;
+}
+.dt-statement .dt-accentbar{
+  width:88px; height:6px; border-radius:3px;
+  background:linear-gradient(90deg,var(--dt-violet),var(--dt-green));
+  margin:0 0 26px 0;
+}
+
+/* ===================== LAYOUT: image-right (template slide 14) ============ */
+.dt-imgright .dt-left{
+  position:absolute; left:6%; top:24%; width:38%;
+}
+.dt-imgright .dt-bullets{
+  list-style:none; padding:0; margin:28px 0 0 0;
+  font-size:22px; color:var(--dt-muted); line-height:1.5;
+}
+.dt-imgright .dt-bullets li{ margin:0 0 16px 0; padding-left:24px; position:relative; }
+.dt-imgright .dt-bullets li::before{
+  content:""; position:absolute; left:0; top:.55em;
+  width:10px; height:10px; border-radius:2px; background:var(--dt-violet);
+}
+.dt-imgright .dt-card{
+  position:absolute; right:6%; top:16%; width:46%; bottom:14%;
+  background:#fff; border-radius:16px; padding:24px;
+  box-shadow:0 18px 44px rgba(40,20,80,.16);
+  display:flex; align-items:center; justify-content:center;
+}
+.dt-imgright .dt-card img{ max-width:100%; max-height:100%; object-fit:contain; }
