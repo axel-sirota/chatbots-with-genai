@@ -50,6 +50,13 @@ commands, the root `CLAUDE.md`, and the lessons in [08-LESSONS-LEARNED.md](08-LE
     worktree per module, each sequential inside) ONLY in COURSE mode, and ONLY after every reference
     app is built (the serial Phase 1 chain). The reference-app chain itself is serial. See
     docs/10-REFERENCE-APP-MODEL.md and the workflow-execute two-mode model.
+19. Two-gate per-video acceptance, DETERMINISTIC FIRST. A video is accepted only when GATE 1
+    (deterministic `slice_gate.py`: checkpoint-equality, delta-scope AST, continuity, tests) passes AND
+    THEN GATE 2 (codex adversarial narrative) passes. Gate 1 runs first; if it fails, codex does not
+    run. Equality / "exactly the declared delta" / "nothing else" are NEGATION constraints: the LLM
+    Critic has NEGATION BLINDNESS (it underweights them and passed drifted slices), so these are ALWAYS
+    checked deterministically and NEVER decided by codex. Prefer carving slices from the reference app
+    via git so checkpoint-equality holds by construction. See docs/06-WORKFLOW-BUILD.md Step 3b.
 
 ## The gates table
 
@@ -65,7 +72,8 @@ commands, the root `CLAUDE.md`, and the lessons in [08-LESSONS-LEARNED.md](08-LE
 | AI-tells clean | scan (audit) | indexing as done | plain ASCII everywhere |
 | Cards approved | `/workflow-plan` (HUMAN GATE 2) | build starts | approve the per-video cards |
 | Wave safe | `load_wave.py` | the swarm starting | `problems` empty, `overlaps` == {} |
-| Per-video build valid | `/build-video` self-verify | merging that video | this video's DoD V-rows satisfied + before/after app + notebook checks pass |
+| Per-video GATE 1 (deterministic) | `slice_gate.py` | running codex + advancing to K+1 | checkpoint-equality (after[K] == reference snapshot at K), delta-scope AST (== DoD declared set, no leakage/omission), continuity (before[K] == after[K-1]), tests green - `problems` empty |
+| Per-video GATE 2 (codex) | codex adversarial review | advancing to K+1 | teaching narrative / 4-beat / `# None` / slides / AI-tells; runs ONLY after Gate 1 passed; never judges equality/scope |
 | Module reconciled | reconcile (build) | calling the module done | byte-for-byte spine + artifact chain hold |
 | Module audited | adversarial audit | calling the module done | diagram-first, 4-beat, `# None`, AI-tells, branding |
 

@@ -165,19 +165,42 @@ BUILD step (one agent per video, grounded in the four inputs: card, DoD, researc
 6. **COMMIT this video immediately** (commit-per-video rule): `git add module_<N>/video_<K> ...` then
    `git commit -m "build(m<N> v<K>): <slug>"`. One commit per video.
 
-REVIEW step (one reviewer per video, after the commit, before advancing):
-- Run the codex adversarial review over this video's diff, plus the continuity audit:
-  - **`before/app[K]` == `after/app[K-1]` byte-for-byte** (the sequential invariant; for v2,
-    `before/app` == the finished prior-module app). This is the property that drifts under parallel
-    builds; here it holds by construction, and the review confirms it.
-  - `after/app[K]` = `before/app[K]` + exactly this video's delta (by exact name); imports clean.
-  - before notebook: bare `# None` teaching cells + runnable setup + 4-beat arc + diagram placeholder
-    per concept + lead-in/cue per `# None`. after notebook: every `# None` filled+runnable;
-    before/after cell-for-cell identical.
-  - Beat 4 references the `app_artifact_in` by exact name. AI-tells clean. Only the card's
-    `sub_folders` built; no `__pycache__`.
-- **FAIL -> repair this video and re-review.** If it still fails, STOP the run (do not advance - a
-  broken video would corrupt every later video's carry-forward). **PASS -> advance to video K+1.**
+REVIEW step - TWO GATES, deterministic FIRST (one reviewer per video, after the commit, before advancing):
+
+WHY TWO GATES: the equality / "exactly the declared delta" / "nothing else" rules are NEGATION and
+EQUALITY constraints. LLM critics have NEGATION BLINDNESS - they underweight exactly these and
+false-negative on drift (this is how earlier slices passed codex while diverging from the reference
+app: leaked files, missing tests). So those checks are DETERMINISTIC (Gate 1), and codex is a SECOND
+adversarial layer for narrative/teaching only (Gate 2). Codex NEVER owns the equality/scope verdict.
+
+GATE 1 - DETERMINISTIC quality gate (must PASS before Gate 2 runs). Run:
+  ~/.venv/ai-global/bin/python3 .claude/skills/workflow-execute/scripts/slice_gate.py \
+    <repo> <N> <K> <prevK> --course-dir <course-root> [--ref-snapshot <ref-app-at-K-commit>] \
+    --declared-files "<DoD video-K declared files, comma-sep>" \
+    --declared-symbols "<DoD video-K app_artifact_out + declared symbols, comma-sep>"
+It checks, deterministically:
+  - CHECKPOINT: `after/app[K]/medassist` == the reference_app/module<N> snapshot at this video's
+    reference commit (byte-for-byte; for the LAST video the whole after/app == the full reference app).
+    Pass `--ref-snapshot` (a git-extracted reference tree at the K commit) for exact equality.
+  - DELTA-SCOPE (AST): the changed files + added/changed defs/classes (Python `ast`) between
+    after[K-1] and after[K] EQUAL the DoD video-K declared set - no undeclared file/symbol (LEAKAGE),
+    nothing missing (OMISSION). This catches exactly what codex missed.
+  - CONTINUITY: before/app[K] == after/app[K-1] byte-for-byte.
+  - TESTS: after/app[K] unit suite green.
+A non-empty `problems` array (exit 2) FAILS the video - do NOT run codex, go straight to repair.
+
+GATE 2 - CODEX adversarial review (only if Gate 1 passed): judge the TEACHING layer over the
+now-verified code - before notebook bare `# None` + runnable setup + 4-beat arc + diagram per concept
++ lead-in/cue; after notebook every `# None` filled + cell-for-cell parity; Beat 4 references the
+`app_artifact_in` by name; slides present; AI-tells clean. Codex judges the committed tree (see the
+committed-tree rule below); it does NOT re-judge equality/scope (Gate 1 owns those).
+
+- **Any gate FAIL -> repair this video and re-run BOTH gates.** If still failing, STOP the run (do not
+  advance - a broken video corrupts every later video's carry-forward). **Both PASS -> advance to K+1.**
+
+SLICER NOTE: to make CHECKPOINT pass by construction, prefer CARVING after/app[K] from the reference
+app via git (extract reference_app/module<N> at video K's commit), not rebuilding it. Rebuilding is
+what drifts.
 
 ## Step 2 - (folded into Step 1) the sequential carry is the reconcile
 There is no separate merge/reconcile step. Because each video's `before/app` is COPIED from the prior
@@ -270,11 +293,14 @@ build+review before starting the next, so the carry-forward (`before[K]` = `afte
    resume from the last committed video. Never batch multiple videos into one commit.
 5. **Build cell by cell.** Build agents build notebooks one cell per NotebookEdit, verify cell-id
    ordering before every edit, run the AI-tells scan, and never batch cells.
-6. **Review gates each video (codex).** After each video's build+commit, run the codex adversarial
-   review + the continuity audit (before[K] == after[K-1] byte-for-byte; delta correct; notebook
-   4-beat + # None discipline; AI-tells clean; only the card's sub_folders built). On FAIL, repair
-   that video and re-review; if it still fails, STOP the run (do not let drift propagate to later
-   videos). On PASS, advance.
+6. **TWO-GATE review per video, DETERMINISTIC FIRST.** After each video's build+commit:
+   GATE 1 (deterministic, `slice_gate.py`): checkpoint-equality (after[K] == reference-app snapshot at
+   K), delta-scope by AST (changed files + added defs/classes == DoD declared set: no leakage, no
+   omission), continuity (before[K] == after[K-1]), tests green. GATE 2 (codex adversarial): teaching
+   narrative / 4-beat / # None / AI-tells, only if Gate 1 passed. Equality/scope/"nothing else" are
+   NEGATION constraints and are NEVER judged by the codex Critic (negation blindness) - Gate 1 owns
+   them deterministically. Any gate FAIL -> repair + re-run both; still failing -> STOP. Both PASS ->
+   advance.
 7. **Codex review skips loudly** if `codex` is missing (fall back to a strong adversarial reviewer);
    a skip is reported, never counted as a silent pass. After all videos pass, run ONE module-level
    codex audit of the whole.
@@ -297,6 +323,9 @@ build+review before starting the next, so the carry-forward (`before[K]` = `afte
 - The verify checks: `.claude/commands/validate-notebooks.md`, `.claude/commands/verify-research.md`.
 - Worktree helper: `.claude/skills/workflow-execute/scripts/worktree.sh` (SCRIPT PORT PENDING - still topic-arged).
 - Plan loader: `.claude/skills/workflow-execute/scripts/load_wave.py` (ported this pass).
+- GATE 1 deterministic slice checker: `.claude/skills/workflow-execute/scripts/slice_gate.py` (ported +
+  proven this pass: checkpoint-equality + AST delta-scope + continuity + tests; stdlib-only). This is
+  the negation-blindness fix - it catches drift/leakage/omission the codex Critic misses.
 - Notebook/app gate runner: `.claude/skills/workflow-execute/scripts/validate_notebooks.py` (SCRIPT PORT PENDING).
 - Codex review: `.claude/skills/codex-consult/scripts/run.py`.
 - Named workflow: `.claude/workflows/wave-execute.js` (ported this pass, exists on disk; template pointer: `templates/wave.workflow.js`).

@@ -3,15 +3,12 @@ export const meta = {
   description: 'Build all Module 3 course videos SEQUENTIALLY in the build/module-3 worktree: build -> codex review -> next. before/app[K] carried from after/app[K-1] byte-for-byte. Runs concurrently with other modules (module-level parallelism test).',
   phases: [
     { title: 'Build', detail: 'per video: slice before/after app + notebook + slides from card/DoD/research/reference app' },
-    { title: 'Review', detail: 'per video: codex adversarial + continuity audit before advancing' },
+    { title: 'Review', detail: 'per video: GATE 1 deterministic slice_gate.py (checkpoint==/delta-scope/continuity/tests) MUST pass, then GATE 2 codex adversarial narrative' },
   ],
 }
 
-// M3 = 10 videos. v1 slides-only. Sequential. v1+v2+v3 built+verified (resume from v4).
+// M3 = 10 videos. v1 slides-only. Sequential. v1-v6 built+verified (resume from v7; fix active).
 const VIDEOS = [
-  { k: '4',  slug: 'retrieve-tool',            appDelta: true },
-  { k: '5',  slug: 'remote-pinecone-haystack', appDelta: true },
-  { k: '6',  slug: 'local-file-upload',        appDelta: true },
   { k: '7',  slug: 'local-vs-remote',          appDelta: true },
   { k: '8',  slug: 'deepeval-eval',            appDelta: true },
   { k: '9',  slug: 'deepeval-tune',            appDelta: true },
@@ -31,6 +28,41 @@ const REVIEW_SCHEMA = {
   type: 'object', additionalProperties: false,
   required: ['video', 'verdict', 'continuity_ok', 'findings'],
   properties: { video: { type: 'string' }, verdict: { type: 'string', enum: ['PASS', 'FAIL'] }, continuity_ok: { type: 'boolean' }, findings: { type: 'string' } },
+}
+const GATE1_SCHEMA = {
+  type: 'object', additionalProperties: false,
+  required: ['video', 'verdict', 'problems', 'soft_notes'],
+  properties: { video: { type: 'string' }, verdict: { type: 'string', enum: ['PASS', 'FAIL'] }, problems: { type: 'string' }, soft_notes: { type: 'string' } },
+}
+
+const REPO = '/Users/axelsirota/repos/chatbots-with-genai'
+const GATE = `${REPO}/.claude/skills/workflow-execute/scripts/slice_gate.py`
+
+// GATE 1 - DETERMINISTIC. Runs slice_gate.py with the DoD video-K declared file/symbol set.
+// Negation-blindness fix: equality/scope/continuity/tests are checked by the script, never the LLM.
+function gate1Prompt(v, prevK) {
+  const dir = dirName(v.k)
+  return `You are GATE 1 (the DETERMINISTIC quality gate) for Module 3 video ${v.k} (${v.slug}),
+built in ${WT} on build/module-3. You do NOT judge by reading - you RUN the deterministic checker and
+report exactly what it prints. The codex review (Gate 2) runs only if you PASS.
+
+STEP A - extract the DoD video-${v.k} declared delta (the source of truth for scope). Read:
+  ${WT}/reference_app/module3/plans/DEFINITION_OF_DONE_module3.md
+Find the video-${v.k} section. Collect:
+  - DECLARED FILES: every medassist/... file the section says this video ADDS or CHANGES (relative to
+    after/app, e.g. medassist/eval/deepeval_runner.py, tests/unit/test_eval_runner.py).
+  - DECLARED SYMBOLS: every function/class/method the section names as added (app_artifact_out +
+    any V-row symbol), e.g. run_eval, DeepEvalRunner, DeepEvalRunner.score.
+Comma-join each list (no spaces inside, e.g. "a.py,b.py").
+
+STEP B - run the checker (use the module venv python, absolute paths):
+  ${VENV} ${GATE} ${WT} 3 ${v.k} ${prevK} --course-dir ${WT} --venv ${VENV} \\
+    --declared-files "<files>" --declared-symbols "<symbols>"${v.k === 'epilogue' ? ' --last' : ''}
+It prints JSON {checkpoint_ok, delta_scope_ok, continuity_ok, tests_ok, problems:[...], soft_notes:[...]}
+and exits 0 (pass) or 2 (fail). Capture the full JSON.
+
+VERDICT: PASS iff the printed "problems" array is EMPTY (exit 0). Otherwise FAIL.
+Return: video, verdict, problems (the JSON problems array joined by " | ", or ""), soft_notes (joined).`
 }
 
 function dirName(k) { return k === 'epilogue' ? 'epilogue' : `video_${k}` }
@@ -130,20 +162,37 @@ Return: video, verdict (PASS|FAIL), continuity_ok (bool), findings.`
 }
 
 const summary = []
-let prevK = '3'  // resume: v1+v2+v3 built+verified; v4 carries from v3's after/app
+let prevK = '6'  // resume: v1-v6 built+verified; v7 carries from v6's after/app
 for (const v of VIDEOS) {
   phase('Build')
   const build = await agent(buildPrompt(v, prevK), { label: `build:m3-v${v.k}`, phase: 'Build', schema: BUILD_SCHEMA })
+
+  // GATE 1 - DETERMINISTIC (must PASS before codex). Repair once on failure, re-run Gate 1.
   phase('Review')
+  let gate1 = await agent(gate1Prompt(v, prevK), { label: `gate1:m3-v${v.k}`, phase: 'Review', schema: GATE1_SCHEMA })
+  if (gate1 && gate1.verdict === 'FAIL') {
+    log(`v${v.k} GATE 1 FAIL (deterministic): ${gate1.problems} -- repairing once`)
+    await agent(buildPrompt(v, prevK, `GATE 1 deterministic problems (fix exactly these): ${gate1.problems}`), { label: `repair:m3-v${v.k}`, phase: 'Build', schema: BUILD_SCHEMA })
+    gate1 = await agent(gate1Prompt(v, prevK), { label: `gate1-re:m3-v${v.k}`, phase: 'Review', schema: GATE1_SCHEMA })
+  }
+  if (!gate1 || gate1.verdict !== 'PASS') {
+    summary.push({ video: v.k, built: !!(build && build.committed), gate1: gate1 ? gate1.verdict : 'NONE', verdict: 'GATE1_FAIL' })
+    log(`STOPPING at v${v.k} (Gate 1 deterministic failed after repair: ${gate1 ? gate1.problems : 'no result'}).`)
+    return { stoppedAt: v.k, gate1Problems: gate1 ? gate1.problems : null, summary }
+  }
+
+  // GATE 2 - CODEX adversarial (teaching narrative only; only runs because Gate 1 passed).
   let review = await agent(reviewPrompt(v, prevK), { label: `review:m3-v${v.k}`, phase: 'Review', schema: REVIEW_SCHEMA })
   if (review && review.verdict === 'FAIL') {
-    log(`v${v.k} FAILED: ${review.findings} -- repairing once`)
-    await agent(buildPrompt(v, prevK, review.findings), { label: `repair:m3-v${v.k}`, phase: 'Build', schema: BUILD_SCHEMA })
+    log(`v${v.k} GATE 2 (codex) FAIL: ${review.findings} -- repairing once`)
+    await agent(buildPrompt(v, prevK, review.findings), { label: `repair2:m3-v${v.k}`, phase: 'Build', schema: BUILD_SCHEMA })
+    // re-run BOTH gates after a repair (a narrative fix could touch code)
+    gate1 = await agent(gate1Prompt(v, prevK), { label: `gate1-re2:m3-v${v.k}`, phase: 'Review', schema: GATE1_SCHEMA })
     review = await agent(reviewPrompt(v, prevK), { label: `re-review:m3-v${v.k}`, phase: 'Review', schema: REVIEW_SCHEMA })
   }
-  const ok = review && review.verdict === 'PASS'
-  summary.push({ video: v.k, built: !!(build && build.committed), verdict: review ? review.verdict : 'NONE' })
-  log(`v${v.k}: built=${!!(build && build.committed)} verdict=${review ? review.verdict : 'NONE'}`)
+  const ok = gate1 && gate1.verdict === 'PASS' && review && review.verdict === 'PASS'
+  summary.push({ video: v.k, built: !!(build && build.committed), gate1: gate1 ? gate1.verdict : 'NONE', verdict: review ? review.verdict : 'NONE' })
+  log(`v${v.k}: built=${!!(build && build.committed)} gate1=${gate1 ? gate1.verdict : 'NONE'} gate2=${review ? review.verdict : 'NONE'}`)
   if (!ok) { log(`STOPPING at v${v.k} (failed after repair).`); return { stoppedAt: v.k, summary } }
   prevK = v.k
 }

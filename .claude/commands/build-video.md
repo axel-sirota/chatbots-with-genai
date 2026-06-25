@@ -70,6 +70,26 @@ This is a REFUSAL, not a warning. Build the `before/app` and `after/app` by CARV
 app's state at this video's checkpoint (copy the relevant package state), not by retyping from the
 plan. The built reference app is the single source of truth for the app code.
 
+CARVE, do not rebuild: prefer copying the reference app's package state for this checkpoint (cp -R /
+git-extract of `reference_app/module<N>` at the video-K reference commit) over re-deriving the code.
+Rebuilding is what drifts; carving makes the deterministic checkpoint-equality gate (below) pass by
+construction.
+
+## ACCEPTANCE: TWO GATES, deterministic FIRST
+
+A video is DONE only when BOTH gates pass, in order:
+
+- GATE 1 - DETERMINISTIC (`slice_gate.py`, the hard quality gate): checkpoint-equality (after/app[K]
+  == the reference-app snapshot at this video; the LAST video's after/app == the whole reference app),
+  delta-scope by AST (changed files + added defs/classes == the DoD video-K declared set: no leakage,
+  no omission), continuity (before/app[K] == after/app[K-1] byte-for-byte), tests green. Run:
+  `~/.venv/ai-global/bin/python3 .claude/skills/workflow-execute/scripts/slice_gate.py <repo> <N> <K>
+  <prevK> --course-dir <root> --declared-files "<DoD files>" --declared-symbols "<DoD symbols>"`.
+  A non-empty `problems` array FAILS the video - repair, do NOT run Gate 2.
+- GATE 2 - CODEX adversarial (only if Gate 1 passed): teaching narrative, 4-beat arc, bare `# None`
+  discipline, slides, AI-tells. Codex NEVER judges equality/scope ("nothing else" / "must equal" are
+  NEGATION constraints - LLMs are blind to them; Gate 1 owns them deterministically).
+
 ---
 
 **CRITICAL INSTRUCTIONS - READ CAREFULLY BEFORE STARTING**

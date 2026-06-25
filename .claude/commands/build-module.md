@@ -165,11 +165,15 @@ loop around it and the reconcile/audit afterwards. What it does, per video, in `
    (before/slides, when present, is produced by the `/build-slides` skill - the Dometrain offline
    Reveal deck - which `/build-video` delegates to; slides are never hand-authored HTML.)
 
-4. **Per-video verify + audit** - the video is gated by `/validate-notebooks` (before notebook:
-   bare `# None`, runnable setup, 4 beats, diagram placeholder, lead-in + cue, Beat-4 by name;
-   after notebook: every `# None` filled + runnable, cell-for-cell parity; app: before/app and
-   after/app import/smoke-run; before/app == prior after/app) plus the AI-tells scan and cell-order
-   verify.
+4. **Per-video verify + audit - TWO GATES, deterministic FIRST.** Each video is accepted only when
+   BOTH pass: GATE 1 = the deterministic `slice_gate.py` (checkpoint-equality after[K] == reference-app
+   snapshot at K; delta-scope by AST == DoD declared set, no leakage/omission; continuity before[K] ==
+   after[K-1]; tests green), then GATE 2 = the codex adversarial review of the teaching layer
+   (`/validate-notebooks`: bare `# None`, runnable setup, 4 beats, diagram placeholder, lead-in + cue,
+   Beat-4 by name; after notebook every `# None` filled + parity; AI-tells; cell-order). Equality and
+   "exactly the declared delta / nothing else" are NEGATION constraints - Gate 1 owns them
+   deterministically; codex never decides them (negation blindness). Gate 1 FAIL -> repair, do NOT run
+   codex.
 
 5. **Master merges** - YOU (the workflow master / sole merger) merge the finished video branch into
    the **feature branch** (never `main`), in `merge_order`, with an is-ancestor post-condition.

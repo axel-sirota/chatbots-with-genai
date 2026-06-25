@@ -91,6 +91,51 @@ video, in `merge_order`:
 Blanket-go skips the human 5-cell approval pause but still builds cell by cell, still runs the
 AI-tells scan, and still saves state at 10-cell boundaries. It never batches cells.
 
+## Step 3b - Per-video acceptance: TWO GATES, deterministic FIRST
+
+Every video is accepted only when BOTH gates pass, in order. This is the negation-blindness fix: an
+LLM Critic underweights EQUALITY and "nothing else" constraints, so it passed drifted slices (after/app
+that did not match the reference app, deltas with leaked files or missing tests). Those constraints are
+now checked deterministically.
+
+```
+   build + commit video K
+          |
+          v
+  +-------------------+   FAIL (problems != [])   +----------+
+  | GATE 1            | ------------------------> |  repair  |---+
+  | DETERMINISTIC     |                           +----------+   |
+  | slice_gate.py     | <-------------------------------- re-run-+
+  |  checkpoint ==    |
+  |  delta-scope (AST)|   PASS
+  |  continuity ==    | ----------+
+  |  tests green      |           |
+  +-------------------+           v
+                          +-------------------+   FAIL   +----------+
+                          | GATE 2            | -------> |  repair  |--> re-run BOTH gates
+                          | CODEX adversarial |          +----------+
+                          |  teaching/4-beat  |
+                          |  # None / AI-tells|   PASS
+                          +-------------------+ ----> advance to K+1
+```
+
+- GATE 1 (`.claude/skills/workflow-execute/scripts/slice_gate.py`, stdlib-only, deterministic):
+  - checkpoint-equality: `after/app[K]` == the `reference_app/module<N>` snapshot at this video's
+    reference commit (the LAST video's `after/app` == the whole reference app);
+  - delta-scope (Python `ast`): changed files + added/changed defs/classes between after[K-1] and
+    after[K] EQUAL the DoD video-K declared file/symbol set - no undeclared file/symbol (LEAKAGE),
+    nothing missing (OMISSION);
+  - continuity: `before/app[K]` == `after/app[K-1]` byte-for-byte;
+  - tests: after/app[K] unit suite green.
+  A non-empty `problems` array FAILS the video; codex does NOT run - go straight to repair.
+- GATE 2 (codex adversarial, only if Gate 1 passed): teaching narrative, 4-beat arc, bare `# None`
+  discipline, slides, AI-tells. Codex NEVER owns the equality/scope verdict - those are NEGATION
+  constraints and belong to Gate 1.
+
+CARVE, do not rebuild: slice `after/app[K]` from the reference app via git (extract
+`reference_app/module<N>` at video K's commit), so checkpoint-equality holds by construction.
+Rebuilding from the plan is what drifts.
+
 ## Step 4 - Diagrams: `/build-diagrams`
 
 Fills each `<!-- DIAGRAM: ... -->` placeholder into a Mermaid `.mmd` at
