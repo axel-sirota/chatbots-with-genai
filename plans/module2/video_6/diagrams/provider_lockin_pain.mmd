@@ -1,0 +1,18 @@
+flowchart TD
+    agent["agent (graph)"] --> chatfn["chat(messages)"]
+    chatfn --> imp["from openai import OpenAI<br/>OpenAI()"]
+    imp --> call["client.chat.completions.create"]
+    call --> only["OpenAI only"]
+
+    agent -. "Want Claude Sonnet?" .-> wall
+
+    subgraph wall["rewrite the call code"]
+        w1["new import"]
+        w2["new client"]
+        w3["new response parsing"]
+    end
+
+    classDef pain fill:#ffd6d6,stroke:#c0392b,stroke-width:2px,color:#7b1414;
+    classDef weld fill:#fde9c8,stroke:#b9770e,color:#6e4710;
+    class wall,w1,w2,w3 pain;
+    class imp,call,only weld;

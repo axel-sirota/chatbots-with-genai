@@ -1,0 +1,20 @@
+flowchart LR
+    agent["agent (graph)"] --> chatfn["chat(messages)"]
+    chatfn --> hub["litellm.completion(model=string, messages)"]
+
+    hub -- "openai/..." --> openai["OpenAI"]
+    hub -- "anthropic/..." --> anthropic["Anthropic (Claude Sonnet)"]
+    hub -- "bedrock/..." --> bedrock["AWS Bedrock"]
+
+    openai --> resp["same OpenAI-shaped response<br/>choices[0].message.content"]
+    anthropic --> resp
+    bedrock --> resp
+    resp --> chatfn
+
+    keys["each provider reads its own env key<br/>OPENAI_API_KEY, ANTHROPIC_API_KEY, AWS creds<br/>read lazily at call time"]
+    hub -.-> keys
+
+    classDef hubnode fill:#d6e4ff,stroke:#2c5fb3,stroke-width:2px,color:#16335f;
+    classDef note fill:#eef2f7,stroke:#9aa7b8,color:#3a4350;
+    class hub hubnode;
+    class keys note;

@@ -1,0 +1,18 @@
+flowchart TD
+    cfg["config.get_settings().model_id<br/>(one string, overridable via MEDASSIST_MODEL_ID)"] --> chatfn["chat()"]
+    chatfn --> comp["litellm.completion(model=...)"]
+
+    cfg -.-> examples
+    subgraph examples["three values, one knob"]
+        e1["openai/gpt-4o-mini<br/>one edit, zero code change"]
+        e2["anthropic/claude-sonnet-4<br/>one edit, zero code change"]
+        e3["bedrock/anthropic.claude-sonnet-4-...<br/>one edit, zero code change"]
+    end
+
+    cfg -.-> graphpath["medassist.agent.graph._model_string()"]
+    graphpath --> colon["slash -> colon form<br/>openai:gpt-4o-mini<br/>(init_chat_model / create_react_agent)"]
+
+    classDef cfgnode fill:#d6f5e3,stroke:#1e8a55,stroke-width:2px,color:#0f4d2e;
+    classDef ex fill:#eef7f1,stroke:#7fbf9a,color:#23583c;
+    class cfg cfgnode;
+    class examples,e1,e2,e3 ex;
