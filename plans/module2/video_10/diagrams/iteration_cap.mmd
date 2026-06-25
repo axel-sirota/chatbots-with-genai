@@ -1,0 +1,16 @@
+flowchart TD
+    subgraph L["Hand loop: max_steps"]
+        H1["step 1"] --> H2["step 2"]
+        H2 --> H3["... step N"]
+        H3 --> HC{"reached max_steps?"}
+        HC -- "yes" --> HM["return last message<br/>'could not complete in N steps'"]
+        HC -- "no, model done" --> HA["return answer"]
+    end
+
+    subgraph G["LangGraph react agent: recursion_limit"]
+        R1["invoke with<br/>config recursion_limit 25"] --> RC{"limit exceeded?"}
+        RC -- "yes" --> RE["GraphRecursionError<br/>caught -> clear message"]
+        RC -- "no" --> RA["return answer"]
+    end
+
+    note["Without a cap both run forever and burn cost.<br/>The cap is the safety valve."]

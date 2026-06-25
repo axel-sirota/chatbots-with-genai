@@ -1,0 +1,18 @@
+flowchart TD
+    subgraph S["Succeeds on attempt 3"]
+        A1["attempt 1: fail"] --> W1["wait 0.2s"]
+        W1 --> A2["attempt 2: fail"]
+        A2 --> W2["wait 0.4s"]
+        W2 --> A3["attempt 3: succeed"]
+        A3 --> OK["return result"]
+    end
+
+    subgraph F["All attempts fail"]
+        B1["attempt 1: fail"] --> WB1["wait 0.2s"]
+        WB1 --> B2["attempt 2: fail"]
+        B2 --> WB2["wait 0.4s"]
+        WB2 --> B3["attempt 3: fail"]
+        B3 --> RR["re-raise last exception<br/>caller degrades gracefully"]
+    end
+
+    note["Backoff doubles each attempt: base_delay * 2**attempt.<br/>Production adds jitter and a max cap."]

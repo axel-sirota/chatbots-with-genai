@@ -1,0 +1,20 @@
+flowchart TD
+    U["User message"] --> AG["agent turn"]
+    AG --> TOOL["call a tool"]
+    TOOL --> OBS["observe result"]
+    OBS --> ANS["answer to user"]
+
+    TOOL -- "Branch A: tool raises" --> SA["safe_tool catches it<br/>returns 'Error running tool'<br/>as a clean string into the loop"]
+    SA --> OBS
+
+    AG -- "Branch B: model call errors" --> WR["with_retries waits<br/>base_delay * 2**attempt<br/>then retries"]
+    WR -- "after the cap" --> DEG["graceful 'could not complete'"]
+    WR -- "recovers" --> AG
+
+    AG -- "Branch C: never converges" --> CAP["max_steps (loop) or<br/>recursion_limit (graph) halts it"]
+    CAP --> DEG
+
+    DEG --> ANS
+
+    note["All three failure branches rejoin one<br/>graceful-degradation outcome, never a crash."]
+    DEG -.-> note
