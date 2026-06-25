@@ -1,582 +1,543 @@
 # Module 4 Video 8: Memory, RAG, and PII Working Together - Build Plan
 
-sub_folders: [app, notebooks, slides]
-slug: memory-rag-pii
-
 ## Context
 
-By the start of this video MedAssist is one coherent agent. From video 2 there is a single entry
-point, `agent/medassist.py` `build_medassist()` (and `run_medassist()` driving the Gradio app). From
-videos 3 and 4 the full tool set (`web_search`, `retrieve` local, `remote_retrieve`, utilities, plus
-optional specialist slots) is registered with tightened descriptions. From video 5 the agent reads one
-structured `agent/system_prompt.py` `SYSTEM_PROMPT`. From video 6 `agent/policy.py` `grounding_policy()`
-enforces retrieve-first, cite, web-fallback. From video 7 `agent/routing.py` `route_source(question)`
-sends each question to local, remote, or web. Memory itself was built back in Module 3: `memory/
-mem0_store.py` exposes `remember(user_id, text)` (mem0 extracts and stores salient facts) and
-`recall(user_id, query)` (mem0 search returns those facts), sitting beside the short-term messages
-list in `memory/conversation.py`. So the agent both RETRIEVES from documents and REMEMBERS across
-sessions, but those two were built and tested apart.
+By the end of Video 7 MedAssist is ONE integrated LangGraph react agent that grounds every answer in
+retrieval first, cites its sources, and ROUTES each question to the right source before grounding.
+`agent/medassist.py` exposes `build_medassist()` (the single entry point) and `run_medassist()` (the
+one answer contract the Gradio app drives), and `agent/routing.py` `route_source(question)` /
+`dispatch_retrieval(question)` decide local vs remote vs web and run the chosen source. Persistent
+memory already exists from Module 3: `memory/mem0_store.py` exposes `remember(user_id, text)` (mem0's
+extract-facts -> dedupe -> store pipeline) and `recall(user_id, query)`, sitting beside the Module 1
+short-term messages list in `memory/conversation.py` (`SYSTEM_PROMPT`, `new_conversation`,
+`add_user`, `add_assistant`). The Gradio chat window from Module 1 is still the live front end.
 
-This video puts memory and retrieval in the same room and asks the question that only appears once they
-coexist: what is safe to remember? mem0 happily stores whatever it is handed. That is exactly right for
-a stated PREFERENCE ("I prefer metric units and short answers") and exactly wrong for a sensitive
-detail pulled from a patient's uploaded private file (a name, a date of birth, an SSN, a phone, an
-email, a medical record number). The key insight the learner leaves with: a retrieved document can be
-USED in a turn without being PROMOTED into long-term memory. Short-term turn context, RAG retrieval
-context, and long-term promoted memory are three different layers, and the PII line drawn in Module 3
-has to hold at the memory write path too, not just at the retrieval source. We add a gate,
-`memory/pii_filter.py` `safe_to_remember(text)`, and a gated write path `safe_remember(user_id, text)`
-that calls `mem0_store.remember` only for safe text. Preferences are kept; private-file PII is never
-silently stored.
+The key insight the learner leaves with: once memory and retrieval live in the SAME agent, "remember
+everything useful" quietly becomes a data-leak. mem0 is happy to store anything it is handed, which
+is exactly right for a stated PREFERENCE ("I prefer metric units, give me short answers") and exactly
+WRONG for a sensitive detail that a LOCAL (private-file) retrieval just pulled back: a patient name, a
+date of birth, a medical-record number, an SSN, a phone, an email. Routing in Video 7 made "where did
+this come from" explicit; this video uses that boundary at the memory layer. We add ONE gate,
+`memory/pii_filter.py` `safe_to_remember(text)`, that returns False for text that looks like
+private-file PII and True for ordinary preferences/context, and a gated write path
+`safe_remember(user_id, text)` that runs the gate and only then calls the inherited
+`mem0_store.remember` by exact name. A preference is kept and recalled next turn; private-file PII is
+never silently stored. This holds the Module 3 local-vs-PII line at the memory layer too.
 
-**Coordination with Video 7**: `before/app/` of this video is byte-for-byte equal to video 7's
-`after/app/`. That state is the integrated agent: `agent/medassist.py` `build_medassist`/`run_medassist`,
-the registered tools in `tools/agent_tools.py`, `agent/system_prompt.py` `SYSTEM_PROMPT`,
-`agent/policy.py` `grounding_policy`, `agent/routing.py` `route_source`, plus the inherited Module 3
-memory `memory/mem0_store.py` `remember`/`recall` and `memory/conversation.py`. This video ADDS a new
-module `memory/pii_filter.py` that CALLS the existing `mem0_store.remember`; it changes none of the
-prior modules. `app_artifact_in` of this video equals `app_artifact_out` of video 7.
+**Coordination with Video 7**: `before/app` of Video 8 equals `after/app` of Video 7 byte-for-byte.
+Carried in: `agent/medassist.py` `build_medassist()` / `run_medassist()`, `agent/routing.py`
+`route_source()` / `dispatch_retrieval()` (the explicit source boundary), `memory/mem0_store.py`
+`remember()` / `recall()`, `memory/conversation.py` `SYSTEM_PROMPT` / `new_conversation` /
+`add_user` / `add_assistant`, the Gradio `respond()` path. `app_artifact_in` of Video 8 equals
+`app_artifact_out` of Video 7.
 
-**Coordination with Video 9**: this video hands forward `memory/pii_filter.py` with
-`safe_to_remember(text)` and `safe_remember(user_id, text)`. Video 9 (guardrails-whole-flow) does not
-touch the PII filter; it wraps `guardrails.policy.check_input`/`check_output` around the integrated
-`run_medassist` on every path. The memory PII boundary added here and the input/output guardrails added
-there are complementary layers of the same defense-in-depth story.
+**Coordination with Video 9**: this video hands forward `memory/pii_filter.py` `safe_to_remember()`
+and `safe_remember()`, the PII-safe memory write path. Video 9 makes the Module 2 guardrails
+(`guardrails/policy.py` `check_input` / `check_output`) wrap the whole integrated flow on input and
+output, on every path; the PII gate added here is the memory-layer counterpart to those whole-flow
+guardrails (one keeps unsafe data OUT of long-term memory, the other refuses unsafe requests/replies).
 
 **Key decisions:**
-- **Environment**: local + Google Colab (Bedrock only in the epilogue/deploy work).
-- **LLM**: OpenAI `gpt-4o-mini` via LiteLLM (inherited; mem0's extraction LLM is pinned to gpt-4o-mini
-  in `mem0_store.py`). The teaching notebook does NOT call any model: it mocks `mem0_store.remember`.
-- **Library choices**: this video adds NO new library. `pii_filter.py` uses only the Python standard
-  library `re`. The notebook also uses stdlib `unittest.mock` to mock `mem0_store.remember`, so it runs
-  with no live OpenAI key, no mem0 vector store, and no network. The real memory it gates is mem0
-  (`from mem0 import Memory`, `Memory.add(..., user_id=...)` / `Memory.search(query, filters=...)`),
-  validated in the Module 3 DoD; nothing new to install.
-- **Dataset / source choices**: none new. The notebook uses a handful of hand-written strings (a
-  preference plus a few private-file PII lines) so the focus stays on the gate decision, not a corpus.
-- **App artifact**: carried IN = `memory/mem0_store.py` `remember`/`recall` (the long-term memory write
-  and read), plus the integrated `agent/medassist.py` `build_medassist`/`run_medassist`. Produced OUT =
-  `memory/pii_filter.py` `safe_to_remember(text) -> bool` and `safe_remember(user_id, text) -> bool`
-  (the gate and the gated write path over `mem0_store.remember`).
+- **Environment**: local + Google Colab (Bedrock only in epilogue/deploy work)
+- **LLM**: OpenAI `gpt-4o-mini` per manifest, via LiteLLM; mem0's extraction LLM is also gpt-4o-mini
+  (the inherited `_MEM0_CONFIG` in `mem0_store.py`)
+- **Library choices**: mem0 (the inherited persistent-memory layer), litellm + openai (gpt-4o-mini),
+  plus Python's standard-library `re` for the rule-based PII patterns. No NEW library this video: the
+  PII gate is plain Python regex + phrase checks over the existing `mem0_store.remember`. Versions
+  reuse the web-verified Module 2/3 pins.
+- **Dataset / source choices**: nothing new loaded. The private files are the user's own uploads
+  (indexed locally, the LOCAL route from Video 7); the public corpus stays referenced from repo-root
+  `assets/medical_textbooks/` (MedRAG/textbooks mirror). Nothing is copied into the app.
+- **App artifact**: carried IN = `build_medassist`, `run_medassist`, `route_source`,
+  `dispatch_retrieval`, `mem0_store.remember`, `mem0_store.recall`, `conversation.SYSTEM_PROMPT`;
+  produced OUT = `memory/pii_filter.py` (`safe_to_remember`, `safe_remember`, `_SSN`, `_PHONE`,
+  `_EMAIL`, `_DOB`, `_MRN`, `_PII_PHRASES`).
+- **Continuity**: `before/app` of Video 8 == `after/app` of Video 7 byte-for-byte;
+  `app_artifact_in` of Video 8 == `app_artifact_out` of Video 7.
 - **Diagram index**:
-  - Concept A (three layers: turn context vs RAG retrieval vs promoted long-term memory, and where the
-    PII gate sits):
-    - Diagram slug: `memory-vs-rag.mmd`
-    - Diagram path: `plans/module4/video_8/diagrams/memory-vs-rag.mmd`
-    - Description: A three-lane data-flow diagram for one user turn. TOP, a user message and any
-      retrieved private-file passage enter SHORT-TERM TURN CONTEXT (the messages list in
-      `memory/conversation.py`): used in this turn, discarded after. MIDDLE, the RAG RETRIEVAL LAYER
-      (`rag/retrieve.py` `retrieve`, `rag/remote.py` `remote_retrieve`, the private upload index)
-      fetches passages per query and feeds them into the turn, but those passages are NOT automatically
-      stored. BOTTOM, the LONG-TERM PROMOTED MEMORY (`memory/mem0_store.py` mem0): facts persist across
-      sessions and, per the research, are structurally hard to forget. Between the turn and the
-      long-term lane sits the WRITE GATE `pii_filter.safe_to_remember`: a stated preference passes
-      through to `mem0_store.remember`; a private-file PII detail is blocked and stays only in the
-      transient turn. Callout: retrieval may USE a private file in a turn; promotion into durable memory
-      is the line we guard.
-  - Concept B (the gate itself: a regex + phrase decision tree, fail-closed, on the write path):
-    - Diagram slug: `pii-gate.mmd`
-    - Diagram path: `plans/module4/video_8/diagrams/pii-gate.mmd`
-    - Description: A decision flow for `safe_remember(user_id, text)`. INPUT, candidate text to remember.
-      STEP 1, `safe_to_remember(text)`: empty/blank -> not safe. STEP 2, regex identifier checks (SSN
-      `\d{3}-\d{2}-\d{4}`, phone, email, DOB `MM/DD/YYYY`, MRN keyword) -> any hit means PII -> blocked.
-      STEP 3, private-file phrase flags ("patient name", "date of birth", "from the uploaded file",
-      "my medical record") -> any hit -> blocked. If nothing matched -> SAFE -> call
-      `mem0_store.remember(user_id, text)` and return True. If blocked -> return False, store nothing.
-      Side callout: this is fail-closed and rule-based (the teaching baseline); the regex misses PII
-      written without delimiters and narrative PII, so production layers a model/NER detector plus an
-      audit record on the write. These 18-style identifiers (name, SSN, phone, email, DOB, MRN) line up
-      with HIPAA Safe Harbor PHI.
+  - Diagram slug: `memory_vs_retrieval_split.mmd`
+    Diagram path: `plans/module4/video_8/diagrams/memory_vs_retrieval_split.mmd`
+    Description: a split-flow diagram contrasting what flows INTO long-term memory versus what stays in
+    the retrieval layer only. Center is the integrated agent turn. On the left, a "stated preference"
+    bubble ("I prefer metric units / short answers") flows DOWN through the `safe_to_remember` gate
+    (passes) into the mem0 long-term store, and is available on the NEXT turn via `recall`. On the
+    right, a LOCAL (private-file) retrieval result containing PII (patient name, DOB, MRN, SSN) is used
+    to ANSWER the current turn but is BLOCKED by the same `safe_to_remember` gate so it never reaches
+    mem0; an X marks the blocked path into the store. A caption notes: retrieval is per-turn and
+    ephemeral; memory is persistent, so the PII line must hold at the memory boundary, not only in the
+    answer. Show the gate as the single chokepoint both paths pass through.
+  - Diagram slug: `safe_to_remember_decision.mmd`
+    Diagram path: `plans/module4/video_8/diagrams/safe_to_remember_decision.mmd`
+    Description: a decision flowchart for `safe_to_remember(text)` then `safe_remember(user_id, text)`.
+    Start at incoming text. First node "empty or whitespace?" YES -> return False (nothing to store).
+    NO -> "matches an identifier pattern (SSN / phone / email / DOB / MRN regex)?" YES -> return False
+    (private-file PII). NO -> "contains a private-file phrase (patient name, date of birth, social
+    security, from the uploaded file, in my uploaded, my medical record)?" YES -> return False. NO ->
+    return True (safe: a preference or ordinary context). Then a second band shows
+    `safe_remember(user_id, text)`: if `safe_to_remember` is True -> call `mem0_store.remember(user_id,
+    text)` and return True (STORED); else -> return False (BLOCKED, not stored). A caption notes this
+    is a lightweight rule-based gate (the teaching point); production layers a model-based PII detector
+    (NER, e.g. Presidio) on top to catch context-dependent PII that regex misses.
 
 ## App Delta
 
-What `before/app/` already contains (== prior video `after/app/`, byte-for-byte):
-- `memory/mem0_store.py`: `remember(user_id, text)` (mem0 `Memory.add([{...}], user_id=...)`, extract +
-  dedupe + store), `recall(user_id, query, top_k)` (mem0 `Memory.search(query, filters={"user_id":...})`),
-  and the lazy `_get_memory()` client pinned to gpt-4o-mini extraction.
-- `memory/conversation.py`: the short-term messages list and the Module 1 conversation helpers.
-- `agent/medassist.py`: `build_medassist()` (the one integrated agent with the full tool set + optional
-  specialists + the structured `SYSTEM_PROMPT`) and `run_medassist()` (the single answer contract the
-  Gradio app drives, with routing wired in).
-- `agent/routing.py` `route_source`, `agent/policy.py` `grounding_policy`, `agent/system_prompt.py`
-  `SYSTEM_PROMPT`, `tools/agent_tools.py` (the tightened structured tools), and the inherited Module 2/3
-  RAG, guardrails, and tracing modules. `app.py` still drives the same Gradio chat window.
+What `before/app/` already contains (== Video 7 `after/app/`, byte-for-byte):
+- `medassist/agent/medassist.py` -> `build_medassist()`, `run_medassist()`, `default_tools()`,
+  `remote_retrieve()` (the one integrated entry point)
+- `medassist/agent/routing.py` -> `route_source(question, classifier=None)`,
+  `dispatch_retrieval(question, classifier=None)`, `_heuristic_route`, `VALID_SOURCES`, cue tuples
+- `medassist/agent/policy.py` -> `grounding_policy()` (grounding-first, cited)
+- `medassist/agent/system_prompt.py` -> `SYSTEM_PROMPT`
+- `medassist/memory/mem0_store.py` -> `remember(user_id, text)`, `recall(user_id, query, top_k)`,
+  `_get_memory`, `_MEM0_CONFIG` (the persistent long-term memory layer, gpt-4o-mini extraction)
+- `medassist/memory/conversation.py` -> `SYSTEM_PROMPT`, `new_conversation`, `add_user`,
+  `add_assistant` (the short-term messages list)
+- `medassist/rag/local_upload.py` -> `retrieve_local`, `index_upload`, `has_uploads` (the private,
+  local route whose results must not leak into memory)
+- `medassist/rag/retrieve.py` -> `public_retrieve`; `medassist/rag/remote.py` -> `remote_retrieve`
+- `medassist/tools/web_search.py` -> `web_search`; `medassist/tools/agent_tools.py` -> `agent_tools`
+- `medassist/app.py` -> `respond`, the `gr.Blocks` `demo`, `main`
+- `medassist/config.py` -> `get_settings`, `retrieval_source`, `model_id`
 
-What `after/app/` must add this video (the delta over `before/app/`):
-- A new file `medassist/memory/pii_filter.py` exposing:
-  - module-level compiled patterns: `_SSN` (`\b\d{3}-\d{2}-\d{4}\b`), `_PHONE`, `_EMAIL`, `_DOB`
-    (`MM/DD/YYYY` or `MM-DD-YYYY`), `_MRN` (the "mrn"/"medical record number" keyword), and a
-    `_PII_PHRASES` tuple ("patient name", "date of birth", "social security", "from the uploaded file",
+What `after/app/` must add this video:
+- NEW `medassist/memory/pii_filter.py`:
+  - Module-level compiled regex patterns that signal private-file PII: `_SSN`
+    (`\b\d{3}-\d{2}-\d{4}\b`), `_PHONE` (`\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b`), `_EMAIL`
+    (`\b[\w.+-]+@[\w-]+\.[\w.-]+\b`), `_DOB` (a `MM/DD/YYYY` or `MM-DD-YYYY` 19xx/20xx date), `_MRN`
+    (`\b(mrn|medical record (number|no|#))\b`, case-insensitive).
+  - `_PII_PHRASES`: a tuple of phrases that flag a sensitive private-file detail even without a
+    pattern hit ("patient name", "date of birth", "social security", "from the uploaded file",
     "in my uploaded", "my medical record").
-  - `safe_to_remember(text) -> bool`: returns False for empty/blank text, False if any identifier
-    pattern matches, False if any private-file phrase appears (case-insensitive), True otherwise. This
-    is the rule-based teaching check (production would layer a model-based detector on top).
-  - `safe_remember(user_id, text) -> bool`: the gated write path the agent uses. If
-    `safe_to_remember(text)` is False, store nothing and return False; otherwise call
-    `mem0_store.remember(user_id, text)` (the exact Module 3 symbol) and return True.
-- `pii_filter.py` imports `from medassist.memory import mem0_store` and CALLS `mem0_store.remember`; it
-  does not reimplement memory. None of the prior modules change. `after/app/` stays a FULL runnable copy.
+  - `safe_to_remember(text) -> bool`: returns False for empty/whitespace text, False if any
+    identifier pattern matches, False if any `_PII_PHRASES` phrase is present (lowercased), else True.
+    This is the gate (V8.1).
+  - `safe_remember(user_id, text) -> bool`: the gated write path. If `safe_to_remember(text)` is True
+    it calls the inherited `mem0_store.remember(user_id, text)` by exact name and returns True
+    (stored); otherwise it returns False and stores nothing (V8.2). `from medassist.memory import
+    mem0_store` so a preference is kept while private-file PII is never silently stored.
+- This is the concrete code behind V8.1, V8.2, V8.3 in the Module 4 DoD. The integrated agent's
+  memory write path uses `pii_filter.safe_remember(...)` instead of calling `mem0_store.remember(...)`
+  directly, so every long-term write passes the gate. `recall` is unchanged (reading is safe; the
+  guarantee is that PII was never written in the first place).
 
-These map to the DoD V-rows for video 8:
-- V8.1: `memory/pii_filter.py` `safe_to_remember(text) -> bool` blocks PII from private-file context.
-- V8.2: the memory write path runs `safe_to_remember` before `mem0_store.remember` (via
-  `pii_filter.safe_remember`); preferences are kept, private-file PII is not stored.
-- V8.3: test - a preference is remembered; a PII detail from an uploaded file is not
-  (`tests/unit/test_pii_filter.py`, mem0 mocked).
-- V8.4: manual Gradio check (on camera): the bot recalls a stated preference next turn but does not echo
-  back stored PII.
-
-before/app == video 7 after/app byte-for-byte; `app_artifact_in` (this video) == `app_artifact_out`
-(video 7). The new `pii_filter.py` builds strictly on top of the existing `mem0_store.remember`.
+(No new library; the gate is plain Python `re` + phrase checks over the existing
+`mem0_store.remember`. The teaching version is deliberately rule-based; the take-homes name the
+model-based detector a production system would layer on top.)
 
 ## Slides Outline
 
 BEFORE-side concept deck (`before/slides/`) - presented, not filled in. Two slide groups, one per
-concept, problem-first and diagram-first.
+concept.
 
-Group 1 - Memory and RAG in the same agent: what is safe to remember:
-- Slide 1: "Our agent retrieves AND remembers. Now they share a room." - the hook. mem0 memory (Module
-  3) and RAG retrieval (Module 3) were built apart; now both run inside `run_medassist`.
-- Slide 2: The problem felt - mem0 stores whatever it is handed. Hand it a patient's uploaded detail and
-  it quietly keeps a name, an SSN, a DOB across sessions. A retrieved private file should be USABLE in a
-  turn without being PROMOTED into durable memory.
-- Slide 3: The concept + diagram - three layers: short-term turn context, RAG retrieval context, and
-  long-term promoted memory. The PII line lives on the WRITE path into the long-term layer. Presents
-  `memory-vs-rag.mmd`.
-- Slide 4: Bridge into the build - we add `memory/pii_filter.py` `safe_to_remember` and the gated
-  `safe_remember` over `mem0_store.remember`.
+Group 1 - What is safe to remember (memory vs retrieval split):
+- Slide 1: Title - "Memory, RAG, and PII working together"
+- Slide 2: The problem felt - memory and retrieval were built and tested separately; together,
+  "remember everything useful" silently stores a patient name or SSN that a private-file retrieval
+  pulled back. Retrieval is per-turn; memory is forever, so a leak there is permanent
+- Slide 3: The concept - split what flows INTO long-term memory from what stays in retrieval only:
+  preferences/context are safe to remember; private-file PII is used to answer this turn but must
+  never be stored. Show `memory_vs_retrieval_split.mmd`
+- Slide 4: Bridge into the build - one small gate, `memory/pii_filter.py` `safe_to_remember()`,
+  deterministic and testable
 
-Group 2 - The write gate: keep PII out before it ever persists:
-- Slide 5: "Prevention beats deletion" - the hook. The cheapest time to keep PII out of memory is before
-  it is written.
-- Slide 6: The problem felt - erasing a fact from a derived vector memory is far harder than deleting a
-  log line (GDPR right-to-forget on promoted memory). If PII never enters the durable store, there is
-  nothing to chase later.
-- Slide 7: The concept + diagram - `safe_to_remember` is a fail-closed decision tree: regex identifiers
-  (SSN, phone, email, DOB, MRN) plus private-file phrase flags; safe text passes to
-  `mem0_store.remember`, PII is blocked. Presents `pii-gate.mmd`.
-- Slide 8: Bridge into the build - the rule-based gate is the teaching baseline; in production layer a
-  NER/model detector and an audit record. Then we see the bot recall a preference but not echo PII in
-  Gradio.
+Group 2 - A gated write path (safe_to_remember + safe_remember):
+- Slide 5: Title - "One gate in front of the memory write"
+- Slide 6: The problem felt - mem0's `add()` stores whatever it is handed; if any code path can call
+  `remember` directly, the PII line has a hole. We need ONE chokepoint every write goes through
+- Slide 7: The concept - `safe_to_remember(text)` (empty -> False; identifier regex SSN/phone/email/
+  DOB/MRN -> False; private-file phrase -> False; else True) and `safe_remember(user_id, text)` that
+  calls `mem0_store.remember` only when the gate passes. Rule-based now; a model-based detector
+  (Presidio-style NER) layers on top in production. Show `safe_to_remember_decision.mmd`
+- Slide 8: Bridge - the gate keeps unsafe data OUT of memory; next video makes guardrails refuse
+  unsafe requests and replies across the whole flow
 
 ## Deliverables
 
-- **Before notebook (unsolved)**: `module_4/video_8/before/notebooks/memory-rag-pii.ipynb`
-- **After notebook (solved)**:    `module_4/video_8/after/notebooks/memory-rag-pii.ipynb`
-- **Before app (full copy)**:     `module_4/video_8/before/app/`  (== video 7 after/app)
+- **Before notebook (unsolved)**: `module_4/video_8/before/notebooks/memory_rag_pii.ipynb`
+- **After notebook (solved)**:    `module_4/video_8/after/notebooks/memory_rag_pii.ipynb`
+- **Before app (full copy)**:     `module_4/video_8/before/app/`  (== Video 7 after/app)
 - **After app (full copy)**:      `module_4/video_8/after/app/`
 - **Before slides (HTML deck)**:  `module_4/video_8/before/slides/`
+
+sub_folders = [app, notebooks, slides]
 
 ## Session Timing (~20-40 min recording)
 
 | Section | Duration | Type |
 |---------|----------|------|
-| Section 0: Colab Setup (imports, mocked mem0) | 3 min | Code (runnable) |
-| Section 1: Concept A - memory vs RAG, what is safe to remember (problem + diagram + 2 live-fill cells) | 14 min | Problem + Diagram + 2 `# None` |
-| Section 2: Concept B - the write gate, fail-closed (problem + diagram + 2 live-fill cells) | 13 min | Problem + Diagram + 2 `# None` |
-| Section 3: Wrap-up, take-homes, bridge to video 9 | 4 min | Bridge |
-| **Total** | **~34 min** | |
+| Section 0: Colab Setup | 3 min | Code (runnable) |
+| Section 1: What is safe to remember - memory vs retrieval split (Concept A) | 14 min | Problem + Diagram + isolated # None + app-build # None |
+| Section 2: A gated write path - safe_to_remember + safe_remember (Concept B) | 13 min | Problem + Diagram + isolated # None + app-build # None |
+| Section 3: Wrap-up and bridge to Video 9 | 2 min | Markdown |
+| **Total** | **~32 min** | |
 
-# CONCEPT NOTEBOOK - Cell-by-Cell Content (Target: ~22 cells)
-
-The notebook is `memory-rag-pii.ipynb`. Setup cells (0 to 4) are fully runnable in BOTH the before and
-after copies. Teaching code cells are a bare `# None` in `before/notebooks/`; the after copy fills each
-`# None` with the runnable code shown under "AFTER fill" for that cell. Each `# None` cell is preceded
-by a short markdown lead-in and an HTML-comment narration cue. To teach the PII boundary without a live
-mem0 store or an OpenAI key, the notebook mocks `mem0_store.remember` with a tiny stand-in so the focus
-stays on the gate decision and on which texts reach the store.
+# CONCEPT NOTEBOOK - Cell-by-Cell Content (Target: ~20-25 cells)
 
 ## Cell 0 - Markdown: Title and Overview
 
 ```markdown
-# MedAssist - Memory, RAG, and PII Working Together 🩺
+# 🧠 MedAssist Video 8: Memory, RAG, and PII Working Together
 
-Our agent now both RETRIEVES from documents and REMEMBERS across sessions. Built apart, those two are
-fine. Together they raise one sharp question: what is safe to remember? mem0 stores whatever we hand
-it, which is perfect for a preference ("I prefer metric units") and dangerous for a patient detail
-pulled from a private file (a name, an SSN, a date of birth).
+MedAssist now routes each question to the right source, grounds in retrieval first, and cites. It
+also has persistent memory (mem0) sitting beside the short-term messages list. But once memory and
+retrieval live in the SAME agent, a new problem appears: mem0 will happily remember ANYTHING we hand
+it. That is great for a stated PREFERENCE ("I prefer metric units, keep it short") and wrong for a
+sensitive detail a private-file retrieval just pulled back (a patient name, a date of birth, a
+medical-record number, an SSN). Retrieval is per-turn and ephemeral; memory is persistent, so a leak
+there is permanent.
 
-What we cover:
-1. Three layers that look alike but are not: short-term turn context, RAG retrieval context, and
-   long-term promoted memory. A retrieved private file may be USED in a turn without being stored.
-2. Build `memory/pii_filter.py` `safe_to_remember` (a fail-closed regex + phrase gate) and the gated
-   `safe_remember` that calls `memory/mem0_store.py` `remember` only for safe text. Preferences are
-   kept; private-file PII never persists.
+In this notebook we add the PII boundary at the memory layer:
+1. A memory-vs-retrieval split: decide what is SAFE to remember (preferences/context) versus what
+   must stay in the answer only (private-file PII).
+2. A gated write path: `safe_to_remember(text)` plus `safe_remember(user_id, text)` that calls the
+   inherited `mem0_store.remember` only when the gate passes.
+
+By the end, MedAssist has `memory/pii_filter.py`: a preference is remembered and recalled next turn,
+while private-file PII is never silently stored.
 ```
 
 ## Cell 1 - Markdown: Section 0 - Environment Setup (Colab)
 
 ```markdown
-## Section 0 - Setup
+## Section 0: Environment setup
 
-This notebook is about the gate DECISION, not about running a live memory store, so we mock the memory
-write. In MedAssist the gate sits in front of `memory/mem0_store.py` `remember`, which calls mem0
-(`Memory.add(..., user_id=...)`). Here we replace that write with a tiny stand-in that just records
-what it was asked to store, so we can SEE which texts get through and which are blocked. We only need
-the standard library: `re` for the patterns and `unittest.mock` for the stand-in. No installs, no key,
-no network.
+We install the same memory + LLM stack we have used since Module 3. No new library this video: the
+PII gate is plain Python (the standard-library `re` module) over the `mem0_store.remember` we already
+have. These setup cells are fully runnable. If Colab asks, use Runtime > Restart session after the
+install, then run the imports cell.
 ```
 
-## Cell 2 - Code: Installs (RUNNABLE in before and after)
+## Cell 2 - Code: Installs
 
 ```python
-# Nothing to install for this notebook: the gate uses only the standard library (re).
-# In the real app the memory it gates uses mem0 (Memory.add / Memory.search), installed in Module 3.
-print("No extra installs needed for the PII-gate notebook.")
+!pip install -q mem0ai litellm openai
+# Same stack as Modules 2 to 4: mem0 (persistent memory, gpt-4o-mini extraction), litellm + openai
+# (gpt-4o-mini). No new dependency this video - the PII gate uses Python's standard-library `re`.
+# If Colab reports a dependency conflict, Runtime > Restart session and re-run the imports cell.
 ```
 
-## Cell 3 - Code: Imports + a mocked memory store (RUNNABLE in before and after)
+## Cell 3 - Code: Imports + LiteLLM/OpenAI key (getpass)
 
 ```python
-import re
-from unittest.mock import MagicMock
+import os, re, getpass
 
-# Stand-in for memory/mem0_store.py: records every text it is asked to remember so we can inspect it.
-# In MedAssist this is the real mem0_store.remember(user_id, text) -> mem0 Memory.add(..., user_id=...).
-mem0_store = MagicMock()
-_stored = []
-mem0_store.remember.side_effect = lambda user_id, text: _stored.append((user_id, text))
+# mem0 + litellm are the inherited memory/LLM layer; re is the standard library (no install).
+if not os.environ.get("OPENAI_API_KEY"):
+    os.environ["OPENAI_API_KEY"] = getpass.getpass("OpenAI API key: ")
 
-print("Ready. Using re for the patterns and a mocked mem0_store.remember (no live mem0, no key).")
+MODEL_ID = "gpt-4o-mini"  # OpenAI via LiteLLM, per the course manifest (also mem0's extraction LLM)
 ```
 
-## Cell 4 - Code: Sample texts (RUNNABLE in before and after)
+# Concept A: What is safe to remember
 
-```python
-# A few candidate texts: one ordinary preference, several private-file PII details.
-preference = "I prefer metric units and short answers."
-pii_samples = [
-    "Patient name: Jane Doe, SSN 123-45-6789",
-    "email jane@example.com",
-    "date of birth 03/14/1980",
-    "From the uploaded file: MRN 99887",
-]
-print("Preference:", preference)
-for s in pii_samples:
-    print("PII sample:", s)
-```
-
-## Cell 5 - Markdown: Concept A Beat 1 - The problem (memory stores whatever we hand it)
+## Cell 4 - Markdown: Beat 1 Problem - memory will store anything, including PII
 
 ```markdown
-## Section 1 - Memory and RAG together: what is safe to remember?
+## The problem: mem0 remembers whatever we hand it
 
-When memory and retrieval live in the same agent, it is tempting to remember everything that flows
-through a turn, including a passage retrieved from a patient's uploaded file. But mem0 keeps what it is
-handed, and it keeps it across sessions. Watch what happens if we naively remember a private-file
-detail: it lands in the store exactly like a harmless preference would. That is the trap, because a
-retrieved document should be usable in the turn without being promoted into long-term memory.
+mem0 is built to remember. Its `add()` runs an extract-facts -> dedupe -> store pipeline over
+whatever text we give it. That is exactly what we want for a preference: "I prefer metric units"
+should survive into the next session. But our agent also retrieves from the user's own UPLOADED
+private files (the LOCAL route from Video 7), and those answers can carry a patient name, a date of
+birth, a medical-record number, an SSN. If the same "remember the useful bits" code path stores THAT,
+the PII is now in long-term memory forever. Retrieval is per-turn and disappears; memory is
+persistent, so this is a permanent leak, not a one-off bad answer.
 
-<!-- on camera: call the mocked remember on both a preference and a private-file PII line, then show _stored holds BOTH. Say out loud that mem0 does not redact for us. -->
+<!-- on camera: show two pieces of text side by side - a clean preference and a private-file line with a name + SSN; say both would be stored by a naive "remember everything" path; stress retrieval is ephemeral but memory is forever, so the PII line has to hold at the memory boundary -->
 ```
 
-## Cell 6 - Code: Concept A Beat 1 - naive remember stores PII too (RUNNABLE, not # None)
+## Cell 5 - Code: Beat 1 (runnable naive) - a naive remember stores both
 
 ```python
-_stored.clear()
-mem0_store.remember("u1", preference)
-mem0_store.remember("u1", pii_samples[0])  # a private-file PII line, stored just as readily
-print("Stored so far:")
-for uid, text in _stored:
-    print(" ", text)
-print("\nBoth landed in memory. Nothing stopped the PII. We need a gate.")
+# Naive: a "remember the useful bits" path that stores EVERYTHING it is handed (no gate).
+# Watch a harmless preference and a private-file detail both go into the (pretend) store.
+def naive_remember(store, text):
+    store.append(text)  # mem0 would do the same: store whatever it is given
+
+store = []
+naive_remember(store, "I prefer metric units and short answers.")          # fine to keep
+naive_remember(store, "Patient name: Jane Doe, SSN 123-45-6789 (uploaded file)")  # PII - should NOT be kept
+print("stored:", store)
+# Both ended up in long-term memory. The PII line is exactly the second item. We need a gate.
 ```
 
-## Cell 7 - Markdown: Concept A Beat 2 - Diagram (three layers, and where the gate sits)
+## Cell 6 - Markdown: Beat 2 Diagram - what flows into memory vs stays in retrieval
 
 ```markdown
-So where SHOULD the line be? There are three layers that look alike but behave differently. The
-short-term turn context (the messages list) holds this turn and is discarded after. The RAG retrieval
-layer fetches passages per query and feeds them into the turn, but does not store them. The long-term
-promoted memory (mem0) persists across sessions and is hard to forget. The PII line belongs on the
-WRITE path into that long-term layer: a preference passes through, a private-file detail does not.
+## The picture: split memory from retrieval
 
-<!-- DIAGRAM: see memory-vs-rag.mmd. Walk the turn-context lane, the RAG-retrieval lane, and the long-term-memory lane, then land on the write gate safe_to_remember between the turn and long-term memory. -->
+A stated preference flows through the gate INTO long-term memory and is available on the next turn. A
+private-file retrieval result with PII is used to ANSWER this turn but is BLOCKED at the same gate so
+it never reaches the store.
 
-[View diagram](video_8/diagrams/memory-vs-rag.mmd)
+<!-- DIAGRAM: split-flow - center is the agent turn; left: a "stated preference" passes the safe_to_remember gate into mem0 long-term store and is recalled next turn; right: a LOCAL private-file retrieval with PII (name, DOB, MRN, SSN) answers this turn but is BLOCKED by the same gate (X on the path into the store); caption: retrieval is per-turn/ephemeral, memory is persistent, so the PII line must hold at the memory boundary -->
+
+[View diagram](diagrams/memory_vs_retrieval_split.mmd)
+
+The gate is the single chokepoint both paths pass through.
 ```
 
-- Diagram slug: `memory-vs-rag.mmd`
-- Diagram path: `plans/module4/video_8/diagrams/memory-vs-rag.mmd`
-- Description: A three-lane data-flow diagram for one user turn. TOP, a user message and any retrieved
-  private-file passage enter SHORT-TERM TURN CONTEXT (the messages list in `memory/conversation.py`):
-  used this turn, discarded after. MIDDLE, the RAG RETRIEVAL LAYER (`rag/retrieve.py` `retrieve`,
-  `rag/remote.py` `remote_retrieve`, the private upload index) fetches passages per query into the turn
-  but does NOT auto-store them. BOTTOM, the LONG-TERM PROMOTED MEMORY (`memory/mem0_store.py` mem0):
-  facts persist across sessions and are structurally hard to forget. Between the turn and the long-term
-  lane sits the WRITE GATE `pii_filter.safe_to_remember`: a stated preference passes to
-  `mem0_store.remember`; a private-file PII detail is blocked and stays only in the transient turn.
-  Callout: retrieval may USE a private file in a turn; promotion into durable memory is the guarded line.
-
-## Cell 8 - Markdown: Concept A Beat 3 - isolated demo lead-in (a standalone safe_to_remember)
+## Cell 7 - Markdown: Beat 3 lead-in - isolated demo of a safe-to-remember check
 
 ```markdown
-Let us write the decision in isolation first: a tiny `safe_to_remember(text)` that returns True for an
-ordinary preference and False for text that looks like private-file PII. We check a couple of identifier
-patterns (an SSN, an email) and a private-file phrase, and run it over our preference and PII samples.
-This is the mechanic only, no MedAssist app yet.
+## Isolated demo: a tiny "safe to remember?" check
 
-<!-- on camera: fill this live. Compile a couple of regexes (SSN, email), check a phrase like "patient name", return False on any hit, True otherwise. Run it over preference and pii_samples. -->
+Forget the app for a moment. Write a small function that takes a text string and returns True if it
+is safe to store (an ordinary preference) or False if it looks like private-file PII. Use a couple of
+simple signals: a regex for an SSN-shaped string, and a short list of giveaway phrases (like "social
+security" or "uploaded file"). Try it on a clean preference and on a PII line to see True then False.
+This is the whole gate mechanic in miniature, with no MedAssist parts.
+
+<!-- on camera: fill the check live; compile one SSN regex; keep a small phrase list; return False on a pattern or phrase hit, else True; call it on a preference (True) and a PII line (False) -->
 ```
 
-## Cell 9 - Code: Concept A Beat 3 - isolated demo (# None in before)
+## Cell 8 - Code: Beat 3 isolated demo (bare # None)
 
 ```python
+# A tiny "safe to remember?" check: given a text, return False if it matches an SSN-shaped regex OR
+# contains any giveaway phrase (e.g. "social security", "uploaded file"), else True. Then call it on
+# a clean preference (expect True) and on a private-file PII line (expect False).
+# (isolated, no MedAssist app)
 # None
 ```
 
-AFTER fill (the on-camera reference):
-
-```python
-ssn = re.compile(r"\b\d{3}-\d{2}-\d{4}\b")
-email = re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b")
-
-def safe_to_remember(text):
-    if not text or not text.strip():
-        return False
-    if ssn.search(text) or email.search(text):
-        return False
-    if "patient name" in text.lower() or "date of birth" in text.lower():
-        return False
-    return True
-
-print("preference ->", safe_to_remember(preference))
-for s in pii_samples:
-    print(f"{safe_to_remember(s)!s:5} <- {s}")
-```
-
-## Cell 10 - Markdown: Concept A Beat 4 - app build lead-in (memory/pii_filter.py)
+## Cell 9 - Markdown: Beat 4 lead-in - add this to MedAssist as memory/pii_filter.py
 
 ```markdown
-Now the real thing in MedAssist. We add `medassist/memory/pii_filter.py`. It keeps the full pattern set
-(SSN, phone, email, DOB, MRN) plus a tuple of private-file phrases, exposes `safe_to_remember(text)`,
-and crucially adds the GATED write path `safe_remember(user_id, text)` that calls our existing
-`memory/mem0_store.py` `remember` only when the text is safe. It gates the real memory; it does not
-reimplement it.
+## Now we add this to MedAssist: memory/pii_filter.py safe_to_remember()
 
-<!-- on camera: this is the after/app pii_filter.py. Point out it imports mem0_store and calls remember by exact name only when safe_to_remember passes; otherwise it stores nothing and returns False. -->
+We turn the tiny check into the real module. In `memory/pii_filter.py` we compile the identifier
+patterns (`_SSN`, `_PHONE`, `_EMAIL`, `_DOB`, `_MRN`) and a `_PII_PHRASES` tuple ("patient name",
+"date of birth", "social security", "from the uploaded file", "in my uploaded", "my medical record").
+Then `safe_to_remember(text)` returns False for empty text, False if any identifier pattern matches,
+False if any phrase is present (lowercased), else True. This is the gate the agent's memory write path
+will consult before anything reaches the inherited `mem0_store.remember`.
+
+<!-- on camera: fill the compiled patterns and the phrase tuple, then safe_to_remember: empty -> False, any pattern -> False, any phrase -> False, else True; note this is the gate the write path will call -->
 ```
 
-## Cell 11 - Code: Concept A Beat 4 - app build (# None in before)
+## Cell 10 - Code: Beat 4 app build - safe_to_remember (bare # None)
 
 ```python
+# medassist/memory/pii_filter.py : compile _SSN, _PHONE, _EMAIL, _DOB, _MRN regex patterns and a
+# _PII_PHRASES tuple (patient name / date of birth / social security / from the uploaded file /
+# in my uploaded / my medical record). safe_to_remember(text) -> bool: False if empty/whitespace,
+# False if any pattern matches, False if any phrase is in text.lower(), else True.
 # None
 ```
 
-AFTER fill (the on-camera reference, this is the after/app memory/pii_filter.py core):
-
-```python
-# from medassist.memory import mem0_store   # in the app; here mem0_store is the mocked stand-in.
-
-_SSN = re.compile(r"\b\d{3}-\d{2}-\d{4}\b")
-_PHONE = re.compile(r"\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b")
-_EMAIL = re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b")
-_DOB = re.compile(r"\b(0?[1-9]|1[0-2])[/-](0?[1-9]|[12]\d|3[01])[/-](19|20)\d{2}\b")
-_MRN = re.compile(r"\b(mrn|medical record (number|no|#))\b", re.IGNORECASE)
-_PII_PHRASES = ("patient name", "date of birth", "social security",
-                "from the uploaded file", "in my uploaded", "my medical record")
-
-def safe_to_remember(text):
-    if not text or not text.strip():
-        return False
-    for pattern in (_SSN, _PHONE, _EMAIL, _DOB, _MRN):
-        if pattern.search(text):
-            return False
-    low = text.lower()
-    if any(phrase in low for phrase in _PII_PHRASES):
-        return False
-    return True
-
-def safe_remember(user_id, text):
-    if not safe_to_remember(text):
-        return False
-    mem0_store.remember(user_id, text)
-    return True
-```
-
-## Cell 12 - Markdown: See the gate in action (lead-in)
+## Cell 11 - Markdown: Beat 4 check - preferences pass, PII is blocked
 
 ```markdown
-With `safe_remember` written, the store only ever receives safe text. We clear the stand-in, run the
-preference and every PII sample through `safe_remember`, and confirm the preference was stored while
-every PII line was blocked. In the app this runs in front of the real `mem0_store.remember`.
+## Quick check: a preference passes, private-file PII is blocked
+
+We call `safe_to_remember` on a preference and on several PII shapes: an SSN, an email, a date of
+birth, and an "uploaded file" line with an MRN. The preference returns True; every PII shape returns
+False. No model call, no storage yet: just the deterministic gate decision.
+
+<!-- on camera: call safe_to_remember on a preference (True) and on SSN / email / DOB / uploaded-file MRN lines (all False); point out the private-file phrases catch what the regex alone would miss -->
 ```
 
-## Cell 13 - Code: Run safe_remember over all samples (RUNNABLE, not # None)
+## Cell 12 - Code: Beat 4 check (bare # None)
 
 ```python
-_stored.clear()
-print("stored?  text")
-print(f"{safe_remember('u1', preference)!s:7}  {preference}")
-for s in pii_samples:
-    print(f"{safe_remember('u1', s)!s:7}  {s}")
-print("\nWhat actually reached memory:")
-for uid, text in _stored:
-    print(" ", text)
-assert _stored == [("u1", preference)], "only the preference should be stored"
-print("\nExactly one item stored: the preference. All PII was blocked.")
-```
-
-## Cell 14 - Markdown: Concept B Beat 1 - The problem (deletion is harder than prevention)
-
-```markdown
-## Section 2 - The write gate: keep PII out before it ever persists
-
-Why gate on the WRITE path instead of cleaning up later? Because long-term memory is a derived,
-promoted artifact: mem0 extracts facts and stores them across sessions, and a vector memory is
-structurally hard to forget. Honoring a "delete my data" request against promoted memory is far harder
-than deleting one log line. The cheapest, safest moment to keep PII out is before it is ever written.
-Watch the difference between a transient turn and a promotion into the durable store.
-
-<!-- on camera: contrast a logged turn (easy to drop) with a fact promoted into mem0 (hard to chase across embeddings/sessions). Make the point: prevention beats deletion. -->
-```
-
-## Cell 15 - Code: Concept B Beat 1 - promoted memory is hard to undo (RUNNABLE, not # None)
-
-```python
-# A turn lives in a list we can clear; a promoted memory is spread across the store and persists.
-turn_context = ["user: From the uploaded file: MRN 99887"]
-turn_context.clear()                     # dropping a turn is trivial
-print("Turn context after clear:", turn_context)
-print("But if 'MRN 99887' had been PROMOTED into mem0, it would persist across sessions,")
-print("and erasing it from a derived vector memory is far harder than clearing a list.")
-print("So we block it at the write gate, before it is ever stored.")
-```
-
-## Cell 16 - Markdown: Concept B Beat 2 - Diagram (the fail-closed decision tree)
-
-```markdown
-The gate itself is a fail-closed decision tree. Given candidate text: blank means do not store; then
-the identifier patterns (SSN, phone, email, DOB, MRN); then the private-file phrase flags. Any hit
-blocks the write. Only text that clears every check reaches `mem0_store.remember`. These identifiers
-are the same ones HIPAA calls out as PHI (name, SSN, phone, email, DOB, MRN).
-
-<!-- DIAGRAM: see pii-gate.mmd. Trace safe text down to mem0_store.remember, and a PII hit out to "blocked, store nothing". Note the fail-closed default and the production "add a model detector + audit" callout. -->
-
-[View diagram](video_8/diagrams/pii-gate.mmd)
-```
-
-- Diagram slug: `pii-gate.mmd`
-- Diagram path: `plans/module4/video_8/diagrams/pii-gate.mmd`
-- Description: A decision flow for `safe_remember(user_id, text)`. INPUT, candidate text. STEP 1,
-  `safe_to_remember`: empty/blank -> not safe. STEP 2, regex identifier checks (SSN `\d{3}-\d{2}-\d{4}`,
-  phone, email, DOB `MM/DD/YYYY`, MRN keyword) -> any hit means PII -> blocked. STEP 3, private-file
-  phrase flags ("patient name", "date of birth", "from the uploaded file", "my medical record") -> any
-  hit -> blocked. If nothing matched -> SAFE -> call `mem0_store.remember(user_id, text)`, return True.
-  If blocked -> return False, store nothing. Side callout: fail-closed and rule-based (the teaching
-  baseline); regex misses PII written without delimiters and narrative PII, so production layers a
-  model/NER detector plus an audit record on the write. The identifiers map to HIPAA Safe Harbor PHI.
-
-## Cell 17 - Markdown: Concept B Beat 3 - isolated demo lead-in (prove the gate is fail-closed)
-
-```markdown
-Let us stress the gate in isolation. We feed it the obvious PII, but also two trickier cases: empty
-text (must not store) and a borderline preference that mentions numbers but is not PII. We assert the
-preference passes and the PII and the blank are blocked, so the default is fail-closed.
-
-<!-- on camera: fill this live. Assert safe_to_remember is False for "" and for an SSN line, True for the preference; show that a number-y but harmless preference still passes. -->
-```
-
-## Cell 18 - Code: Concept B Beat 3 - isolated demo (# None in before)
-
-```python
+# Call safe_to_remember on "I prefer metric units." (expect True) and on each of: an SSN line, an
+# email line, a date-of-birth line, and "From the uploaded file: MRN 99887" (all expect False).
 # None
 ```
 
-AFTER fill (the on-camera reference):
+# Concept B: A gated write path
 
-```python
-assert safe_to_remember("") is False                       # blank: never store
-assert safe_to_remember("   ") is False                    # whitespace only: never store
-assert safe_to_remember("Patient SSN 123-45-6789") is False  # clear PII: blocked
-assert safe_to_remember("I prefer answers under 3 sentences.") is True  # harmless preference: kept
-print("Gate is fail-closed: blank and PII are blocked, ordinary preferences pass.")
-```
-
-## Cell 19 - Markdown: Concept B Beat 4 - app build lead-in (the write path the agent uses)
+## Cell 13 - Markdown: Beat 1 Problem - the gate only helps if every write goes through it
 
 ```markdown
-In MedAssist the agent never calls `mem0_store.remember` directly anymore; it calls
-`pii_filter.safe_remember`, so every promotion into long-term memory goes through the gate. We make
-that guarantee explicit and testable: `safe_remember` calls `mem0_store.remember` exactly once for a
-preference and never for a private-file PII line.
+## The problem: a gate with a bypass is not a gate
 
-<!-- on camera: this is the after/app guarantee. safe_remember is the only write path; assert remember was called once (for the preference) and not for the PII. -->
+`safe_to_remember` tells us IF text is safe, but it does not store anything. If some code path still
+calls `mem0_store.remember(user_id, text)` directly, the PII line has a hole: the unsafe text slips
+straight into long-term memory. We need ONE chokepoint that every memory write goes through, so there
+is no way to store without first passing the gate. And it must call the SAME inherited
+`mem0_store.remember` we already have, not a second memory path, so preferences still land in mem0
+exactly as before.
+
+<!-- on camera: show that safe_to_remember alone is just a boolean; if anyone can still call remember directly, the gate is bypassed; we need a single write function that gates THEN stores -->
 ```
 
-## Cell 20 - Code: Concept B Beat 4 - app build (# None in before)
+## Cell 14 - Markdown: Beat 2 Diagram - safe_to_remember then safe_remember
+
+```markdown
+## The picture: gate, then store
+
+`safe_remember(user_id, text)`: run `safe_to_remember(text)`; if True, call
+`mem0_store.remember(user_id, text)` and return True (STORED); if False, return False and store
+nothing (BLOCKED). The gate decision flows straight into the single write path.
+
+<!-- DIAGRAM: decision flow - safe_to_remember(text): empty? -> False; identifier regex (SSN/phone/email/DOB/MRN)? -> False; private-file phrase? -> False; else True. Then safe_remember(user_id, text): if True -> mem0_store.remember(user_id, text) and return True (STORED); else return False (BLOCKED, not stored). Caption: rule-based gate now; production layers a model-based PII detector (NER, e.g. Presidio) on top for context-dependent PII the regex misses -->
+
+[View diagram](diagrams/safe_to_remember_decision.mmd)
+
+The rule-based gate is the teaching version; production layers a model-based detector on top.
+```
+
+## Cell 15 - Markdown: Beat 3 lead-in - isolated demo of a gated write
+
+```markdown
+## Isolated demo: gate then store
+
+Outside the app, write a small `gated_write(store, text, is_safe)` that takes a list "store", a text,
+and a safety function. If `is_safe(text)` is True, append to the store and return True; otherwise
+return False and store nothing. Call it twice with a preference and a PII line and print the store:
+only the preference is there. This is the gate-then-store mechanic on its own, with no mem0.
+
+<!-- on camera: fill gated_write live; if is_safe(text) append and return True, else return False; call it with a preference and a PII line; print the store to show only the preference landed -->
+```
+
+## Cell 16 - Code: Beat 3 isolated demo (bare # None)
 
 ```python
+# A tiny gated write: gated_write(store, text, is_safe) appends text to store and returns True only
+# when is_safe(text) is True, else returns False and stores nothing. Call it with a preference and a
+# PII line (reuse the safe_to_remember from Concept A as is_safe); print store - only the preference.
+# (isolated, no mem0)
 # None
 ```
 
-AFTER fill (the on-camera reference: the guarantee the test in tests/unit/test_pii_filter.py locks):
-
-```python
-mem0_store.remember.reset_mock()
-_stored.clear()
-stored_pref = safe_remember("u1", "I prefer metric units.")
-stored_pii = safe_remember("u1", "Patient SSN 123-45-6789 from the uploaded file.")
-print("preference stored?", stored_pref)   # True
-print("PII stored?       ", stored_pii)    # False
-# remember was called exactly once, for the preference only:
-mem0_store.remember.assert_called_once_with("u1", "I prefer metric units.")
-print("safe_remember is the one write path: preference kept, private-file PII never stored.")
-```
-
-## Cell 21 - Markdown: Wrap-up and bridge to Video 9
+## Cell 17 - Markdown: Beat 4 lead-in - add safe_remember to MedAssist
 
 ```markdown
-## Wrap-up
+## Now we add this to MedAssist: safe_remember(user_id, text)
 
-MedAssist now respects the PII boundary at the memory layer. We added `medassist/memory/pii_filter.py`
-with `safe_to_remember(text)` (a fail-closed regex + phrase gate) and `safe_remember(user_id, text)`,
-the single write path that calls `memory/mem0_store.py` `remember` only for safe text. A stated
-preference is kept and recalled next session; a private-file detail (name, SSN, DOB, email, MRN) is
-used in the turn if retrieved but never promoted into long-term memory.
+In `memory/pii_filter.py` we add `safe_remember(user_id, text)`: it runs `safe_to_remember(text)` and,
+only if True, calls the inherited `mem0_store.remember(user_id, text)` by exact name, returning True
+(stored); otherwise it returns False and stores nothing. This is the single write path the integrated
+agent uses, so every long-term write passes the gate and a preference still lands in mem0 exactly as
+before. `recall` is unchanged - the guarantee is that PII was never written in the first place.
 
-A few things worth keeping in mind:
-- Prevention beats deletion. Erasing a fact from a derived, promoted vector memory is far harder than
-  dropping a log line, and a "delete my data" request against mem0 is genuinely tricky. Keeping PII out
-  at the write gate means there is nothing to chase later.
-- Defense in depth. A regex + phrase gate is the right teaching baseline, but it misses PII written
-  without delimiters (an SSN with no hyphens) and narrative PII regex cannot see. General-purpose PII
-  detectors score only around 60 to 70 percent on free-form clinical text, so production layers a
-  model/NER detector on top of the rules and writes an audit record of what was blocked.
-- The identifiers we block line up with HIPAA's Safe Harbor PHI list (name, SSN, phone, email, DOB,
-  MRN), which is why this gate matters for a medical assistant specifically.
-- mem0 can also keep useful preferences while dropping noise via a custom fact-extraction prompt; that
-  complements the explicit gate rather than replacing it. The gate is the hard, testable guarantee.
+<!-- on camera: fill safe_remember: if safe_to_remember(text) is False return False; else mem0_store.remember(user_id, text) and return True; stress this is the ONE write path the agent calls instead of remember directly -->
+```
 
-Next video: we make the Module 2 guardrails wrap the WHOLE integrated flow. `run_medassist` will run
-`guardrails.policy.check_input` before the agent and `check_output` after, on every path, so a
-diagnosis request or a jailbreak attempt is refused end to end no matter which tools fire in between.
+## Cell 18 - Code: Beat 4 app build - safe_remember (bare # None)
+
+```python
+# medassist/memory/pii_filter.py : from medassist.memory import mem0_store. safe_remember(user_id,
+# text) -> bool: if not safe_to_remember(text) return False; else mem0_store.remember(user_id, text)
+# and return True. This is the single gated write path the integrated agent uses.
+# None
+```
+
+## Cell 19 - Markdown: Beat 4 check - preference stored, PII blocked, recall works
+
+```markdown
+## Quick check: store a preference, block PII, recall next turn
+
+We mock `mem0_store.remember` so there is no live call, then call `safe_remember` with a preference
+(returns True; `remember` is called once with that text) and with a private-file PII line (returns
+False; `remember` is NOT called). That is the V8.2 / V8.3 guarantee: a preference is remembered, a PII
+detail from an uploaded file is not. In the live agent, `recall` then surfaces the preference next
+turn while the PII was never written.
+
+<!-- on camera: patch mem0_store.remember; call safe_remember with a preference (True) and a PII line (False); assert remember was called exactly once, with the preference text; note recall would surface only the preference -->
+```
+
+## Cell 20 - Code: Beat 4 check (bare # None)
+
+```python
+# Patch pii_filter.mem0_store.remember with a mock. Call safe_remember("u1", "I prefer metric units.")
+# (expect True) and safe_remember("u1", "Patient SSN 123-45-6789 from the uploaded file.") (expect
+# False). Assert the mock was called exactly once, with ("u1", "I prefer metric units.").
+# None
+```
+
+## Cell 21 - Markdown: Wrap-up, take-homes, and bridge to Video 9
+
+```markdown
+## Wrap-up: remember preferences, never store private-file PII
+
+We added `memory/pii_filter.py`: the identifier patterns and phrase list, `safe_to_remember(text)`,
+and `safe_remember(user_id, text)`. MedAssist now has ONE gated write path in front of mem0: a stated
+preference is kept and recalled next turn, while a sensitive detail pulled from a private file is used
+to answer the current turn but is never silently stored. The Module 3 local-vs-PII line now holds at
+the memory layer too, exactly because Video 7 made "where did this come from" explicit.
+
+Production take-homes (we kept the teaching version simple on purpose):
+- Rule-based is a floor, not a ceiling: a regex catches SSN/phone/email/DOB shapes and a phrase list
+  catches obvious giveaways, but it misses context-dependent PII (a bare name, an address in prose)
+  and produces false positives. Production layers a model-based detector (NER, e.g. Microsoft
+  Presidio) on top of the regex, and a hybrid regex-plus-LLM pass for the hard cases.
+- Filter at the write, not just the read: PII that never enters memory cannot leak later via recall,
+  via another user (cross-user memory leaks are a documented failure mode), or via prompt injection
+  that turns a one-time exposure into a permanent one. The single `safe_remember` chokepoint is what
+  makes "filter at write" enforceable.
+- Memory is governed data: long-term memory falls under GDPR and HIPAA, so a real system needs
+  per-user isolation, retention limits, an audit log of what was stored, and a delete or forget path
+  (the right to be forgotten). A boolean gate is the start; lifecycle controls are the rest.
+- PII can enter at several points: user input, retrieved content, the model's own output, and tool
+  results. The memory gate covers the write boundary; the whole-flow guardrails in the next video
+  cover the input and output boundary, so together they close the loop.
+- Recall is safe BECAUSE the write was gated: we do not re-scan on read in the teaching version, which
+  is only sound if nothing unsafe was ever written. If memory is shared or imported from elsewhere, a
+  read-time check belongs there too.
+
+Next (Video 9): the PII gate keeps unsafe data OUT of long-term memory. Video 9 makes the Module 2
+guardrails (`guardrails/policy.py` `check_input` / `check_output`) wrap the whole integrated flow on
+input and output, refusing unsafe requests and replies on every path regardless of which tools fire.
 ```
 
 # VERIFICATION CHECKLIST
 
-- [ ] Video title and learning objectives clear (combine mem0 memory with RAG while respecting the PII boundary at the write path)
-- [ ] App Delta states before/app contents and the after/app additions, by exact artifact name (`memory/pii_filter.py`, `safe_to_remember`, `safe_remember`; gates `memory/mem0_store.py` `remember`)
-- [ ] Colab setup: imports + mocked mem0_store + sample texts, all runnable (cells 2, 3, 4)
-- [ ] Every concept has all 4 beats (problem, diagram, isolated `# None`, app-build `# None`): Concept A cells 5-11, Concept B cells 14-20
-- [ ] Every concept has a diagram placeholder (`memory-vs-rag.mmd`, `pii-gate.mmd`)
-- [ ] Every teaching code cell is a bare `# None` (cells 9, 11, 18, 20); felt-pain and proof demos (cells 6, 13, 15) are runnable, not `# None`
-- [ ] Beat 3 is an isolated demo (a standalone safe_to_remember / a fail-closed assertion set, no MedAssist app); Beat 4 advances MedAssist (memory/pii_filter.py safe_remember gating mem0_store.remember)
-- [ ] Beat 4 references the prior app artifact by exact name (`memory/mem0_store.py` `remember`)
-- [ ] app_artifact_in / app_artifact_out stated (in = mem0_store.remember/recall + the integrated build_medassist/run_medassist; out = pii_filter.safe_to_remember + safe_remember)
-- [ ] Slides outline present (two groups: memory vs RAG / the fail-closed write gate)
-- [ ] No new library; uses stdlib re; notebook mocks mem0_store with unittest.mock so it needs no live store/key
-- [ ] Library versions for the real memory validated upstream (mem0 Memory.add/search, pinned in Module 3 DoD)
-- [ ] Recording timing reasonable for one video (~34 min, within 20-40)
-- [ ] Bridges to next video in wrap-up (guardrails-whole-flow)
-- [ ] before/app == video 7 after/app, byte-for-byte (the integrated agent + inherited mem0 memory present)
-- [ ] after/app is a FULL runnable copy with memory/pii_filter.py added and the prior modules unchanged
+- [ ] Video title and learning objectives clear (Cell 0)
+- [ ] App Delta states before/app contents and the after/app additions, by exact artifact name
+      (`memory/pii_filter.py` safe_to_remember / safe_remember / _SSN / _PHONE / _EMAIL / _DOB / _MRN
+      / _PII_PHRASES)
+- [ ] Colab setup: install + imports + LiteLLM/OpenAI key getpass, all runnable (Cells 2, 3)
+- [ ] Concept A has all 4 beats (problem 4/5, diagram 6, isolated # None 8, app-build # None 10)
+- [ ] Concept B has all 4 beats (problem 13, diagram 14, isolated # None 16, app-build # None 18)
+- [ ] Every concept has a diagram placeholder (memory_vs_retrieval_split, safe_to_remember_decision)
+- [ ] Every teaching code cell is a bare `# None` (Cells 8, 10, 12, 16, 18, 20)
+- [ ] Beat 3 is an isolated demo (tiny safe-check / gated_write); Beat 4 advances MedAssist
+- [ ] Beat 4 references prior app artifacts by exact name (mem0_store.remember, mem0_store.recall,
+      the LOCAL retrieve_local route whose results must not leak)
+- [ ] app_artifact_in / app_artifact_out stated; before/app == Video 7 after/app recorded
+- [ ] Slides outline present (two groups, one per concept)
+- [ ] Public corpus referenced from assets/ (not copied); private files are user uploads; nothing new loaded
+- [ ] All library versions reuse the web-verified Module 2/3 pins (no new library this video: mem0,
+      litellm + openai gpt-4o-mini, standard-library re)
+- [ ] Recording timing reasonable for one video (~32 min)
+- [ ] Bridges to Video 9 (guardrails/policy.py check_input / check_output whole-flow) in wrap-up
 
 # RESEARCH VALIDATED (June 2026)
 
-1. https://mem0.ai/blog/ai-memory-security-best-practices - mem0 does not auto-redact PII; "my SSN is X" gets extracted and stored, so the recommended pattern is a pre-processing/pre-write step that detects and blocks PII before storage. Basis for the safe_remember write gate in front of mem0_store.remember.
-2. https://docs.mem0.ai/core-concepts/memory-operations/add - the memory surface is Memory.add (infer=True extracts facts) and Memory.search (entity id required in filters); custom fact-extraction prompts can keep preferences while excluding PII. Basis for the carried-in mem0_store remember/recall and the "mem0 custom extraction complements the gate" take-home.
-3. https://www.protecto.ai/blog/why-regex-fails-pii-detection-in-unstructured-text/ - a simple SSN regex misses SSNs written without hyphens (false negatives) and flags harmless numeric strings (false positives), and regex cannot use context, so narrative PII slips through. Basis for the _PII_PHRASES phrase-flag supplement and the defense-in-depth take-home.
-4. https://www.mdpi.com/1999-5903/17/4/151 - erasing personal data from derived stores (vector memory, embeddings) is far harder than deleting a source record; keeping personal data outside the durable store makes GDPR erasure feasible. Basis for the "prevention beats deletion" framing and the write-gate placement.
-5. https://www.getlimina.ai/en/blog/18-hipaa-identifiers-de-identification-guide - HIPAA Safe Harbor lists 18 PHI identifiers including name, SSN, phone, email, date of birth, and medical record number. Basis for the exact pattern set (_SSN, _PHONE, _EMAIL, _DOB, _MRN) the gate blocks for a medical assistant.
-6. https://intuitionlabs.ai/articles/open-source-phi-de-identification-tools - general-purpose NLP/PII APIs reach only ~60-70% accuracy on free-form clinical text vs ~99.5% for specialized PHI detectors, so a regex baseline must be layered with a model/NER detector in production. Basis for the defense-in-depth and audit-trail take-homes.
+1. https://www.truefoundry.com/blog/pii-redaction (PII Redaction in LLM Pipelines: Gateway Layer vs
+   Application Layer) - PII can enter an LLM pipeline at four points: user input, retrieved content,
+   the model output, and tool results. Justifies gating at the memory WRITE boundary (retrieved
+   private-file content is one of those entry points) and the take-home that input and output
+   guardrails cover the others.
+2. https://www.gravitee.io/blog/how-to-prevent-pii-leaks-in-ai-systems-automated-data-redaction-for-llm-prompts
+   - PII detection and redaction should be a dedicated layer applied BEFORE storage or inference, in
+   real time, to prevent leaks. Justifies a single `safe_remember` chokepoint that gates before
+   `mem0_store.remember` rather than scrubbing after the fact.
+3. https://compliancy-group.com/what-are-the-18-hipaa-identifiers-for-phi/ (The 18 HIPAA Identifiers)
+   - the HIPAA Safe Harbor identifiers include Social Security number, medical record number, dates
+   tied to an individual (date of birth), telephone numbers, and email addresses. Justifies the exact
+   pattern set in pii_filter (_SSN, _MRN, _DOB, _PHONE, _EMAIL) and the medical framing.
+4. https://mem0.ai/blog/ai-memory-security-best-practices-and-implementation - persistent AI memory
+   turns a one-time vulnerability into a permanent exploit; in a stateless system prompt injection
+   ends when the session closes, but a memory-enabled system makes it permanent. Justifies the
+   felt-pain (memory is forever, retrieval is per-turn) and the "filter at write" take-home.
+5. https://arxiv.org/abs/2510.01234 (An Evaluation Study of Hybrid Methods for Multilingual PII
+   Detection, RECAP) - a hybrid framework combines deterministic regular expressions with
+   context-aware large language models for scalable PII detection; regex-only misses context-dependent
+   PII. Justifies the rule-based gate as a teaching FLOOR and the production take-home to layer a
+   model-based (NER or LLM) detector on top.
+6. https://bmdpat.com/57-71-of-ai-agents-leak-data-between-users (Mem0 survey, June 2026) - over half
+   of major agent harnesses leak memory across users; keyword retrieval over a shared store is a
+   security risk. Justifies the per-user isolation and cross-user-leak take-home and reinforces gating
+   what enters memory in the first place.
+7. https://iapp.org/news/a/global-recall-how-the-gdpr-impacts-product-recalls - GDPR data-subject
+   rights (including erasure, the right to be forgotten) constrain how long personal data may be
+   retained. Justifies the "memory is governed data" take-home (retention limits, audit log, a delete
+   or forget path), not just a boolean gate.
+8. https://docs.mem0.ai/ (mem0 long-term memory) - mem0's add() runs an extract-facts -> dedupe ->
+   store pipeline and stores user preferences in long-term memory; it differentiates personal
+   preference from sensitive data only if the caller controls what is handed in. Confirms the inherited
+   `mem0_store.remember` behaviour and why a caller-side gate (safe_remember) is required.
