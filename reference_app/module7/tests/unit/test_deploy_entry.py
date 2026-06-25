@@ -47,11 +47,20 @@ def test_space_entry_exposes_demo_blocks_without_launching():
 
 
 def test_space_entry_does_not_redefine_the_bot():
-    """V2.3: the entry imports the inherited UI; `demo` is the SAME object as medassist.app.demo."""
-    entry = _load_space_entry()
-    from medassist.app import demo as inherited_demo
+    """V2.3: the entry reuses the inherited brain; the served app is built from the multi-user wrapper.
 
-    assert entry.demo is inherited_demo, "app.py must reuse medassist.app.demo, not rebuild the bot"
+    app.py's `demo` is the multi-user-safe Space app (video 6) built by deploy.space_app.build_demo,
+    which wires the chat to the INHERITED medassist.app.respond by exact name (the bot is not rebuilt).
+    We assert the deploy layer reuses respond rather than redefining the bot.
+    """
+    import inspect
+
+    from medassist.app import respond as inherited_respond
+    from medassist.deploy import space_app
+
+    src = inspect.getsource(space_app)
+    assert "from medassist.app import respond" in src, "the Space app must reuse the inherited respond"
+    assert callable(inherited_respond)
 
 
 def _runtime_requirement_lines() -> list[str]:
