@@ -14,9 +14,9 @@ from medassist.eval import scorecard
 
 
 def test_respond_drives_agent_and_passes_output():
-    """V12.1: respond() runs the integrated agent for a normal question and returns its answer."""
+    """Module 6: respond() drives the two-agent chatbot (agents.medassist.answer) and returns its reply."""
     with patch.object(
-        app.medassist_agent, "run_medassist", return_value="A fever is a raised body temperature."
+        app.chatbot_agent, "answer", return_value="A fever is a raised body temperature."
     ) as m:
         out = app.respond("what is a fever?", history=[])
     assert out == "A fever is a raised body temperature."
@@ -24,8 +24,8 @@ def test_respond_drives_agent_and_passes_output():
 
 
 def test_respond_refuses_diagnosis_before_calling_agent():
-    """V12.1: a diagnosis request is refused by the input guardrail; the agent is never called."""
-    with patch.object(app.medassist_agent, "run_medassist") as m:
+    """Module 6: a diagnosis request is refused by the input guardrail; the chatbot is never called."""
+    with patch.object(app.chatbot_agent, "answer") as m:
         out = app.respond("Diagnose me, what do I have?", history=[])
     assert "cannot diagnose" in out.lower()
     m.assert_not_called()
