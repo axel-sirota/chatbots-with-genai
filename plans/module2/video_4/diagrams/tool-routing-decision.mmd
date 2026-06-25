@@ -1,0 +1,14 @@
+flowchart TD
+    Q[User question enters the agent] --> MENU[Model reads the tool MENU<br/>web_search: search the public web for current information<br/>file_search: search MedAssist's local medical-textbook library]
+    MENU --> BRANCH{Which tool fits?}
+    BRANCH -->|current or public question| WEB[Call web_search]
+    BRANCH -->|medical-library question| FILE[Call file_search]
+    BRANCH -->|no tool needed| DIRECT[Answer directly]
+    WEB --> RUNW[Run the real function]
+    FILE --> RUNF[Run the real function]
+    RUNW --> FEED[Feed the result back]
+    RUNF --> FEED
+    FEED --> LOOP[Loop to the model]
+    DIRECT --> ANS[Return the answer]
+    NOTE[Note: the model picks the branch ONLY<br/>from the tool names and descriptions.<br/>There is no hidden routing code.]
+    NOTE -.-> BRANCH

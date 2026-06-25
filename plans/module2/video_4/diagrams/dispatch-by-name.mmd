@@ -1,0 +1,11 @@
+flowchart TD
+    CALL[Model returns a tool_call<br/>name plus a JSON arguments string] --> LOOKUP[Lookup: TOOLS.get name]
+    LOOKUP --> FOUND{Found?}
+    FOUND -->|yes| PARSE[Parse arguments<br/>try-except on json.loads]
+    PARSE --> RUN[Call the function]
+    RUN --> RET[Return its result as a string]
+    FOUND -->|no| ERR[Return a clean error string<br/>Error: unknown tool 'name'.]
+    RET --> CONT[Loop keeps running]
+    ERR --> CONT
+    NOTE[Note: the loop keeps running either way,<br/>so a hallucinated tool name does not kill the run.]
+    NOTE -.-> CONT
