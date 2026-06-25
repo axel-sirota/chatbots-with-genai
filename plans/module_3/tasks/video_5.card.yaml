@@ -1,0 +1,15 @@
+id: m3-v5
+title: "Video 5: Going Remote with Pinecone and Haystack"
+type: video
+module: 3
+video: 5
+slug: remote-pinecone-haystack
+research_plan: plans/module3/video_5.md
+build_command: "/build-video 5"
+files_owned:
+  - module_3/video_5/before/
+  - module_3/video_5/after/
+  - plans/module3/video_5/diagrams/
+app_artifact_in:  [retrieve]
+app_artifact_out: [remote_retrieve, public_retrieve]
+sub_folders: [app, notebooks, slides]

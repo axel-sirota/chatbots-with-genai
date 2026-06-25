@@ -1,0 +1,15 @@
+id: m3-v6
+title: "Video 6: Attach Local Files from Gradio, Indexed Locally"
+type: video
+module: 3
+video: 6
+slug: local-file-upload
+research_plan: plans/module3/video_6.md
+build_command: "/build-video 6"
+files_owned:
+  - module_3/video_6/before/
+  - module_3/video_6/after/
+  - plans/module3/video_6/diagrams/
+app_artifact_in:  [public_retrieve, DEFAULT_TOOLS]
+app_artifact_out: [index_upload, retrieve_local]
+sub_folders: [app, notebooks, slides]

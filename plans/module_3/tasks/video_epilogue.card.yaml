@@ -1,0 +1,15 @@
+id: m3-epilogue
+title: "Epilogue: Secure Retrieval with Bedrock Knowledge Bases"
+type: video
+module: 3
+video: epilogue
+slug: bedrock-kb
+research_plan: plans/module3/video_epilogue.md
+build_command: "/build-video epilogue"
+files_owned:
+  - module_3/epilogue/before/
+  - module_3/epilogue/after/
+  - plans/module3/video_epilogue/diagrams/
+app_artifact_in:  [retrieve, run_eval]
+app_artifact_out: [retrieve, run_eval]
+sub_folders: [app, notebooks, slides]

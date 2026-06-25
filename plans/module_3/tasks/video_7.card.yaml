@@ -1,0 +1,15 @@
+id: m3-v7
+title: "Video 7: Compare Local RAG vs Remote RAG"
+type: video
+module: 3
+video: 7
+slug: local-vs-remote
+research_plan: plans/module3/video_7.md
+build_command: "/build-video 7"
+files_owned:
+  - module_3/video_7/before/
+  - module_3/video_7/after/
+  - plans/module3/video_7/diagrams/
+app_artifact_in:  [retrieve, remote_retrieve, retrieve_local]
+app_artifact_out: [compare_sources]
+sub_folders: [app, notebooks, slides]

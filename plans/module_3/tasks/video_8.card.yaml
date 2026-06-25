@@ -1,0 +1,15 @@
+id: m3-v8
+title: "Video 8: Evaluate RAG with DeepEval"
+type: video
+module: 3
+video: 8
+slug: deepeval-eval
+research_plan: plans/module3/video_8.md
+build_command: "/build-video 8"
+files_owned:
+  - module_3/video_8/before/
+  - module_3/video_8/after/
+  - plans/module3/video_8/diagrams/
+app_artifact_in:  [retrieve, public_retrieve]
+app_artifact_out: [run_eval, EvalReport]
+sub_folders: [app, notebooks, slides]
