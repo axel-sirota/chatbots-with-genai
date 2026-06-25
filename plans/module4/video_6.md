@@ -468,29 +468,43 @@ grounding-from-the-right-source.
 
 # RESEARCH VALIDATED (June 2026)
 
-1. https://reference.langchain.com/python/langgraph.prebuilt/chat_agent_executor/create_react_agent -
-   create_react_agent takes an optional prompt (string or SystemMessage prepended to messages) to
-   guide tool choice, but some policies "need to be enforced deterministically regardless of what
-   the model does"; guardrails intercept data in the loop. Justifies encoding grounding in BOTH the
-   SYSTEM_PROMPT (words) and a deterministic policy.grounding_policy() (the enforced guarantee).
-2. https://futureagi.com/blog/understanding-llm-hallucination-2025/ - a medical chatbot can ship a
-   paragraph citing a peer-reviewed study that does not exist while the trace shows the correct
-   citable chunk was retrieved and ignored; the 2026 pattern is to refuse when evidence is missing.
-   This is the felt-pain framing (Beat 1) and the UNGROUNDED_REFUSAL / grounded_by="none" branch.
-3. https://yaihq.com/research/citation-based-rag-still-hallucinates - citations generated inline
-   during answer assembly (not assigned afterward) are a necessary condition for faithfulness, and
-   over 95% of LLM answers contain at least one unattributed sentence. Justifies _format_passages
-   building citations from the passages actually used, prefixing each line with its [source] tag.
+Re-validated via kryla wsk (tavily backend), 5 search cycles, June 2026.
+
+1. https://www.linkedin.com/ (LangGraph vs Others: System Prompt Placement in AI Agents) and
+   https://reference.langchain.com/python/langgraph.prebuilt/chat_agent_executor/create_react_agent -
+   in a LangGraph create_react_agent the system prompt guides behavior but is a request set on the
+   model, not an enforced rule; the github issue create_react_agent #4756 shows the model can omit or
+   alter raw output despite the system prompt. This justifies encoding grounding in BOTH the
+   SYSTEM_PROMPT (words) and a deterministic policy.grounding_policy() (the enforced guarantee) -
+   "a prompt is not a guarantee" is the felt-pain framing of Concept A.
+2. https://futureagi.com/blog (LLM Hallucination 2026: Causes and Detection) and
+   https://teledirectmd.com (Hallucination Rates in Medical AI: Citation Fabrication Data) - models
+   fabricate or misattribute citations as a distinct failure mode, and peer-reviewed studies now
+   quantify how often medical AI fabricates references. This is the Beat 1 felt-pain for Concept B
+   (a confident citation to a study that does not exist) and the UNGROUNDED_REFUSAL /
+   grounded_by="none" branch.
+3. https://www.emergentmind.com (Citation Hallucinations) and
+   https://www.inra.ai (How to Prevent AI Citation Hallucinations 2026) - citation hallucinations
+   are fabricated or misattributed references; prevention relies on source-link validation and
+   citing only verified sources. Justifies _format_passages building citations from the passages
+   actually used (prefix each line with its [source] tag; dedup distinct sources), never invented.
 4. https://techcommunity.microsoft.com/blog/azuredevcommunityblog/confidence-aware-rag-teaching-your-ai-pipeline-to-acknowledge-uncertainty/4515061 -
-   confidence-aware RAG uses retrieval scoring, citation validation, and LLM abstention: "a reliable
-   AI system must also know when not to answer". Justifies the refuse branch and the confidence /
+   confidence-aware RAG returns a status, a confidence judgement, and the sources used, and
+   explicitly acknowledges "some aspects of your question were not covered in available documents":
+   a reliable AI must know when not to answer. Justifies the refuse branch and the confidence /
    faithfulness-gate take-homes.
-5. https://medium.com/@inkollusrivarsha0287/corrective-rag-fixing-retrieval-failures-in-rag-systems-85dd2b079fbb -
-   Corrective RAG catches when the knowledge base lacks a clear answer and switches to a fallback
-   (or a human). Confirms the retrieve-first then web-fallback ordering of grounding_policy.
-6. https://datanucleus.dev/rag-and-agentic-ai/agentic-rag-enterprise-guide-2026 - 2026 agentic RAG
-   carries provenance through the loop so every claim cites a checkable source and returns an audit
-   trail. Confirms the GroundedAnswer carrying (grounded_by, text, citations) as the answer contract.
-7. https://www.makebot.ai/blog-en/clinical-llm-rag-hallucination-mitigation - in clinical LLMs,
-   grounding answers in retrieved context (RAG) is the primary hallucination-mitigation lever where
-   precision is paramount. Supports the grounding-first stance for a medical informational bot.
+5. https://www.codebrains.co.in (Corrective RAG: The Self-Healing Retrieval Layer) and
+   https://pub.towardsai.net (Corrective RAG (CRAG): When Your Retriever Gets It Wrong) -
+   corrective RAG detects when the knowledge base lacks a clear answer and switches to a fallback
+   (web search or human). Confirms the retrieve-first then web-fallback ordering of grounding_policy.
+6. https://www.mdpi.com (Evaluating RAG Variants for Clinical Decision Support) and
+   https://medinform.jmir.org (Ethical Imperatives for RAG in Clinical Nursing) - clinical RAG
+   evaluations and ethical-imperative viewpoints make traceable, retrieval-grounded answers the
+   primary hallucination-mitigation lever where precision is paramount. Supports the grounding-first
+   stance for a medical informational bot.
+7. https://techplustrends.com (Defensible RAG: 2026 Enterprise Implementation) and
+   https://arxiv.org (CHARM: Cascading Hallucination in Agentic RAG) - 2026 defensible/agentic RAG
+   carries provenance and a structured audit trail so every claim cites a checkable source, and
+   multi-step agentic pipelines can cascade hallucinations without it. Confirms the GroundedAnswer
+   carrying (grounded_by, text, citations) as the answer contract and motivates the per-claim
+   provenance take-home.
