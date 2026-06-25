@@ -60,6 +60,8 @@ BUILD video K
    before/app[K] = after/app[K-1] carried forward byte-for-byte (v2: the finished prior-module app)
    after/app[K]  = before/app[K] + this video's delta, taken from the reference app by exact name
    notebooks (before bare # None / after filled), slides, diagrams  ->  commit
+     (slides: when the card declares `slides`, build before/slides/ via the `/build-slides <N> <K>`
+      skill - the Dometrain offline Reveal deck from the card's slides outline; never hand-author HTML)
 REVIEW video K  (codex adversarial + continuity audit: before[K] == after[K-1]; delta correct;
    notebook 4-beat + # None discipline; AI-tells clean; only the card's sub_folders built)
    FAIL  ->  repair this video, re-review.  Still FAIL  ->  STOP (do not let drift propagate).

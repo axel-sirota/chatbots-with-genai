@@ -162,6 +162,8 @@ loop around it and the reconcile/audit afterwards. What it does, per video, in `
    builds ONLY the `sub_folders` that exist for that video (before/after app, concept notebook
    unsolved+solved cell-for-cell, before/slides) following the 4-beat arc, bare `# None`,
    5-cell / cell_id discipline. `/build-module` does NOT build cells itself.
+   (before/slides, when present, is produced by the `/build-slides` skill - the Dometrain offline
+   Reveal deck - which `/build-video` delegates to; slides are never hand-authored HTML.)
 
 4. **Per-video verify + audit** - the video is gated by `/validate-notebooks` (before notebook:
    bare `# None`, runnable setup, 4 beats, diagram placeholder, lead-in + cue, Beat-4 by name;

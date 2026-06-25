@@ -14,14 +14,19 @@ the skill.
 - REJECTED: native .pptx via python-pptx - the Google-exported master gradient renders GREY in
   real PowerPoint (looked fine only in the LibreOffice preview). Dropped entirely.
 
-## The 5 base layouts (mapped from the Dometrain template slides)
+## The 6 base layouts (mapped from the Dometrain template slides)
 | key            | from template slide | shape                                            |
 |----------------|---------------------|--------------------------------------------------|
 | diagram        | 4                   | eyebrow + 2-color title + subhead + diagram PNG  |
 | code           | 8                   | title-left + dark code panel right               |
 | table          | 11                  | centered title + purple-header zebra table       |
-| module-opener  | 12                  | eyebrow + title + subtitle + big module number   |
+| opener         | 12                  | eyebrow + title + subtitle + big module number   |
 | image-right    | 14                  | title + bullets left, image/diagram PNG right    |
+| statement      | (added)             | eyebrow + accent bar + big title + short body    |
+
+`statement` was added while building Module 2 Video 5: that outline has text-only hook/bridge
+slides (no diagram/code/table). Diagram layout figure zone was enlarged (top:300px -> bottom:7%,
+fit by both dims) so diagram-centric slides give the graph the lower two-thirds of the canvas.
 
 ## Dometrain palette (extracted from the .pptx theme1.xml)
 - violet #7A2FB5 / deep #4B1E86 ; green accent #158158 ; title-blue #1920E9
