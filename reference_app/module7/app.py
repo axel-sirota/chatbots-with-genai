@@ -22,10 +22,26 @@ from __future__ import annotations
 # demo.launch() lives inside main(), guarded by __main__), so this import is side-effect-free.
 from medassist.app import demo, main
 
-__all__ = ["demo", "main"]
+__all__ = ["demo", "main", "launch"]
+
+
+def launch() -> None:
+    """Rebuild the index on the (possibly wiped) filesystem, then launch the Gradio app.
+
+    On a Hugging Face Space the disk is ephemeral and wiped on restart (v5), so we rebuild the local
+    FAISS index from the corpus on start via deploy.startup.ensure_index_ready before serving. This is
+    the launch path the local run check (V2.5) uses; the inherited main() then serves the SAME demo.
+    (When the Space runtime serves `demo` directly without calling launch(), the index is built lazily
+    on the first retrieval instead - same end state, no durable-disk assumption either way.)
+    """
+    from medassist.deploy.startup import ensure_index_ready
+
+    ensure_index_ready()
+    main()
 
 
 if __name__ == "__main__":
-    # Local run check (V2.5): `python app.py` launches MedAssist under the Gradio SDK, exactly as the
-    # Space runtime will. On a Space the platform serves `demo` on 0.0.0.0:7860 itself.
-    main()
+    # Local run check (V2.5): `python app.py` rebuilds the index then launches MedAssist under the
+    # Gradio SDK, exactly as the Space runtime will. On a Space the platform serves `demo` on
+    # 0.0.0.0:7860 itself.
+    launch()

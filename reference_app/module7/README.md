@@ -7,6 +7,7 @@ sdk: gradio
 sdk_version: 6.19.0
 app_file: app.py
 python_version: "3.12"
+suggested_hardware: cpu-upgrade
 pinned: false
 ---
 
@@ -38,6 +39,28 @@ git push space main
 
 The corpus (assets/medical_textbooks/) is NOT committed to the Space repo; the index is rebuilt on
 start (see "Hardware and persistence"). Secrets are set as Space Secrets, never committed (see below).
+
+## Hardware and persistence (Module 7 video 5)
+
+`suggested_hardware: cpu-upgrade` in the frontmatter. MedAssist is CPU-bound at request time: the LLM
+call is a remote API (OpenAI via LiteLLM), so no GPU is needed. `cpu-basic` works; `cpu-upgrade` gives
+the embedding model (all-MiniLM-L6-v2, used to build the FAISS index on start) more headroom on cold
+start. A GPU tier would be wasted money here. (Validated against the Spaces Configuration Reference and
+Spaces GPUs docs, 2026-06-24.)
+
+The Space filesystem is EPHEMERAL. Each Space gets non-persistent disk that is WIPED on every restart
+or rebuild; the old "Persistent Storage" feature has been discontinued (the `suggested_storage`
+frontmatter is now ignored), and durable data now lives in Storage Buckets (HF Mount) mounted at a
+path. MedAssist does NOT depend on durable local disk: the FAISS index is built IN MEMORY from the
+corpus on start (`medassist.deploy.startup.ensure_index_ready` -> `medassist.rag.retrieve.get_index`),
+so a wiped filesystem is a non-event - the index is simply rebuilt. The corpus itself is read from the
+mounted/cloned `assets/`; if you prefer not to rebuild on every cold start, mount a Storage Bucket with
+a prebuilt index, but the default and tested path is rebuild-on-start. Private per-session uploads
+(video 6) are intentionally in-process only and are GONE on restart by design - a stranger's PII must
+never persist into shared, durable storage.
+
+Sources: Disk usage on Spaces (https://huggingface.co/docs/hub/en/spaces-storage); Storage Buckets for
+Spaces (https://huggingface.co/changelog/storage-buckets-for-spaces).
 
 ## What it is
 
