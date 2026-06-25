@@ -12,10 +12,13 @@ course repo's git but is otherwise standalone.
 MedAssist is a medical-knowledge chatbot, informational and not diagnostic. It is built in slices,
 one per course module, all inside the one `medassist/` package:
 
-- Module 1 (this slice): OpenAI call layer, Gradio chat, simple memory + system prompt, a serper.dev
+- Module 1: OpenAI call layer, Gradio chat, simple memory + system prompt, a serper.dev
   web_search function, a local FAISS file_search over the MedQA corpus.
-- Modules 2-8 (later): LiteLLM provider-swap, LangGraph agent, mem0 memory, Pinecone/Haystack remote
-  RAG, PEFT fine-tuned specialists, chatbot/researcher split, Langfuse audit, Bedrock, and deploy.
+- Module 2 (this slice): the call layer is routed through LiteLLM so the provider is a swappable
+  string. The model id carries a provider/ prefix (openai/gpt-4o-mini), and switching providers is
+  a one-line config change. Also: a hand-rolled agent loop and a LangGraph react agent.
+- Modules 3-8 (later): mem0 memory, Pinecone/Haystack remote RAG, PEFT fine-tuned specialists,
+  chatbot/researcher split, Langfuse audit, Bedrock, and deploy.
 
 ## Layout
 

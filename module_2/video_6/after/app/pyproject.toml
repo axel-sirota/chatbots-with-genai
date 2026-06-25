@@ -8,6 +8,7 @@ requires-python = ">=3.11"
 # Later modules add their own deps (langgraph, mem0, peft, langfuse, boto3, etc.) as they land.
 dependencies = [
     "openai>=2.0",
+    "litellm>=1.89",
     "gradio>=4.44",
     "sentence-transformers>=3.0",
     "faiss-cpu>=1.8",
