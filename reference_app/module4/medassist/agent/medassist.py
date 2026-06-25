@@ -22,6 +22,7 @@ from __future__ import annotations
 
 from medassist.agent.graph import build_agent
 from medassist.agent import graph as graph_mod
+from medassist.agent.system_prompt import SYSTEM_PROMPT
 
 
 def remote_retrieve(query: str) -> str:
@@ -70,7 +71,9 @@ def build_medassist(tools: list | None = None, specialists: list | None = None):
     tool_list = list(tools) if tools is not None else default_tools()
     if specialists:
         tool_list.extend(specialists)
-    return build_agent(tools=tool_list)
+    # Video 5: the integrated agent reads the ONE structured SYSTEM_PROMPT (persona, scope, tool
+    # policy, refusals), not the scattered Module 1 to 3 fragments.
+    return build_agent(tools=tool_list, prompt=SYSTEM_PROMPT)
 
 
 def run_medassist(user_message: str) -> str:
