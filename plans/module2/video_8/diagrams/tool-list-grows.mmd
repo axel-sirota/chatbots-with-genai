@@ -1,0 +1,30 @@
+flowchart LR
+    subgraph FUNCS["Plain Python functions (name + docstring + typed params)"]
+        direction TB
+        WS["web_search"]
+        FS["file_search"]
+        CALC["calculator (new)"]
+        NOW["now (new)"]
+        BMI["bmi (new)"]
+    end
+
+    WS --> LIST["DEFAULT_TOOLS list"]
+    FS --> LIST
+    CALC --> LIST
+    NOW --> LIST
+    BMI --> LIST
+
+    LIST --> AGENT["create_react_agent(tools=DEFAULT_TOOLS)"]
+
+    USERQ["User question"] --> AGENT
+    AGENT -->|reads docstrings, routes by description| PICK["Picks exactly one tool"]
+
+    CAP["Caution: more is not better.<br/>Keep descriptions tight, surface small,<br/>or selection degrades."] -.-> AGENT
+    ADDED["This video added three:<br/>three functions + one list line"] -.-> FUNCS
+
+    classDef new fill:#d1e7dd,stroke:#0f5132,color:#06281b;
+    classDef old fill:#e2e3e5,stroke:#41464b,color:#1b1e21;
+    classDef note fill:#fff3cd,stroke:#997404,color:#3d2c00;
+    class CALC,NOW,BMI new;
+    class WS,FS old;
+    class CAP,ADDED note;

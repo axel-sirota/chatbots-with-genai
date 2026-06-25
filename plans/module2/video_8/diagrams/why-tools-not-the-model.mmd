@@ -1,0 +1,24 @@
+flowchart TB
+    subgraph LANE_ALONE["Model answers alone"]
+        direction LR
+        Q1["Question: 144.0 / 3.2 * 7 = ?"] --> M["Model box<br/>predicts next token"]
+        M --> WRONG["Plausible but wrong number<br/>pattern match, not computation"]
+    end
+
+    subgraph LANE_TOOL["Model calls a tool"]
+        direction LR
+        Q2["Same question: 144.0 / 3.2 * 7 = ?"] --> A["Agent"]
+        A -->|emits tool call| C["calculator(expr)<br/>deterministic Python"]
+        C -->|exact value| A2["Agent"]
+        A2 --> RIGHT["Correct answer<br/>exact, repeatable"]
+    end
+
+    NOTE_A["Bare model: confident but unverified"] -.-> WRONG
+    NOTE_T["Tool path: delegate the exact jobs"] -.-> C
+
+    classDef bad fill:#f8d7da,stroke:#b02a37,color:#3d0a0f;
+    classDef good fill:#d1e7dd,stroke:#0f5132,color:#06281b;
+    classDef note fill:#fff3cd,stroke:#997404,color:#3d2c00;
+    class WRONG bad;
+    class C,RIGHT good;
+    class NOTE_A,NOTE_T note;
