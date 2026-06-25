@@ -1,4 +1,4 @@
-# Module 3 Video 6: Attach Local Files from Gradio, Indexed Locally - Build Plan
+# Module 3 Video 6: Attach Local Files from Gradio, Indexed Locally - Cell-by-Cell Plan
 
 ## Context
 
@@ -159,9 +159,10 @@ run the imports cell.
 
 ```python
 !pip install -q gradio faiss-cpu sentence-transformers langgraph langchain langchain-openai litellm openai
-# faiss-cpu 1.13+/1.14+, gradio 5/6, sentence-transformers (all-MiniLM-L6-v2, 384-dim),
-# langgraph v1 create_react_agent. If Colab reports a numpy/typing_extensions conflict,
-# Runtime > Restart session, then continue from the imports cell.
+# faiss-cpu 1.14.3 (Jun 2026), gradio 6.19 (Messages-format chat by default),
+# sentence-transformers (all-MiniLM-L6-v2, 384-dim), langgraph v1 create_react_agent.
+# If Colab reports a numpy/typing_extensions conflict, Runtime > Restart session, then
+# continue from the imports cell.
 ```
 
 ## Cell 3 - Code: Imports + LiteLLM/OpenAI key (getpass)
@@ -413,8 +414,10 @@ upload widget. Private files index locally and never leave the machine; the publ
 remote. The agent routes by the tool docstrings.
 
 Production take-homes (we kept the teaching version simple on purpose):
-- Per-session isolation: our `_upload_index` is a module-level global, shared across users. A real
-  multi-user app keys an index per session (gr.State by session hash, or a Redis-backed store).
+- Per-session isolation: our `_upload_index` is a module-level global (a variable defined outside the
+  function), which Gradio shares across ALL users. A real multi-user app keys an index per session
+  via `gr.State` (session-scoped) or a Redis-backed store, so one patient's upload is never retrieved
+  for another. (Keep Gradio current for upload security fixes as well.)
 - Ephemeral by design: the index is in-memory only and `reset_uploads()` clears it. For PHI that is
   the SAFER choice (nothing persists to disk); persisting with `faiss.write_index` would not be wanted.
 - Upload validation (OWASP): whitelist file types, set `demo.launch(max_file_size=...)`, do not trust
@@ -453,29 +456,37 @@ with a rule of thumb for when to reach for each.
 
 # RESEARCH VALIDATED (June 2026)
 
-1. https://www.gradio.app/docs/gradio/file - gr.File(file_count="multiple", type="filepath") returns
-   a list[str] of filepaths; the .change event fires on upload. Matches the built app's
-   upload.change(handle_upload) wiring.
-2. https://github.com/facebookresearch/faiss/wiki/Faiss-indexes - IndexFlatIP does exact inner-product
-   search; on L2-normalized vectors inner product equals cosine. Confirms faiss.IndexFlatIP(384) over
-   normalized embeddings for the local upload index.
-3. https://reference.langchain.com/python/langgraph.prebuilt/chat_agent_executor/create_react_agent -
-   create_react_agent imports from langgraph.prebuilt (install langgraph, not langgraph-prebuilt); it
-   is superseded by langchain.agents.create_agent but still valid; tools are passed as a list, keyed by
-   name, so retrieve and retrieve_local coexist without collision.
+Researched via kryla wsk (tavily backend), June 2026.
+
+1. https://gradio.app (Gradio Docs, gr.File) - gr.File(file_count="multiple", type="filepath")
+   creates a file component that accepts one or more files and returns their filepaths; the upload
+   triggers a change event. Matches the built app's gr.File widget + upload.change(handle_upload).
+2. https://pypi.org/project/faiss-cpu/ - faiss-cpu 1.14.3 is current (released Jun 12, 2026);
+   `pip install faiss-cpu`. IndexFlatIP does exact inner-product search; on L2-normalized vectors
+   inner product equals cosine, so faiss.IndexFlatIP(384) over normalized embeddings ranks by cosine.
+   Confirms the local upload index recipe (same as faiss_store).
+3. https://community.latenode.com (Understanding tool selection in LangGraph) +
+   https://forum.langchain.com (Tool Chaining Inside create_react_agent) - in LangGraph the react
+   agent selects a tool from its docstring/description; there is no built-in tool chaining. So the
+   DISTINCT docstrings on retrieve vs retrieve_local are exactly what routes the agent. Tools are a
+   list keyed by name, so the two coexist without collision.
 4. https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2 - the model maps text to 384-dim
    vectors; encode(..., normalize_embeddings=True) returns unit vectors for cosine via dot product.
-5. https://github.com/gradio-app/gradio/issues/9983 - a module-level global is shared across all Gradio
-   users (multi-user leakage); per-session isolation needs gr.State keyed by session. Take-home for the
-   built app's module-level _upload_index.
-6. https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html - whitelist file types,
-   set a max file size, do not trust Content-Type, scan/CDR PDFs and Office files. Take-homes; the
-   teaching app reads plain text only.
-7. https://www.llamaindex.ai/blog/building-better-tools-for-llm-agents-f8c5a6714f11 - tool docstrings
-   are the prompt the agent uses to choose a tool; they must be specific enough to differentiate from
-   peers. Justifies the distinct retrieve vs retrieve_local docstrings as the routing mechanism.
-8. https://www.paubox.com/blog/5-hipaa-violations-caused-by-improper-ai-use - sharing patient data with
-   third parties without safeguards violates the HIPAA minimum-necessary standard; keeping uploads in a
-   local index (never the remote store) is the concrete realization of the public-vs-PII line.
+   Same embedding model on the upload index as on the corpus index so they match dimension.
+5. https://gradio.app (Interface State / State In Blocks) - a variable defined OUTSIDE the function is
+   Gradio GLOBAL state, shared across ALL users; session state (gr.State) isolates per user. The built
+   app's module-level _upload_index is global; the take-home is to key the upload index per session in
+   a real multi-user deployment. (CVE-2026-28416 also tracks a Gradio session-state issue fixed in a
+   recent release - another reason to keep Gradio current.)
+6. https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html +
+   https://www.glasswall.com (file-upload best practice) - whitelist file types, set a max file size,
+   do not trust the Content-Type header, and apply Content Disarm and Reconstruction (CDR) to PDFs and
+   Office files. Take-homes; the teaching app reads plain text only.
+7. https://www.actian.com (HIPAA-Compliant RAG Without Cloud Exposure) +
+   https://www.linkedin.com (Data Isolation in Vector Databases: a HIPAA Compliance Risk) - PHI must
+   stay on local/in-account infrastructure; a BAA alone does not make cloud safe, and a SHARED vector
+   index across tenants is itself a HIPAA risk (Clinic A data retrievable for Clinic B). Grounds the
+   felt-pain framing and the privacy-boundary diagram: uploads index locally and never enter the
+   remote store.
 
 
