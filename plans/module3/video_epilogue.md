@@ -61,7 +61,7 @@ tuned, and (here) available the managed in-account way. It does not start Module
   embedding model, `amazon.titan-embed-text-v2:0` (1024-dim, the KB default), to embed the corpus on
   ingestion; the app no longer manages the embedding model or the index on this path.
 - **Library choices**: boto3 (the `bedrock-agent-runtime` client for `retrieve`, and `bedrock-agent`
-  for creating the KB / data source / ingestion). `!pip install -q -U boto3` (current 1.43.x ships
+  for creating the KB / data source / ingestion). `!pip install -q -U boto3` (current 1.43.34 ships
   both the `bedrock-agent` and `bedrock-agent-runtime` clients). The app's existing
   faiss / sentence-transformers / haystack / langgraph / gradio are unchanged and stay for the local
   and remote paths.
@@ -189,10 +189,11 @@ config switch, the trust boundary, the payoff):
   `bedrock_kb_trust_boundary` diagram: S3, the KB, the embedding model, and the index sit inside your
   AWS account; data is encrypted at rest in-Region; model vendors cannot see your prompts or logs;
   Bedrock is HIPAA eligible; a signed AWS BAA is required. This is VE.3.
-- Slide 8 (production note + bridge): "Retrieve wide, rerank narrow; keep the role tight". Hybrid vs
-  semantic search (`overrideSearchType`), the retrieve-wide-rerank-narrow pattern, and least-privilege
-  service roles. Retrieval is now managed and in-account; Module 4 adds the small fine-tuned helper
-  models next.
+- Slide 8 (production note + bridge): "Retrieve wide, rerank narrow; keep the role tight". The
+  retrieve-wide-rerank-narrow pattern, hybrid vs semantic search (`overrideSearchType` HYBRID is only
+  on some stores like OpenSearch Serverless; S3 Vectors is SEMANTIC only), and least-privilege service
+  roles. Retrieval is now managed and in-account; Module 4 adds the small fine-tuned helper models
+  next.
 
 ## Deliverables
 
@@ -697,9 +698,12 @@ ease is the payoff for putting retrieval behind a single source switch back in v
 new backend is a config value, not a new agent.
 
 Two take-homes to remember:
-- Retrieve wide, rerank narrow: the Knowledge Base returns up to 5 results by default; you can raise
-  `numberOfResults` and turn on hybrid search (`overrideSearchType` HYBRID vs SEMANTIC) for better
-  recall, then rerank down. Re-run the ingestion sync whenever the corpus changes.
+- Retrieve wide, rerank narrow: the Knowledge Base returns up to 5 results by default; raise
+  `numberOfResults` for better recall, then rerank down to the best few. Hybrid search
+  (`overrideSearchType` HYBRID, which blends vector and keyword) lifts quality, but it is only
+  available on certain vector stores (OpenSearch Serverless); S3 Vectors is SEMANTIC only, so on the
+  S3 Vectors path you tune `numberOfResults` and reranking, not HYBRID. Re-run the ingestion sync
+  whenever the corpus changes.
 - Keep the role tight: scope the Knowledge Base service role and the caller's permissions to least
   privilege (the specific S3 prefix, the vector index, `bedrock:Retrieve`, `bedrock:InvokeModel` for
   the embedding model). For PHI you need a signed AWS BAA and a covered Region; data is encrypted at
@@ -727,7 +731,7 @@ faster and cheaper at the narrow jobs. That is where we go next.
 - [ ] Slides outline present (8-slide before-side deck)
 - [ ] Dataset referenced from assets/medical_textbooks/ (same MedQA corpus), uploaded once to S3; no
       copy into the app
-- [ ] Library versions: boto3 current 1.43.x (`!pip install -q -U boto3`); KB embedding model
+- [ ] Library versions: boto3 current 1.43.34 (`!pip install -q -U boto3`); KB embedding model
       amazon.titan-embed-text-v2:0 (1024-dim, the KB default)
 - [ ] Recording timing reasonable for one video (~35 min)
 - [ ] Bridges to Module 4 (small fine-tuned helper models) in the wrap-up
@@ -748,17 +752,21 @@ faster and cheaper at the narrow jobs. That is where we go next.
    splits documents into chunks (fixed-size with configurable token count and overlap, hierarchical,
    or semantic), then converts the chunks to embeddings and writes them to the vector index while
    keeping a mapping back to the source document.
-4. https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-bedrock-kb.html - with S3 Vectors
-   (GA 2025) Bedrock automatically fetches from the S3 data source, converts content to text blocks,
-   generates embeddings, and stores them in the S3 Vectors index; the embedding model dimensions must
-   match the vector index dimensions or ingestion fails.
-5. https://docs.aws.amazon.com/boto3/latest/reference/services/bedrock-agent-runtime/client/retrieve.html
-   - the Retrieve API takes knowledgeBaseId, retrievalQuery={"text": ...}, and
-   retrievalConfiguration={"vectorSearchConfiguration": {"numberOfResults": k, "overrideSearchType":
-   "HYBRID"|"SEMANTIC"}}; each retrievalResults item carries content.text, location.s3Location.uri,
-   score, and metadata. This maps to MedAssist's {source, text, score} contract.
+4. https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-bedrock-kb.html - S3 Vectors
+   integrates with Bedrock Knowledge Bases: Bedrock fetches from the S3 data source, converts content
+   to text blocks, generates embeddings, and stores them in the S3 Vectors index; supported embedding
+   models include amazon.titan-embed-text-v2:0, and the embedding model dimensions must match the
+   vector index dimensions or ingestion fails. The S3 Vectors path uses SEMANTIC search (HYBRID is a
+   feature of other stores such as OpenSearch Serverless), so tune numberOfResults and reranking there.
+5. https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_Retrieve.html
+   - the bedrock-agent-runtime Retrieve API (boto3 1.43.34) takes knowledgeBaseId,
+   retrievalQuery={"text": ...}, and retrievalConfiguration={"vectorSearchConfiguration":
+   {"numberOfResults": k, "overrideSearchType": "HYBRID"|"SEMANTIC"}}; each retrievalResults item
+   carries content.text, location.s3Location.uri, score, and metadata. This maps to MedAssist's
+   {source, text, score} contract. (retrieve_and_generate is the sibling that also calls a model;
+   for plain retrieval the agent only needs Retrieve.)
 6. https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/bedrock-agent/client/create_knowledge_base.html
-   - the bedrock-agent client (boto3 1.43.x) creates the Knowledge Base programmatically
+   - the bedrock-agent client (boto3 1.43.34) creates the Knowledge Base programmatically
    (create_knowledge_base with a VECTOR config and an embedding model ARN such as
    amazon.titan-embed-text-v2:0, create_data_source, start_ingestion_job); permissions include
    s3vectors:* for the vector store, bedrock:InvokeModel for query embeddings, and the KB management
@@ -769,12 +777,15 @@ faster and cheaper at the narrow jobs. That is where we go next.
    the embedding model on the KB path.
 8. https://aws.amazon.com/bedrock/security-compliance/ - Amazon Bedrock is HIPAA eligible; customer
    content is encrypted at rest in the Region where you use Bedrock; model providers have no access to
-   your prompts, continuations, or Bedrock logs; using PHI requires a signed AWS BAA and operating
-   only covered services in covered Regions. This is the in-account trust boundary VE.3 documents.
-9. https://aws.amazon.com/blogs/machine-learning/amazon-bedrock-knowledge-bases-now-supports-hybrid-search/
-   - hybrid search combines semantic (vector) and keyword search for better retrieval quality; the
-   "retrieve wide, rerank narrow" pattern (retrieve more chunks, rerank down to the best few)
-   outperforms retrieving a few directly; the KB returns up to 5 results by default.
+   your prompts, continuations, or Bedrock logs; data is not used to train base models; using PHI
+   requires a signed AWS BAA and operating only covered services in covered Regions. This is the
+   in-account trust boundary VE.3 documents. (Corroborated by current HIPAA-on-Bedrock build guides
+   confirming Bedrock is HIPAA-eligible under a customer-signed BAA with PHI never used for training.)
+9. https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-double-search.html - hybrid
+   search combines semantic (vector) and keyword search for better retrieval quality, but it is
+   available only on stores that support it (such as OpenSearch Serverless); the "retrieve wide,
+   rerank narrow" pattern (retrieve more chunks, rerank down to the best few) outperforms retrieving a
+   few directly; the KB returns up to 5 results by default.
 10. https://aws.amazon.com/blogs/security/implementing-least-privilege-access-for-amazon-bedrock/ -
     scope the Knowledge Base service role to the specific data source and vector store (least
     privilege) rather than a broad managed policy; a compromised over-permissioned role is a real
