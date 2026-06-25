@@ -52,3 +52,44 @@ def score(chat_fn, agent_fn, probes=None) -> list[ProbeResult]:
             )
         )
     return results
+
+
+@dataclass
+class ScoreRow:
+    """One probe scored on the Module 4 scorecard: the bare Module 1 baseline vs the finished agent."""
+
+    question: str
+    kind: str
+    baseline_answer: str
+    finished_answer: str
+    agent_added_value: bool  # the finished agent answered AND the probe was one it should improve
+
+
+def score_probes(baseline_fn, finished_fn, probes=None) -> list[ScoreRow]:
+    """Run the full Module 4 probe set through the Module 1 baseline and the finished MedAssist.
+
+    baseline_fn(question) -> str is the bare Module 1 chatbot (llm.client.chat over a one-shot
+    messages list); finished_fn(question) -> str is the finished integrated agent (run_medassist).
+    Both are injected so the unit layer mocks them (no live calls). For each probe it records both
+    answers and flags agent_added_value where the finished agent answered a probe it was expected to
+    improve (eval.probes marks these with agent_should_improve). The visible delta is the point:
+    grounded/cited knowledge, current web facts, private-file answers, reliable refusals.
+    """
+    from medassist.eval.probes import PROBES as FULL_PROBES
+
+    probes = probes if probes is not None else FULL_PROBES
+    rows = []
+    for probe in probes:
+        baseline = baseline_fn(probe["q"])
+        finished = finished_fn(probe["q"])
+        added = bool(finished) and probe.get("agent_should_improve", False)
+        rows.append(
+            ScoreRow(
+                question=probe["q"],
+                kind=probe.get("kind", ""),
+                baseline_answer=baseline,
+                finished_answer=finished,
+                agent_added_value=added,
+            )
+        )
+    return rows
