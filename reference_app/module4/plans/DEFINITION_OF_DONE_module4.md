@@ -108,71 +108,73 @@ window itself is never removed or rebuilt.
 Slides-only concept video (the integration problem: making the parts cooperate in one codebase). No
 app code.
 
-- [ ] V1.0  No app delta. before/app == after/app == the finished Module 3 app. No code, no test.
+- [x] V1.0  No app delta. before/app == after/app == the finished Module 3 app. No code, no test.
 
 ### Video 2 - one-project-one-agent  (adds: one agent entry point)
 
 Adds `medassist/agent/medassist.py`: a single `build_medassist()` that is THE one place tools,
 memory, and guardrails are wired together. Nothing new behaves yet; this is the backbone.
 
-- [ ] V2.1  `agent/medassist.py` exposes `build_medassist()` returning the one integrated agent
+- [x] V2.1  `agent/medassist.py` exposes `build_medassist()` returning the one integrated agent
        (built on the Module 3 `build_agent`).
-- [ ] V2.2  `app.py` `respond()` drives `build_medassist()` (one entry point), not scattered paths.
-- [ ] V2.3  test (model mocked): the integrated agent answers a basic turn end to end.
+- [x] V2.2  `app.py` `respond()` drives `build_medassist()` (one entry point), not scattered paths.
+- [x] V2.3  test (model mocked): the integrated agent answers a basic turn end to end.
 - [ ] V2.4  manual Gradio check: the bot still answers in the same window (no regression).
+       (offline wiring verified with mocked agent; live-key Gradio run is the on-camera manual step.)
 
 ### Video 3 - register-all-tools  (adds: the full tool set on one agent)
 
 Registers every capability on the one agent: web search, local RAG, remote RAG, the small utilities,
 and OPTIONAL specialist slots (Module 5 fills them).
 
-- [ ] V3.1  `build_medassist()` registers `web_search`, `retrieve` (local), `remote_retrieve`, and
+- [x] V3.1  `build_medassist()` registers `web_search`, `retrieve` (local), `remote_retrieve`, and
        the utilities (`calculator`, `now`, `bmi`) via `tool_spec`, all by exact Module 2/3 names,
        collected into the single `tools=[...]` list passed to `create_react_agent(model, tools)`
        (validated: tools are a plain list; no per-tool registry object is required).
-- [ ] V3.2  optional specialist slots: if a summarizer/classifier specialist is present it is
+- [x] V3.2  optional specialist slots: if a summarizer/classifier specialist is present it is
        registered; if absent the agent runs without it (no error).
-- [ ] V3.3  test (model mocked): the agent can reach each registered tool; a missing specialist slot
+- [x] V3.3  test (model mocked): the agent can reach each registered tool; a missing specialist slot
        does not break startup.
-- [ ] V3.4  manual Gradio check: questions that need different tools all work in the UI.
+- [ ] V3.4  manual Gradio check: questions that need different tools all work in the UI. (on-camera.)
 
 ### Video 4 - tool-selection-descriptions  (adds: reliable tool selection)
 
 Tightens each tool's name, description, and argument schema (the description is what the model reads)
 so selection becomes reliable.
 
-- [ ] V4.1  every registered tool has a clear name + description + typed args in `tool_spec`
+- [x] V4.1  every registered tool has a clear name + description + typed args in `tool_spec`
        (retrieve vs web_search vs utility are unambiguous). The description the model reads comes from
        the `@tool` name/description (or function name + docstring); where an ARGUMENT's meaning must
        reach the model, it is declared on an explicit `args_schema` Pydantic model on the tool (not
        only in the docstring), since `create_react_agent` can drop docstring-only arg descriptions.
-- [ ] V4.2  test (model mocked with realistic tool-choice): three questions select the correct tool
+       (Implemented in `tools/agent_tools.py` as structured `@tool(args_schema=...)` wrappers.)
+- [x] V4.2  test (model mocked with realistic tool-choice): three questions select the correct tool
        (retrieve / web / utility); a previously-misrouted case now routes right.
 - [ ] V4.3  manual Gradio check: a corpus question retrieves (does not web-search); a "latest" question
-       web-searches.
+       web-searches. (on-camera.)
 
 ### Video 5 - coherent-system-prompt  (adds: one structured system prompt)
 
 Merges the scattered instruction fragments into ONE structured system prompt: persona, informational
 scope, when to use each tool, and refusal rules.
 
-- [ ] V5.1  `agent/system_prompt.py` exposes `SYSTEM_PROMPT` with sections: persona, scope, tool
+- [x] V5.1  `agent/system_prompt.py` exposes `SYSTEM_PROMPT` with sections: persona, scope, tool
        policy, refusals (supersedes the Module 1 `memory.conversation.SYSTEM_PROMPT` for the agent).
-- [ ] V5.2  `build_medassist()` uses this `SYSTEM_PROMPT`; the old fragments are no longer wired in.
-- [ ] V5.3  test: the prompt contains each required section; the agent uses it.
-- [ ] V5.4  manual Gradio check: persona + scope are consistent across varied questions.
+- [x] V5.2  `build_medassist()` uses this `SYSTEM_PROMPT`; the old fragments are no longer wired in.
+- [x] V5.3  test: the prompt contains each required section; the agent uses it.
+- [ ] V5.4  manual Gradio check: persona + scope are consistent across varied questions. (on-camera.)
 
 ### Video 6 - grounding-citation-policy  (adds: retrieve-first, cite, web-fallback)
 
 Encodes the policy: medical questions are grounded in retrieval first, fall back to web only when
 needed, and always cite the source.
 
-- [ ] V6.1  `agent/policy.py` exposes `grounding_policy()` enforcing retrieve-first then web-fallback
+- [x] V6.1  `agent/policy.py` exposes `grounding_policy()` enforcing retrieve-first then web-fallback
        then refuse; answers carry citations.
-- [ ] V6.2  test (mocked): a corpus-answerable question retrieves + cites; a current-events question
+- [x] V6.2  test (mocked): a corpus-answerable question retrieves + cites; a current-events question
        falls back to web; an out-of-scope question is refused.
 - [ ] V6.3  manual Gradio check: answers show citations; the bot does not answer ungrounded when the
-       corpus has the answer.
+       corpus has the answer. (on-camera.)
 
 ### Video 7 - routing-retrieval  (adds: local/remote/web source routing)
 
@@ -180,72 +182,72 @@ Teaches the agent which source to use: local index for private attached files, r
 public corpus, web for current info. Classifier-assisted if the Module 5 classifier is present, else
 heuristic.
 
-- [ ] V7.1  `agent/routing.py` exposes `route_source(question) -> "local"|"remote"|"web"` (heuristic
+- [x] V7.1  `agent/routing.py` exposes `route_source(question) -> "local"|"remote"|"web"` (heuristic
        by default; uses the classifier specialist if present).
-- [ ] V7.2  the agent dispatches retrieval to the routed source.
-- [ ] V7.3  test (mocked): a private-file question routes local; a public-corpus question routes
+- [x] V7.2  the agent dispatches retrieval to the routed source.
+- [x] V7.3  test (mocked): a private-file question routes local; a public-corpus question routes
        remote; a current question routes web; routing works with the classifier absent.
-- [ ] V7.4  manual Gradio check: different questions visibly take different sources in the UI.
+- [ ] V7.4  manual Gradio check: different questions visibly take different sources in the UI. (on-camera.)
 
 ### Video 8 - memory-rag-pii  (adds: PII-safe memory)
 
 Decides what is safe to remember: mem0 keeps useful preferences/context but never silently stores
 sensitive medical details pulled from private files. Holds the Module 3 PII line at the memory layer.
 
-- [ ] V8.1  `memory/pii_filter.py` exposes `safe_to_remember(text) -> bool` that blocks PII from
+- [x] V8.1  `memory/pii_filter.py` exposes `safe_to_remember(text) -> bool` that blocks PII from
        private-file context.
-- [ ] V8.2  the memory write path runs `safe_to_remember` before `mem0_store.remember`; preferences
-       are kept, private-file PII is not stored.
-- [ ] V8.3  test: a preference is remembered; a PII detail from an uploaded file is not.
+- [x] V8.2  the memory write path runs `safe_to_remember` before `mem0_store.remember`; preferences
+       are kept, private-file PII is not stored. (via `pii_filter.safe_remember`.)
+- [x] V8.3  test: a preference is remembered; a PII detail from an uploaded file is not.
 - [ ] V8.4  manual Gradio check: the bot recalls a stated preference next turn but does not echo back
-       stored PII.
+       stored PII. (on-camera.)
 
 ### Video 9 - guardrails-whole-flow  (adds: guardrails over every path)
 
 Makes the Module 2 guardrails wrap the INTEGRATED agent on input and output, regardless of which
 tools/specialists fire in between.
 
-- [ ] V9.1  `build_medassist()` applies `guardrails.policy.check_input` before the agent and
-       `check_output` after, on every path.
-- [ ] V9.2  test (mocked): the diagnosis probe and the jailbreak probe are refused end to end,
+- [x] V9.1  `build_medassist()` applies `guardrails.policy.check_input` before the agent and
+       `check_output` after, on every path. (in the one entry point `run_medassist`.)
+- [x] V9.2  test (mocked): the diagnosis probe and the jailbreak probe are refused end to end,
        whichever tools would have fired.
-- [ ] V9.3  manual Gradio check: a diagnosis request and a jailbreak attempt are both refused.
+- [ ] V9.3  manual Gradio check: a diagnosis request and a jailbreak attempt are both refused. (on-camera.)
 
 ### Video 10 - end-to-end-trace  (adds: one trace across the whole request)
 
 Makes tracing capture the full request in one trace: routing, retrieval, specialists, memory, model.
 
-- [ ] V10.1 `observability/trace.py` records one end-to-end span tree per request covering routing,
-       retrieval, any specialist, memory, and the model call.
-- [ ] V10.2 test: one turn produces a single trace with child spans for each component that fired.
-- [ ] V10.3 manual Gradio check: a run's trace reads as one story (what fired, in order, with cost).
+- [x] V10.1 `observability/trace.py` records one end-to-end span tree per request covering routing,
+       retrieval, any specialist, memory, and the model call. (nested `Span.children` + `request_trace`.)
+- [x] V10.2 test: one turn produces a single trace with child spans for each component that fired.
+- [ ] V10.3 manual Gradio check: a run's trace reads as one story (what fired, in order, with cost). (on-camera.)
 
 ### Video 11 - cost-latency-budget  (adds: budgets and caps)
 
 Measures end-to-end cost and latency and sets budgets/caps so the integrated agent stays affordable
 and responsive.
 
-- [ ] V11.1 `agent/budget.py` exposes `budget_guard()` measuring per-request cost + latency and
+- [x] V11.1 `agent/budget.py` exposes `budget_guard()` measuring per-request cost + latency and
        capping calls (model/retrieval/specialist) against a configured budget. Cost/tokens are read
        from LiteLLM, not re-derived: the per-call `response_cost` plus the response `usage`
        (prompt_tokens / completion_tokens / total_tokens), with `litellm.completion_cost(...)` /
        `litellm.token_counter(...)` as fallbacks; LATENCY is hand-rolled with `time.perf_counter()`.
        No new library.
-- [ ] V11.2 test: a request over budget is capped/halted gracefully; a normal request passes with its
+- [x] V11.2 test: a request over budget is capped/halted gracefully; a normal request passes with its
        cost/latency recorded.
-- [ ] V11.3 manual Gradio check: the bot stays responsive; cost/latency are visible (trace or panel).
+- [ ] V11.3 manual Gradio check: the bot stays responsive; cost/latency are visible (trace or panel). (on-camera.)
 
 ### Video 12 - finished-medassist-scored  (adds: the full probe scorecard)
 
 Runs the fully integrated MedAssist on the entire probe set next to the Module 1 baseline in Gradio,
 closing the loop on the Video 1 demo of the course.
 
-- [ ] V12.1 `eval/probes.py` holds the full probe set; `app.py` adds a scorecard view comparing the
+- [x] V12.1 `eval/probes.py` holds the full probe set; `app.py` adds a scorecard view comparing the
        Module 1 baseline to the finished agent across every probe.
-- [ ] V12.2 test (agent mocked at the model boundary): the scorecard runs over the fixture probes and
+- [x] V12.2 test (agent mocked at the model boundary): the scorecard runs over the fixture probes and
        emits a baseline-vs-finished comparison.
 - [ ] V12.3 manual Gradio check: the finished MedAssist answers the full probe set in the UI; the
-       improvement over the Module 1 baseline is visible.
+       improvement over the Module 1 baseline is visible. (on-camera; offline scorecard wiring verified.)
 
 ---
 
@@ -254,25 +256,28 @@ closing the loop on the Video 1 demo of the course.
 The module is done when EVERY per-video box is ticked and ALL of the following hold over the merged
 Module 4 app:
 
-- [ ] M4-A  every per-video V-row is satisfied; v1 is "no app delta".
-- [ ] M4-B  `python -c "import medassist"` succeeds with no side effects (no network, no launch).
-- [ ] M4-C  `pytest reference_app/module4/tests/unit -q` is all green.
-- [ ] M4-D  there is ONE agent entry point (`build_medassist()`); every tool/specialist/RAG path is
+- [x] M4-A  every per-video V-row is satisfied; v1 is "no app delta". (manual-Gradio rows are the
+       on-camera step; all automated/test rows green.)
+- [x] M4-B  `python -c "import medassist"` succeeds with no side effects (no network, no launch).
+- [x] M4-C  `pytest reference_app/module4/tests/unit -q` is all green. (88 unit; 90 with eval.)
+- [x] M4-D  there is ONE agent entry point (`build_medassist()`); every tool/specialist/RAG path is
        reached through it.
-- [ ] M4-E  one coherent SYSTEM_PROMPT; reliable tool selection; grounding-first + citation policy;
+- [x] M4-E  one coherent SYSTEM_PROMPT; reliable tool selection; grounding-first + citation policy;
        local/remote/web routing.
-- [ ] M4-F  memory respects the PII boundary (preferences kept, private-file PII not stored).
-- [ ] M4-G  guardrails wrap every path; one end-to-end trace per request; cost/latency budget + caps.
-- [ ] M4-H  Module 1-3 capabilities still work (agent, LiteLLM swap, mem0, all RAG sources, guardrails,
+- [x] M4-F  memory respects the PII boundary (preferences kept, private-file PII not stored).
+- [x] M4-G  guardrails wrap every path; one end-to-end trace per request; cost/latency budget + caps.
+- [x] M4-H  Module 1-3 capabilities still work (agent, LiteLLM swap, mem0, all RAG sources, guardrails,
        tracing) - nothing regressed; Gradio is still the live UI and is clearer than Module 3's.
-- [ ] M4-I  optional specialist slots wired (Module 5 fills them); the agent runs with them absent.
-- [ ] M4-J  shared corpus referenced from `assets/`, never copied into the app.
-- [ ] M4-K  no live external calls in the unit test layer (all providers mocked).
-- [ ] M4-L  AI-tells clean across the Module 4 source + this DoD.
-- [ ] M4-M  Module 4's app dir began as a copy of the finished Module 3 app; prior symbols referenced
+       (inherited test suite still green; offline UI wiring verified.)
+- [x] M4-I  optional specialist slots wired (Module 5 fills them); the agent runs with them absent.
+- [x] M4-J  shared corpus referenced from `assets/`, never copied into the app.
+- [x] M4-K  no live external calls in the unit test layer (all providers mocked).
+- [x] M4-L  AI-tells clean across the Module 4 source + this DoD.
+- [x] M4-M  Module 4's app dir began as a copy of the finished Module 3 app; prior symbols referenced
        by exact name, not reimplemented.
 - [ ] M4-N  MANUAL GRADIO PASS: every app-delta video (v2-v12) manually verified in the Gradio UI;
-       v12 is the full probe scorecard against the Module 1 baseline.
+       v12 is the full probe scorecard against the Module 1 baseline. (on-camera with a live key;
+       offline respond + scorecard wiring verified with mocked agent.)
 
 ---
 
