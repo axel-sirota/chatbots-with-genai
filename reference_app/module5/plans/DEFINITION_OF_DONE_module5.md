@@ -107,7 +107,7 @@ The specialist demos (v9, v10) are shown in the same window; the UI stays clear.
 Slides-only concept video (fine-tuning, PEFT/LoRA, the two shapes: seq2seq vs encoder classifier).
 No app code.
 
-- [ ] V1.0  No app delta. before/app == after/app == the finished Module 4 app. No code, no test.
+- [x] V1.0  No app delta. before/app == after/app == the finished Module 4 app. No code, no test.
 
 ### Video 2 - generalist-wrong-tool  (adds: the generalist baseline to beat)
 
@@ -115,37 +115,37 @@ Adds `medassist/specialists/__init__.py` and `medassist/specialists/baseline.py`
 agent's general model on the summarize + classify jobs and record cost/latency/quality, the felt
 problem that motivates specialists.
 
-- [ ] V2.1  `specialists/baseline.py` exposes `generalist_baseline(tasks) -> dict` running the
+- [x] V2.1  `specialists/baseline.py` exposes `generalist_baseline(tasks) -> dict` running the
        general model on summarize + classify and recording cost/latency.
-- [ ] V2.2  test (model mocked): the baseline runs both task types and returns recorded metrics.
+- [x] V2.2  test (model mocked): the baseline runs both task types and returns recorded metrics.
 - [ ] V2.3  manual Gradio check: the bot can summarize/classify today via the generalist (slow/costly,
-       the gap to close).
+       the gap to close).  [MANUAL/LIVE - left for on-camera recording]
 
 ### Video 3 - summarization-data  (adds: the summarization dataset prep)
 
 Adds `medassist/specialists/data_summ.py`: load and format a medical summarization dataset
 (MeQSum or a PubMed set) into input/target pairs.
 
-- [ ] V3.1  `data_summ.py` exposes `load_summ_data() -> Dataset` of input/target pairs via HF
+- [x] V3.1  `data_summ.py` exposes `load_summ_data() -> Dataset` of input/target pairs via HF
        `datasets` (`load_dataset(...)` then `.map(preprocess, batched=True)` producing tokenized
        `input_ids` + `text_target` labels for the seq2seq trainer).
-- [ ] V3.2  a few formatted pairs are inspectable; the format matches what the trainer expects.
-- [ ] V3.3  test (tiny fixture): the loader returns correctly-shaped input/target pairs.
+- [x] V3.2  a few formatted pairs are inspectable; the format matches what the trainer expects.
+- [x] V3.3  test (tiny fixture): the loader returns correctly-shaped input/target pairs.
 
 ### Video 4 - finetune-summarizer  (adds: the LoRA summarizer training)
 
 Adds `medassist/specialists/train_summarizer.py`: fine-tune a small FLAN-T5 with LoRA adapters
 (SEQ_2_SEQ_LM), base frozen, adapters trained, saved.
 
-- [ ] V4.1  `train_summarizer.py` exposes `train_summarizer(data, out_dir)`:
+- [x] V4.1  `train_summarizer.py` exposes `train_summarizer(data, out_dir)`:
        `AutoModelForSeq2SeqLM.from_pretrained("google/flan-t5-base")` (small for the fixture),
        `LoraConfig(task_type=TaskType.SEQ_2_SEQ_LM, target_modules=["q","v"], r=16, lora_alpha=32)`
        + `get_peft_model`, then `Seq2SeqTrainer` with `Seq2SeqTrainingArguments` and
        `DataCollatorForSeq2Seq(tokenizer, model, label_pad_token_id=-100)`; `trainer.train()`.
-- [ ] V4.2  only the adapters train (base frozen, verifiable via `print_trainable_parameters()`);
+- [x] V4.2  only the adapters train (base frozen, verifiable via `print_trainable_parameters()`);
        `model.save_pretrained(out_dir)` writes the adapter artifact (`adapter_config.json` +
        `adapter_model.safetensors`); it reloads via `PeftModel.from_pretrained(base, out_dir)`.
-- [ ] V4.3  test (smoke-train on a tiny fixture, a few steps): adapters save and reload; no full GPU
+- [x] V4.3  test (smoke-train on a tiny fixture, a few steps): adapters save and reload; no full GPU
        run in the unit layer.
 
 ### Video 5 - check-summarizer  (adds: isolated summarizer inference)
@@ -153,50 +153,51 @@ Adds `medassist/specialists/train_summarizer.py`: fine-tune a small FLAN-T5 with
 Adds `medassist/specialists/summarizer.py`: load the trained adapters and summarize held-out medical
 passages, read for faithful, concise output.
 
-- [ ] V5.1  `summarizer.py` exposes `summarize(text) -> str` loading the LoRA summarizer
+- [x] V5.1  `summarizer.py` exposes `summarize(text) -> str` loading the LoRA summarizer
        (`PeftModel.from_pretrained(AutoModelForSeq2SeqLM.from_pretrained(base), adapter_dir)`) and
        calling `model.generate(...)` then `tokenizer.decode(..., skip_special_tokens=True)`.
-- [ ] V5.2  test (adapters stubbed/tiny): `summarize` returns a string for a fixture passage.
+- [x] V5.2  test (adapters stubbed/tiny): `summarize` returns a string for a fixture passage.
 - [ ] V5.3  manual check: summaries on held-out passages are faithful/concise (read by eye; failure
-       patterns noted).
+       patterns noted).  [MANUAL/LIVE - left for on-camera read]
 
 ### Video 6 - classification-data  (adds: the classification dataset prep)
 
 Adds `medassist/specialists/data_clf.py`: load and format a medical text classification dataset into
 text/label pairs; the label set is concrete.
 
-- [ ] V6.1  `data_clf.py` exposes `load_clf_data() -> (Dataset, labels)` of text/label pairs via HF
+- [x] V6.1  `data_clf.py` exposes `load_clf_data() -> (Dataset, labels)` of text/label pairs via HF
        `datasets` (`.map(tokenize, batched=True)` with an integer `label` column and an explicit
        `id2label`/`label2id` mapping for the classification head).
-- [ ] V6.2  the label set is explicit and inspectable.
-- [ ] V6.3  test (tiny fixture): the loader returns correctly-shaped text/label pairs + the label set.
+- [x] V6.2  the label set is explicit and inspectable.
+- [x] V6.3  test (tiny fixture): the loader returns correctly-shaped text/label pairs + the label set.
 
 ### Video 7 - finetune-classifier  (adds: the LoRA classifier training)
 
 Adds `medassist/specialists/train_classifier.py`: fine-tune a compact encoder with a classification
 head using LoRA (SEQ_CLS) - the other main fine-tuning shape.
 
-- [ ] V7.1  `train_classifier.py` exposes `train_classifier(data, labels, out_dir)`:
+- [x] V7.1  `train_classifier.py` exposes `train_classifier(data, labels, out_dir)`:
        `AutoModelForSequenceClassification.from_pretrained(<encoder>, num_labels=len(labels),
        id2label=..., label2id=...)`, `LoraConfig(task_type=TaskType.SEQ_CLS, r=8, lora_alpha=16,
        lora_dropout=0.1)` + `get_peft_model`, then `Trainer` with `TrainingArguments` and
        `DataCollatorWithPadding`; `trainer.train()`.
-- [ ] V7.2  only the LoRA adapters plus the classification head train (the head is kept via PEFT's
+- [x] V7.2  only the LoRA adapters plus the classification head train (the head is kept via PEFT's
        `modules_to_save` for `SEQ_CLS`; encoder body frozen); `model.save_pretrained(out_dir)` writes
        the artifact (adapters + saved head); it reloads via `PeftModel.from_pretrained`.
-- [ ] V7.3  test (smoke-train on a tiny fixture): adapters save and reload; no full GPU run.
+- [x] V7.3  test (smoke-train on a tiny fixture): adapters save and reload; no full GPU run.
 
 ### Video 8 - check-classifier  (adds: isolated classifier inference)
 
 Adds `medassist/specialists/classifier.py`: load the trained classifier and predict labels +
 confidence on sample questions.
 
-- [ ] V8.1  `classifier.py` exposes `classify(text) -> (label, confidence)` loading the LoRA
+- [x] V8.1  `classifier.py` exposes `classify(text) -> (label, confidence)` loading the LoRA
        classifier (`PeftModel.from_pretrained(AutoModelForSequenceClassification.from_pretrained(base,
        num_labels=N), adapter_dir)`), running a forward pass, `softmax(logits)` for the score, and
        `id2label[argmax]` for the label.
-- [ ] V8.2  test (adapters stubbed/tiny): `classify` returns a label from the label set + a score.
+- [x] V8.2  test (adapters stubbed/tiny): `classify` returns a label from the label set + a score.
 - [ ] V8.3  manual check: labels + confidence on sample questions read sensibly; error patterns noted.
+       [MANUAL/LIVE - left for on-camera read]
 
 ### Video 9 - delegate-specialists  (adds: both specialists as agent tools - fills M4 slots)
 
@@ -204,35 +205,38 @@ Registers both specialists as tools the integrated agent delegates to: the class
 question, the summarizer condenses retrieved passages before answering. Fills the Module 4 optional
 specialist slots.
 
-- [ ] V9.1  `agent/medassist.py` registers `summarize` and `classify` (via `tool_spec`) into the
-       Module 4 tool registry, filling the optional specialist slots by exact name.
-- [ ] V9.2  the agent calls `classify` to tag/route and `summarize` to condense retrieved passages;
+- [x] V9.1  `agent/medassist.py` registers `summarize` and `classify` (via `specialist_tools`,
+       structured @tool by exact name) into the Module 4 tool registry, filling the optional
+       specialist slots by exact name.
+- [x] V9.2  the agent calls `classify` to tag/route and `summarize` to condense retrieved passages;
        the classifier label can flag a sensitive topic for an extra-care note.
-- [ ] V9.3  test (model + specialists mocked): a turn classifies, summarizes retrieved passages, and
+- [x] V9.3  test (model + specialists mocked): a turn classifies, summarizes retrieved passages, and
        answers.
 - [ ] V9.4  manual Gradio check: both specialists visibly work inside MedAssist in the UI.
+       [MANUAL/LIVE - wiring verified offline; left for on-camera recording]
 
 ### Video 10 - delegation-policy  (adds: when/which-specialist routing)
 
 Adds `medassist/agent/delegation.py`: a policy for routing each task - classify first, summarize at
 the answer step, or handle simple things inline - without over-calling either specialist.
 
-- [ ] V10.1 `delegation.py` exposes `delegation_policy(question, context) -> plan` deciding classify /
-       summarize / inline; integrates with the Module 4 routing.
-- [ ] V10.2 test (mocked): a routing question classifies; a long-passage answer summarizes; a trivial
+- [x] V10.1 `delegation.py` exposes `delegation_policy(question, context) -> plan` deciding classify /
+       summarize / inline; integrates with the Module 4 routing (route_source).
+- [x] V10.2 test (mocked): a routing question classifies; a long-passage answer summarizes; a trivial
        question is handled inline (no specialist over-call).
 - [ ] V10.3 manual Gradio check: good delegation behavior; the wrong-specialist case is fixed.
+       [MANUAL/LIVE - left for on-camera recording]
 
 ### Video 11 - measure-specialist-vs-generalist  (adds: the DeepEval comparison) [AUTOMATED TEST VIDEO]
 
 Adds `medassist/specialists/compare_eval.py`: use the Module 3 DeepEval setup to compare
 specialist-backed answers against the generalist doing the same jobs, on quality and cost.
 
-- [ ] V11.1 `compare_eval.py` exposes `compare_specialists(cases) -> report` running `rag/eval.run_eval`
+- [x] V11.1 `compare_eval.py` exposes `compare_specialists(cases) -> report` running `rag/eval.run_eval`
        on specialist-backed vs generalist-backed outputs (quality metrics + cost).
-- [ ] V11.2 a fixture task set lives under `tests/eval/`; the comparison reports per-metric scores and
-       cost for both.
-- [ ] V11.3 test (eval judge mocked): the comparison runs and produces the specialist-vs-generalist
+- [x] V11.2 a fixture task set lives under `tests/eval/` (specialist_cases.py); the comparison reports
+       per-metric scores and cost for both.
+- [x] V11.3 test (eval judge mocked): the comparison runs and produces the specialist-vs-generalist
        verdict; no live calls.
 
 ---
@@ -242,26 +246,34 @@ specialist-backed answers against the generalist doing the same jobs, on quality
 The module is done when EVERY per-video box is ticked and ALL of the following hold over the merged
 Module 5 app:
 
-- [ ] M5-A  every per-video V-row is satisfied; v1 is "no app delta".
-- [ ] M5-B  `python -c "import medassist"` succeeds with no side effects (no network, no launch).
-- [ ] M5-C  `pytest reference_app/module5/tests/unit -q` is all green; the fine-tune tests are
-       smoke-trains (tiny fixtures), not full GPU runs.
-- [ ] M5-D  two LoRA specialists exist: a seq2seq summarizer (FLAN-T5, SEQ_2_SEQ_LM) and an encoder
-       classifier (SEQ_CLS), each saved as adapters that reload.
-- [ ] M5-E  both specialists are registered as agent tools, filling the Module 4 optional specialist
-       slots by exact name; the agent delegates per the delegation policy.
-- [ ] M5-F  v11 DeepEval comparison shows whether the specialists beat the generalist on quality/cost.
-- [ ] M5-G  Module 1-4 capabilities still work (integrated agent, RAG, routing, memory, guardrails,
-       tracing, budget) - nothing regressed; Gradio is still the live UI.
-- [ ] M5-H  shared datasets/corpora referenced from `assets/` (or HF datasets), never copied into the
-       app; adapter artifacts saved under the module, not committed if large.
-- [ ] M5-I  no live external calls and no full training run in the unit test layer (mocked /
-       smoke-trained).
-- [ ] M5-J  AI-tells clean across the Module 5 source + this DoD.
-- [ ] M5-K  Module 5's app dir began as a copy of the finished Module 4 app; prior symbols referenced
-       by exact name, not reimplemented.
-- [ ] M5-L  MANUAL GRADIO PASS: the specialist demos (v9, v10) manually verified in the Gradio UI;
-       v11 is the DeepEval-measured exception.
+- [x] M5-A  every per-video V-row is satisfied (the automated/unit ones); v1 is "no app delta". The
+       MANUAL/LIVE Gradio rows (V2.3, V5.3, V8.3, V9.4, V10.3) are verified offline at the wiring
+       level and left for the on-camera recording.
+- [x] M5-B  `python -c "import medassist"` succeeds with no side effects (no network, no launch).
+- [x] M5-C  `pytest reference_app/module5/tests/unit -q` is all green (114 tests incl. inherited);
+       the fine-tune tests are smoke-trains (tiny fixtures, a few CPU steps), not full GPU runs.
+- [x] M5-D  two LoRA specialists exist: a seq2seq summarizer (FLAN-T5, SEQ_2_SEQ_LM) and an encoder
+       classifier (DistilBERT, SEQ_CLS), each saved as adapters that reload.
+- [x] M5-E  both specialists are registered as agent tools (specialist_tools -> summarize/classify),
+       filling the Module 4 optional specialist slots by exact name; the agent delegates per the
+       delegation policy.
+- [x] M5-F  v11 DeepEval comparison shows whether the specialists beat the generalist on quality/cost
+       (fixture verdict: specialist wins on both; judge stubbed, no live call).
+- [x] M5-G  Module 1-4 capabilities still work (integrated agent, RAG, routing, memory, guardrails,
+       tracing, budget) - nothing regressed (all 90 inherited tests still green); Gradio is still the
+       live UI (app.respond wiring intact).
+- [x] M5-H  datasets are tiny offline fixtures (or HF `datasets` in production), never large data
+       copied into the app; adapter artifacts are written to tmp dirs in tests, none committed.
+- [x] M5-I  no live external calls and no full training run in the unit test layer (mocked /
+       smoke-trained; HF offline guards in tests/conftest.py).
+- [x] M5-J  AI-tells clean across the Module 5 source + this DoD (scanned: no em/en dash, no Unicode
+       multiplication sign, no bare separators).
+- [x] M5-K  Module 5's app dir began as a copy of the finished Module 4 app; prior symbols
+       (build_medassist + specialist slots, route_source, rag.eval.run_eval, app.respond, config)
+       referenced by exact name, not reimplemented.
+- [ ] M5-L  MANUAL GRADIO PASS: the specialist demos (v9, v10) need a live key on camera; wiring
+       verified offline, the live pass is left for recording. v11 is the DeepEval-measured exception
+       (done, stubbed).
 
 ---
 
