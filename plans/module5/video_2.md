@@ -1,283 +1,214 @@
 # Module 5 Video 2: When the Generalist Is the Wrong Tool - Build Plan
 
-> Title (recording): "When the Generalist Is the Wrong Tool"
-> Slug: generalist-wrong-tool
-> sub_folders: [app, notebooks, slides]   (an app-delta video with a concept notebook and a slide deck)
+sub_folders: [app, notebooks, slides]
+slug: generalist-wrong-tool
 
 ## Context
 
 By the end of Module 4, MedAssist is ONE integrated agent. As code, the inherited finished Module 4
-app exposes the single entry point `agent/medassist.py` `build_medassist(tools=None, specialists=None)`
-and `run_medassist(user_message)` (the composition root the Gradio app drives), with the OPTIONAL
-`specialists=` slot deliberately left empty for this module to fill. It also has the tool registry
-helper `agent/medassist.py` `default_tools()`, the tool schema helper `tools/schemas.py` `tool_spec()`,
-the source routing `agent/routing.py` `route_source()`, the DeepEval harness `rag/eval.py` `run_eval()`
-(from Module 3), the cost and latency accounting `agent/budget.py` `budget_guard` / `BudgetConfig`
-(from Module 4 video 11, which reads LiteLLM `response_cost`), the model layer `llm/client.py`
-`chat(messages)` (LiteLLM since Module 2, default `openai/gpt-4o-mini`), `config.py` `get_settings()`,
-and `app.py` `respond(message, history)` driving `run_medassist` behind the Module 1 Gradio window.
+app exposes the composition root `agent/medassist.py` `build_medassist(tools=None, specialists=None)`
+and `run_medassist(user_message)` (driven by the Gradio app's `app.py` `respond()`), with the
+OPTIONAL `specialists=` slot deliberately left empty for this module to fill. Every model call goes
+through the inherited Module 2 model layer `medassist/llm/client.py` `chat(messages) -> str` (LiteLLM
+under the hood, provider as a string), and Module 4 added `agent/budget.py` (cost / latency
+accounting) and `agent/routing.py` `route_source(question)`. The agent answers every question, narrow
+or broad, with the SAME big general model.
 
-Module 5 fine-tunes two small specialists with PEFT and LoRA, a summarizer and a classifier, then
-teaches the agent to delegate the right narrow job to the right specialist. But before training
-anything, we have to EARN the decision to fine-tune. Video 1 was the slides-only concept opener
-(fine-tuning and PEFT, the two shapes). Video 2 is the first build of the module, and it builds the
-thing the rest of the module is measured against: the generalist BASELINE. We make the integrated
-agent's general model (`llm.client.chat`, the same model the running bot uses) do the two narrow
-specialist jobs, summarize a passage and classify a question, and we RECORD what it costs in latency
-(and, via the inherited budget accounting, dollars). That recorded baseline is the slow, costly
-number the v11 DeepEval comparison scores the fine-tuned specialists against.
+This is the second video of Module 5 and the FELT-PAIN opener of the module. Video 1 was a slide-only
+concept video that introduced fine-tuning and PEFT/LoRA and the two shapes we will build (a seq2seq
+summarizer and an encoder classifier). It added no app code. Now, before we train anything, we make
+the problem concrete: we run MedAssist's general model on the two NARROW jobs the specialists will
+later own (summarize a passage, classify a question) and we MEASURE what it costs in latency and what
+the output looks like. The generalist works, but it is slow, it is costly for a narrow job, and it is
+inconsistent (verbose, format-drifting) on these repeated tasks. Seeing the generalist struggle is
+what motivates building dedicated specialists for the rest of the module.
 
-The key insight the learner leaves with: a large general model is the WRONG tool for a narrow,
-repeated task. It is slow, it is costly, and it is inconsistent on jobs a small fine-tuned model does
-better and far cheaper. You do not adopt a specialist on faith; you first MEASURE the generalist so
-the later comparison has a real baseline. This is the problem-first move of the whole module: feel
-the pain (the generalist struggling on summarize and classify) before any fix arrives.
+This video adds `medassist/specialists/__init__.py` (a new package) and
+`medassist/specialists/baseline.py` `generalist_baseline(tasks, labels=None) -> dict`, which runs the
+inherited general model on summarize + classify tasks through `medassist.llm.client.chat` (by exact
+name) and records per-task latency and output plus per-type aggregates. This recorded baseline is the
+thing the Video 11 DeepEval comparison scores the fine-tuned specialists against.
 
-The learner should FEEL the problem first. The bot can already summarize and classify today, by
-prompting the big general model, and on camera that looks fine on one example. The pain is not that
-it is wrong; the pain is what it COSTS to do a narrow job with a giant generalist at any scale, and
-how inconsistent the output is. Video 2 makes that cost visible by recording it, which is exactly
-what motivates fine-tuning small specialists in videos 3 through 8.
+The key insight the learner leaves with: the general model is not always the right tool. For a narrow,
+repeated, stable job, a big generalist is slow, costly, and inconsistent; you measure that baseline
+first so the decision to fine-tune a small specialist is made with numbers, not intuition.
 
-**Coordination with Video 1 (finetuning-peft)**: Video 1 is the slides-only concept opener of Module
-5 (it frames fine-tuning and PEFT and writes no code). Module 5's app dir began as a byte-for-byte
-copy of the finished Module 4 app, and Video 1 added nothing, so `before/app` of THIS video equals
-Video 1's `after/app` equals the finished Module 4 app. The continuity gate is satisfied:
-`app_artifact_in` of Video 2 equals `app_artifact_out` of Video 1 (the finished Module 4 symbols,
-unchanged). Matches DoD V1.0 ("No app delta. before/app == after/app == the finished Module 4 app.").
+**Coordination with Video 1**: Video 1 was slide-only (fine-tuning + PEFT/LoRA concept), no app
+delta. So `before/app` of this video equals Video 1 `after/app`, which equals the finished Module 4
+app, byte-for-byte. `app_artifact_in` of this video is the inherited Module 4 spine:
+`medassist.agent.medassist.build_medassist` (with its empty `specialists=` slot),
+`medassist.llm.client.chat`, `medassist.agent.budget`, `medassist.agent.routing.route_source`,
+`medassist.app.respond`, and `config`. Nothing from Video 1's slides carries into code.
 
-**Coordination with Video 3 (summarization-data)**: This video hands forward the recorded generalist
-baseline (`generalist_baseline()` in the new `specialists/` package) and the empty `specialists=` slot
-on `build_medassist`. Video 3 starts the summarizer path by adding `specialists/data_summ.py`
-`load_summ_data()` (the dataset the summarizer trains on). Video 3 does not change `baseline.py`; it
-extends the SAME `specialists/` package the baseline created. So `app_artifact_out` of Video 2
-(`specialists/__init__.py` + `specialists/baseline.py` `generalist_baseline`) is part of
-`app_artifact_in` of Video 3.
+**Coordination with Video 3**: This video hands forward the new `medassist/specialists/` package and
+`medassist/specialists/baseline.py` `generalist_baseline(...)` (plus its `TaskResult` dataclass), the
+generalist baseline we measured. Video 3 (summarization-data) adds a SIBLING module
+`medassist/specialists/data_summ.py` `load_summ_data(...)` inside the SAME package this video creates,
+preparing the data for the summarizer whose generalist alternative `generalist_baseline` measured. So
+this video's `app_artifact_out` is Video 3's `app_artifact_in`.
 
 **Key decisions:**
-- **Environment**: local laptop + Google Colab. The concept notebook runs on Colab (installs +
-  imports + a tiny mock). Bedrock appears only in the Module 5 epilogue, never here.
-- **LLM**: OpenAI gpt-4o-mini, routed through LiteLLM (inherited from Module 2; `llm.client.chat`).
-  In this video the model is NOT actually called in the notebook teaching cells: the isolated demo
-  times a fake slow function and the app-build beat builds `generalist_baseline` with the model call
-  MOCKED, so the concept is taught with zero token spend. The real generalist run happens on camera
-  in Gradio (DoD V2.3, MANUAL/LIVE).
-- **Library choices**: no NEW library this video. It is pure measurement over the inherited Module
-  2/4 stack: LiteLLM (via `llm.client.chat`, inherited), the Module 4 `agent.budget` accounting
-  (which reads LiteLLM `response_cost`), and Python standard library `time.perf_counter` for latency
-  and `dataclasses` for the recorded result. The fine-tuning libraries (PEFT, transformers, datasets)
-  arrive in Video 3 and after, NOT here. Notebook installs: `litellm` (web-validated current stable
-  1.89.3, June 2026), inherited from Module 2.
-- **Dataset / source choices**: none loaded this video. The summarize and classify task inputs are a
-  couple of short medical strings written inline (a passage to summarize, a question to classify); the
-  real datasets arrive in Videos 3 and 6. The medical corpus (MedQA via the HF mirror
-  `MedRAG/textbooks`, referenced from repo-root `assets/medical_textbooks/`) is named only as what the
-  generalist would summarize in production, not loaded here.
-- **App artifact**: carried IN = the finished Module 4 symbols [`build_medassist`, `run_medassist`,
-  `default_tools`, the empty `specialists=` slot, `llm/client.py` `chat`, `agent/budget.py`
-  `budget_guard` / `BudgetConfig`, `agent/routing.py` `route_source`, `rag/eval.py` `run_eval`,
-  `config.py` `get_settings`, `app.py` `respond`]; produced OUT = NEW `medassist/specialists/__init__.py`
-  and `medassist/specialists/baseline.py` `generalist_baseline(tasks, labels)` (with the `TaskResult`
-  dataclass), the recorded generalist baseline the rest of the module beats.
-- **Diagram index** (two concepts, three diagrams):
-  - Diagram slug: `generalist_wrong_tool.mmd`
-  - Diagram path: `plans/module5/video_2/diagrams/generalist_wrong_tool.mmd`
-  - Description: The felt-pain core of the video, as two side-by-side panels comparing the same narrow
-    job done two ways. LEFT panel titled "Today: the generalist does everything" shows a large box
-    "general model (gpt-4o-mini via llm.client.chat)" with TWO inbound narrow jobs drawn as small
-    arrows labeled "summarize this passage" and "classify this question", and OUTBOUND a tall red cost
-    bar labeled "high $ per call" and a tall red clock bar labeled "high latency", with a caption "one
-    big model, billed per token, doing a narrow repeated job; slow and costly at scale, and
-    inconsistent". RIGHT panel titled "Soon: a small specialist per job" shows the SAME two narrow
-    jobs each pointing at its OWN small box ("LoRA summarizer (v4)", "LoRA classifier (v7)") drawn
-    faded/dashed and labeled "built in videos 3-8", with SHORT green cost and clock bars and a caption
-    "a small fine-tuned model per job; cheaper and faster, the case we will MEASURE". A footnote reads
-    "Video 2 records the LEFT side as the baseline; videos 3-11 build and prove the RIGHT side". This
-    is the primary teaching device of the video.
-  - Diagram slug: `baseline_before_optimize.mmd`
-  - Diagram path: `plans/module5/video_2/diagrams/baseline_before_optimize.mmd`
-  - Description: The "measure before you optimize" loop, as a left-to-right flow. STEP 1 box "run the
-    generalist on the narrow jobs" -> STEP 2 box "RECORD latency (time.perf_counter) and cost (LiteLLM
-    response_cost via agent.budget)" -> STEP 3 box "this is the BASELINE number" -> a dashed forward
-    arrow to a faded box "v11: DeepEval compares specialist vs THIS baseline on quality + cost". A
-    caption under STEP 2 reads "you cannot claim an improvement without a number to improve on". A side
-    note points at STEP 1: "the SAME generalist the running agent uses (llm.client.chat), so the
-    baseline is honest". This is the second teaching device: it teaches WHY we build a baseline first.
-  - Diagram slug: `where_specialists_slot_in.mmd`
-  - Diagram path: `plans/module5/video_2/diagrams/where_specialists_slot_in.mmd`
-  - Description: The app-level view (Beat 4 motivation), showing where the recorded baseline and the
-    coming specialists live relative to the Module 4 agent. CENTER box "build_medassist(tools=...,
-    specialists=[])" (the Module 4 one entry point) with its `specialists=[]` slot drawn EMPTY and
-    highlighted, captioned "Module 4 left this slot open on purpose". Off to the side, a NEW box
-    "specialists/ package (new this video)" containing one filled item "baseline.py ->
-    generalist_baseline() (the number to beat)" and several faded items "data_summ (v3)",
-    "train_summarizer (v4)", "summarizer (v5)", "data_clf (v6)", "train_classifier (v7)",
-    "classifier (v8)", with a dashed arrow from the package to the empty `specialists=[]` slot labeled
-    "videos 9-10 fill the slot from this package". A footnote: "Video 2 only creates the package and
-    records the baseline; nothing is registered on the agent yet". This is the diagram for the
-    app-build beat and shows the package the baseline starts.
+- **Environment**: local + Google Colab (Bedrock only in epilogue/deploy work). This video DOES make a
+  live model call in the isolated demo (Beat 3) and in the app-build demo (Beat 4), so the notebook
+  needs the OpenAI key via `getpass`. No training and no Hugging Face download this video; that starts
+  in Video 3.
+- **LLM**: OpenAI gpt-4o-mini via LiteLLM (inherited from Module 2 on), routed through the inherited
+  `medassist.llm.client.chat`. The model string lives in `config` (default `openai/gpt-4o-mini`); we
+  do not hardcode a different provider.
+- **Library choices** (web-verified, June 2026): `litellm` (the inherited model layer the notebook
+  imports through `medassist.llm.client`), Python stdlib `time.perf_counter` for latency. No
+  `transformers`, no `peft`, no `datasets`, no `torch` this video; the fine-tuning stack arrives in
+  Video 3 and Video 4. Latency is hand-rolled with `time.perf_counter()` around the call; LiteLLM also
+  returns per-call usage / `response_cost` (used by the inherited `agent/budget.py`), so the dollar
+  comparison is available, but the precise cost verdict is the Video 11 DeepEval job.
+- **Dataset / source choices**: no dataset this video. The summarize and classify probes are a few
+  inline medical examples (a passage to summarize, a question to classify into a small label set such
+  as `["general", "emergency"]`). The MedQA corpus and the fine-tuning datasets arrive later; nothing
+  is copied into the app.
+- **App artifact**: carried IN = `medassist.agent.medassist.build_medassist` (empty `specialists=`
+  slot), `medassist.llm.client.chat`, `medassist.agent.budget`, `medassist.agent.routing.route_source`,
+  `medassist.app.respond`, `config`. Produced OUT = the `medassist.specialists` package,
+  `medassist.specialists.baseline.generalist_baseline`, and the
+  `medassist.specialists.baseline.TaskResult` dataclass.
+- **Diagram index**:
+  - Diagram slug: `generalist-wrong-tool.mmd`
+  - Diagram path: `plans/module5/video_2/diagrams/generalist-wrong-tool.mmd`
+  - Description: a two-panel before/after comparison of how narrow jobs get done. LEFT panel
+    "Today (Module 4): one generalist does everything" - a single user question flows into one large
+    box "general model (gpt-4o-mini via llm.client.chat)" which handles BOTH a "summarize a passage"
+    job and a "classify a question" job; annotate that single box with three red cost tags: "slow
+    (seconds per call)", "costly (large model billed per token, for a narrow job)", and "inconsistent
+    (verbose, format drift on a repeated narrow task)". RIGHT panel "Where specialists slot in
+    (Module 5 preview)" - the same user question flows into a small "orchestrator (build_medassist)"
+    box that DELEGATES the narrow jobs to two small boxes: "summarizer specialist (FLAN-T5 + LoRA,
+    coming v3-v5)" for the summarize job and "classifier specialist (encoder + LoRA, coming v6-v8)" for
+    the classify job, each tagged green "small, fast, cheap, consistent"; show the orchestrator still
+    has the empty "specialists= slot (filled in v9)". BETWEEN the panels draw a labeled arrow "measure
+    the baseline first (this video: generalist_baseline records latency + output)". Caption the
+    punchline: the generalist is the wrong tool for a narrow repeated job; this video measures HOW
+    wrong, and the rest of the module fills the specialist slot.
 
 ## App Delta
 
-This video DOES change `app`. It adds a NEW `specialists/` package whose first member records the
-generalist baseline. It does NOT touch `build_medassist`, `run_medassist`, or `app.py` `respond` (the
-agent behaves exactly as in Module 4; the `specialists=` slot stays empty until video 9). This matches
-DoD Video 2 rows V2.1 (`generalist_baseline(tasks) -> dict` runs the general model on summarize +
-classify and records cost/latency) and V2.2 (a model-mocked test runs both task types and returns
-recorded metrics). V2.3 is the on-camera Gradio check (MANUAL/LIVE).
+What `before/app/` already contains (== Video 1 after/app == finished Module 4 app, byte-for-byte):
+- `medassist/agent/medassist.py` `build_medassist(tools=None, specialists=None)` and
+  `run_medassist(user_message)`: the ONE integrated agent and its composition root, with the OPTIONAL
+  `specialists=` slot left empty for Module 5 to fill.
+- `medassist/llm/client.py` `chat(messages) -> str` and `chat_with_tools(messages, tools) -> dict`:
+  the LiteLLM model layer (provider as a string, default `openai/gpt-4o-mini` from `config`).
+- `medassist/agent/budget.py` (BudgetConfig / budget_guard: per-request cost and latency accounting
+  reading LiteLLM `response_cost` + usage), `medassist/agent/routing.py` `route_source(question)`.
+- `medassist/app.py` `respond(message, history) -> str` driving the Gradio UI via `run_medassist`,
+  plus the inherited Module 2-4 spine (RAG, memory, guardrails, tracing) and `config`.
 
-What `before/app/` already contains (== Video 1 `after/app/` == finished Module 4 app, byte-for-byte):
-- `medassist/agent/medassist.py` `build_medassist(tools=None, specialists=None)` (the one entry point;
-  `specialists=` is the EMPTY optional slot this module fills later), `run_medassist(user_message)`,
-  and `default_tools()` (the registered tool set).
-- `medassist/llm/client.py` `chat(messages) -> str` (the LiteLLM model call layer, default
-  `openai/gpt-4o-mini`; the SAME generalist the running agent uses).
-- `medassist/agent/budget.py` `budget_guard` / `BudgetConfig` / `BudgetReport` (the Module 4 cost and
-  latency accounting; reads LiteLLM `response._hidden_params["response_cost"]` and the usage object).
-- `medassist/agent/routing.py` `route_source()`, `tools/schemas.py` `tool_spec()`, `rag/eval.py`
-  `run_eval()` (DeepEval, Module 3), `config.py` `get_settings()`.
-- `medassist/app.py` `respond(message, history)` driving `run_medassist` behind the Gradio `demo`.
+What `after/app/` must add this video (a new package, one new module):
+- NEW package marker `medassist/specialists/__init__.py`: a docstring-only package that has NO import
+  side effects (no model download, no training); the heavy imports live INSIDE the functions that need
+  them so `import medassist` stays clean.
+- NEW module `medassist/specialists/baseline.py`:
+  - module-level instruction templates: `_SUMMARIZE_INSTRUCTION` ("Summarize the following medical
+    passage in one or two concise, faithful sentences:") and `_CLASSIFY_INSTRUCTION` ("Classify the
+    following medical question into exactly one label from this set: {labels}. Reply with only the
+    label.").
+  - a `@dataclass TaskResult` with fields `task_type: str`, `inp: str`, `output: str`,
+    `latency_s: float`: what the generalist produced for one task plus what it cost to produce it.
+  - a private `_run_one(task_type, prompt, inp) -> TaskResult` that times one generalist call:
+    `start = time.perf_counter()`, `output = client.chat([{"role": "user", "content": prompt + inp}])`,
+    `latency = time.perf_counter() - start` (reusing `medassist.llm.client.chat` by exact name).
+  - the public `generalist_baseline(tasks, labels=None) -> dict`: `tasks` is a list of
+    `{"type": "summarize"|"classify", "text": <str>}`; it runs each task through `_run_one` (building
+    the classify prompt from `labels`, default `["general", "emergency"]`), raises `ValueError` on an
+    unknown task type, and returns `{"results": [TaskResult, ...], "by_type": {"summarize": {"count",
+    "mean_latency_s"}, "classify": {"count", "mean_latency_s"}}, "total_latency_s": <float>}`.
+- No change to the agent, the UI, RAG, routing, memory, guardrails, budget, config, or the LiteLLM
+  client. The Gradio UI keeps running unchanged; this video only ADDS the specialists package and the
+  baseline module that measures the felt pain.
 
-What `after/app/` must add this video (the concrete delta, taken from the built reference app):
-- NEW file `medassist/specialists/__init__.py`: the package docstring naming the two specialists this
-  module will build and noting that importing the package has NO side effects (no model download, no
-  training; heavy imports live inside the functions). It is the package the rest of Module 5 grows.
-- NEW file `medassist/specialists/baseline.py` exposing:
-  - a `TaskResult` dataclass: `task_type` (str), `inp` (str), `output` (str), `latency_s` (float) -
-    what the generalist produced for one task plus what it cost to produce it.
-  - `generalist_baseline(tasks, labels=None) -> dict`: `tasks` is a list of
-    `{"type": "summarize"|"classify", "text": <str>}`. For each task it builds the right prompt (a
-    summarize instruction, or a classify instruction listing `labels`) and runs it through the
-    inherited `llm.client.chat([...])` while timing the call with `time.perf_counter()`. It returns
-    `{"results": [TaskResult, ...], "by_type": {"summarize": {"count", "mean_latency_s"}, "classify":
-    {"count", "mean_latency_s"}}, "total_latency_s": <float>}`. `labels` defaults to
-    `["general", "emergency"]`. An unknown task type raises `ValueError`. The model call goes through
-    `llm.client.chat` so the baseline measures the SAME generalist the running agent uses (mocked in
-    the unit layer, no live call).
-- Light test (model mocked): `tests/unit/test_specialists_baseline.py` with
-  `test_generalist_baseline_runs_both_task_types_and_records_metrics` (V2.1/V2.2: patches
-  `baseline.client.chat` with two scripted answers, asserts both task types run, the per-type counts
-  and `mean_latency_s` are recorded, `total_latency_s >= 0`, and the recorded outputs are the
-  generalist's answers) and `test_generalist_baseline_rejects_unknown_task_type` (an unknown task type
-  raises `ValueError`). No live calls.
+Beat 4 builds on the inherited Module 4 spine by exact name: `generalist_baseline` reuses
+`medassist.llm.client.chat` (the same model layer the running agent uses), so the baseline measures the
+SAME generalist the agent uses today. It is the first module under the new `medassist/specialists/`
+package, which Video 3 (`data_summ.py`) extends as a sibling and Video 9 wires into the empty
+`build_medassist(specialists=)` slot.
 
-Beat 4 references the prior artifact by EXACT name: `generalist_baseline` calls `llm.client.chat`
-(the inherited Module 2 model layer) and is the baseline the inherited `build_medassist(specialists=)`
-slot and the inherited `rag.eval.run_eval` (DeepEval, in v11) are later measured against. The package
-exists so videos 3-11 can fill the empty `specialists=` slot on `build_medassist`.
-
-- **app_artifact_in** = the finished Module 4 symbols (listed in Context; the key ones Beat 4 names
-  are `llm.client.chat` from `llm/client.py`, the empty `specialists=` slot on `build_medassist`, and
-  `rag.eval.run_eval` named as the later judge).
-- **app_artifact_out** = NEW `medassist/specialists/__init__.py` and `medassist/specialists/baseline.py`
-  `generalist_baseline()` (+ the `TaskResult` dataclass): the recorded generalist baseline the module
-  must beat.
-
-before/app == prior after/app continuity (recorded for the gate): `before/app` of Video 2 is
-byte-for-byte equal to `after/app` of Video 1 (which equals the finished Module 4 app, since Video 1
-has no app delta). `app_artifact_in` of Video 2 equals `app_artifact_out` of Video 1.
+app_artifact_in: `medassist.agent.medassist.build_medassist` (empty `specialists=` slot),
+`medassist.llm.client.chat`, `medassist.agent.budget`, `medassist.agent.routing.route_source`,
+`medassist.app.respond`, `config`
+app_artifact_out: the `medassist.specialists` package,
+`medassist.specialists.baseline.generalist_baseline`, `medassist.specialists.baseline.TaskResult`
 
 ## Slides Outline
 
-BEFORE-side concept deck (`module_5/video_2/before/slides/`), presented on camera, not filled in.
-There is no after/slides. The deck frames the felt pain (the generalist is the wrong tool for a narrow
-job), delivers the three diagrams, and bridges into the build (record the baseline). Two concepts:
-(A) why a big general model is slow and costly on a narrow repeated task, and (B) why we MEASURE the
-generalist baseline first, before building any specialist. Target ~12 slides.
-
-- Slide 1: Title and hook - "When the Generalist Is the Wrong Tool". MedAssist can summarize and
-  classify today by prompting the big model. So why fine-tune anything? Visual: the Gradio window
-  answering a summarize request, with a dollar sign and a slow clock floating beside it.
-- Slide 2: Where we are on the journey - Module 4 gave us ONE integrated agent with an empty
-  `specialists=` slot. Module 5 fills it. Visual: the one-entry-point box with an empty slot
-  highlighted.
-- Slide 3: The problem, felt - the agent does two narrow jobs with the giant general model: summarize
-  a retrieved passage, classify a question. On one example it looks fine. Visual: two small jobs
-  feeding one big model.
-- Slide 4: The problem, named - a big general model billed per token is the WRONG tool for a narrow,
-  repeated job: slow, costly at scale, and inconsistent. Visual: a definition card "narrow repeated
-  job + giant generalist = slow, costly, inconsistent".
-- Slide 5: Diagram - generalist vs small specialist per job (the primary teaching device).
-  `<!-- DIAGRAM: generalist_wrong_tool -->` Visual: the two-panel cost/latency comparison.
-- Slide 6: The discipline - you do not adopt a specialist on faith. First MEASURE the generalist so
-  the later comparison has a real baseline. Visual: a "measure first" stamp over the generalist.
-- Slide 7: Diagram - measure before you optimize (the second teaching device).
-  `<!-- DIAGRAM: baseline_before_optimize -->` Visual: run -> record latency + cost -> baseline ->
-  faded v11 comparison.
-- Slide 8: What we record - for each narrow job we time the generalist call (time.perf_counter) and
-  read its dollar cost from the inherited budget accounting (LiteLLM response_cost). Visual: a small
-  recorded-row table (task, output, latency, cost).
-- Slide 9: What we are about to build - a NEW `specialists/` package whose first member,
-  `generalist_baseline()`, runs the general model on summarize + classify and returns the recorded
-  metrics. Visual: the new package box with one filled item and faded future items.
-- Slide 10: Diagram - where the baseline and the coming specialists slot in (the app view).
-  `<!-- DIAGRAM: where_specialists_slot_in -->` Visual: the empty `specialists=[]` slot and the new
-  package with the baseline.
-- Slide 11: Honest note - the generalist is not bad; it is just the wrong tool for THIS narrow job.
-  Prompting solves most problems; fine-tuning is the high-volume, narrow-task case. We are about to
-  prove it with numbers, not vibes. Visual: a balance scale, "prompting (most cases) vs fine-tune
-  (narrow, high volume)".
-- Slide 12: Where we go next - Video 3 starts the summarizer path by preparing its training data,
-  because a fine-tune is only as good as its data. Visual: the new package with the next item
-  ("data_summ") lighting up, "you are here" marker.
+BEFORE-side concept deck (`before/slides/`) - presented, not filled in. One slide group, one concept
+(the generalist is the wrong tool for a narrow repeated job; measure the baseline first):
+- Slide 1: Title hook - "When the Generalist Is the Wrong Tool." Subtitle: a big general model can be
+  slow, costly, and inconsistent on a narrow, repeated job.
+- Slide 2: The problem felt - MedAssist answers every question with the same large general model, even
+  the two narrow jobs we keep doing: summarizing a retrieved passage and classifying a question. On
+  these narrow jobs the generalist is slow (seconds per call), costly (a large model billed per token
+  for a small job), and inconsistent (verbose, format drift). Show a screenshot-style example: a one
+  line classify request answered with a paragraph.
+- Slide 3: The concept and the diagram - the general model is a generalist; for a narrow, repeated,
+  stable task a small fine-tuned specialist can be cheaper and faster at comparable quality. Present
+  `generalist-wrong-tool.mmd` (left: one generalist does everything; right: an orchestrator delegates
+  the narrow jobs to small specialists, with the empty `specialists=` slot Module 5 fills).
+- Slide 4: Decide with numbers, not intuition - a small "specialist vs generalist" trade-off table:
+  rows latency, cost-per-call, consistency, upfront effort, when-to-use; columns generalist (prompted)
+  vs specialist (fine-tuned). Punchline: fine-tune only for narrow, stable, repeated tasks with clear
+  success criteria, and only after you have measured the generalist baseline. Note the public evidence
+  (LoRA Land; small fine-tuned models rivaling GPT-4 on narrow tasks).
+- Slide 5: The bridge into the build - this video adds `medassist/specialists/baseline.py`
+  `generalist_baseline(...)`, which records the generalist's latency and output on both narrow jobs.
+  That recorded baseline is what Video 11 scores the fine-tuned specialists against. Next videos prepare
+  the data and train the first specialist.
 
 ## Deliverables
 
 - **Before notebook (unsolved)**: `module_5/video_2/before/notebooks/generalist_wrong_tool.ipynb`
-  (concept notebook, teaching cells bare `# None`)
 - **After notebook (solved)**:    `module_5/video_2/after/notebooks/generalist_wrong_tool.ipynb`
-  (same notebook, every `# None` filled and runnable)
-- **Before app (full copy)**:     `module_5/video_2/before/app/`  (== Video 1 after/app == finished
-  Module 4 app)
-- **After app (full copy)**:      `module_5/video_2/after/app/`   (adds `specialists/__init__.py` and
-  `specialists/baseline.py`)
-- **Before slides (HTML deck)**:  `module_5/video_2/before/slides/`  (the ~12-slide deck above)
-- **Diagram 1**: `plans/module5/video_2/diagrams/generalist_wrong_tool.mmd`
-- **Diagram 2**: `plans/module5/video_2/diagrams/baseline_before_optimize.mmd`
-- **Diagram 3**: `plans/module5/video_2/diagrams/where_specialists_slot_in.mmd`
+- **Before app (full copy)**:     `module_5/video_2/before/app/`  (== Video 1 after/app == Module 4 app, byte-for-byte)
+- **After app (full copy)**:      `module_5/video_2/after/app/`   (adds specialists/__init__.py + specialists/baseline.py: generalist_baseline + TaskResult)
+- **Before slides (HTML deck)**:  `module_5/video_2/before/slides/`
 
 ## Session Timing (~20-40 min recording)
 
 | Section | Duration | Type |
 |---------|----------|------|
-| Slides 1 to 4: hook, the narrow-job pain, the wrong-tool naming | 5 min | Slides (presented) |
-| Slides 5 to 10: the three diagrams + measure-first + what we build | 7 min | Slides + diagrams |
-| Section 0: Colab setup (install + imports) | 2 min | Code (runnable) |
-| Concept A: a giant model on a narrow job is slow and costly - problem + diagram + isolated `# None` | 8 min | Problem + Diagram + 1 live-fill cell |
-| Concept B: record the generalist baseline (the app build) - diagram + isolated `# None` + app-build `# None` | 12 min | Diagram + 2 live-fill cells |
-| Wrap-up + bridge to Video 3 | 2 min | Markdown |
-| **Total** | **~36 min** | |
+| Section 0: Colab Setup | 3 min | Code (runnable: install + imports + getpass) |
+| Section 1: The problem - the generalist does every narrow job | 5 min | Problem markdown + naive single-call demo (runnable) |
+| Section 2: The generalist-vs-specialist diagram | 6 min | Diagram (primary teaching device) |
+| Section 3: Isolated demo - time one generalist call | 7 min | Beat 3, live-fill # None |
+| Section 4: App build - generalist_baseline in specialists/baseline.py | 9 min | Beat 4, live-fill # None |
+| Section 5: Wrap-up, take-homes, bridge to Video 3 | 3 min | Markdown |
+| **Total** | **~33 min** | |
 
 # CONCEPT NOTEBOOK - Cell-by-Cell Content (Target: ~20-25 cells)
 
-Notebook slug: `generalist_wrong_tool`. It teaches two concepts with the 4-beat arc each. Concept A
-is the generic idea (a big general-purpose function is slow and costly on a narrow repeated job; you
-have to MEASURE it to see the pain) in isolation. Concept B is the app build (the new `specialists/`
-package and `generalist_baseline()` over the inherited `llm.client.chat`). Setup cells (0-3) are
-fully runnable in both before and after; every teaching code cell is a bare `# None` in the before
-notebook and the filled, runnable implementation in the after notebook. The after-fill reference for
-each `# None` is given in an HTML comment so the builder fills it correctly.
+One concept this video (the generalist is the wrong tool for a narrow repeated job; measure the
+baseline first), taught with the full 4-beat arc. Setup cells are fully runnable in both before and
+after. Teaching code cells are a bare `# None` in before; filled and runnable in after.
 
 ## Cell 0 - Markdown: Title and Overview
 
 ```markdown
-# 🩺 MedAssist Module 5, Video 2: When the Generalist Is the Wrong Tool
+# When the Generalist Is the Wrong Tool 🩺
 
-MedAssist can already summarize a passage and classify a question, by prompting the big general
-model. On one example it looks fine. So why would we fine-tune anything? Because a giant general
-model is the WRONG tool for a narrow, repeated job: it is slow, it is costly at scale, and it is
-inconsistent. Before we build any specialist, we have to EARN the decision to fine-tune by measuring
-what the generalist costs today. That recorded number is the baseline the rest of this module beats.
+In Module 4 we finished ONE integrated MedAssist agent. It answers every question with the same big
+general model, gpt-4o-mini, even the two NARROW jobs it keeps repeating: summarizing a retrieved
+medical passage, and classifying a question into a small set of labels. The general model can do these
+jobs, but for a narrow, repeated task it is the wrong tool: slow, costly per call, and inconsistent
+(verbose, format drift).
 
-**Learning objectives**
-- Recognize when a large general model is the wrong tool for a narrow, repeated task.
-- Learn the discipline of measuring a BASELINE (latency and cost) before optimizing anything.
-- Build a new `specialists/` package and `generalist_baseline()` that runs the general model on the
-  summarize and classify jobs through the inherited `llm.client.chat` and records the metrics.
+In this video you will:
+- Feel the pain: run the general model on the two narrow jobs and watch it answer a one line classify
+  request with a paragraph, and take real wall-clock time per call.
+- Learn to MEASURE a generalist baseline before deciding to fine-tune anything: latency per call and
+  the raw output, recorded per task and per task type.
+- Build `generalist_baseline(...)` in `medassist/specialists/baseline.py`, a NEW package, that runs the
+  inherited `llm.client.chat` on summarize + classify tasks and records what each costs.
 
-Nothing the bot does CHANGES this video. The agent answers exactly as in Module 4 and the
-`specialists=` slot stays empty. The win is a recorded number, the baseline that videos 3 through 11
-build and prove the specialists against.
+The big idea: the general model is not always the right tool. For a narrow, repeated, stable job a
+small fine-tuned specialist can be cheaper and faster at comparable quality, but you decide that with
+numbers. This video records the baseline the rest of Module 5 has to beat.
 ```
 
 ## Cell 1 - Markdown: Section 0 - Environment Setup (Colab)
@@ -285,275 +216,211 @@ build and prove the specialists against.
 ```markdown
 ## Section 0: Environment setup
 
-This notebook runs on Google Colab. We install the model stack we have used since Module 2 (LiteLLM)
-and import what we need. We will NOT spend any tokens in this notebook: the isolated demo times a
-fake slow function, and the app-build beat builds `generalist_baseline` with the model call MOCKED,
-so the real model is never called here. The live generalist run happens on camera in the Gradio app.
+This video DOES call the model, so we install the inherited model layer (`litellm`) and load the
+OpenAI key with `getpass`. We make NO Hugging Face download and run NO training this video; the
+fine-tuning stack (transformers, peft, datasets) arrives in the next videos. These setup cells are
+fully runnable; you fill in only the teaching cells later.
 ```
 
 ## Cell 2 - Code: Installs
 
 ```python
-# Setup cell - fully runnable in before and after. No new library this video; this is the inherited
-# Module 2 model stack (LiteLLM). web-validated current stable, June 2026.
-!pip install -q litellm==1.89.3
+!pip install -q litellm
 ```
 
-## Cell 3 - Code: Imports + OpenAI/LiteLLM client + getpass
+## Cell 3 - Code: Imports + model client + getpass (runnable setup)
 
 ```python
-# Setup cell - fully runnable in before and after.
-import getpass
 import os
 import time
+import getpass
 from dataclasses import dataclass
 
-# MedAssist routes every model call through LiteLLM (since Module 2). The generalist is
-# openai/gpt-4o-mini. We set the key so a real call WOULD resolve, even though this notebook mocks it.
+from litellm import completion
+
+# The OpenAI key for the generalist call. The inherited MedAssist model layer (llm.client.chat) reads
+# OPENAI_API_KEY from the environment via LiteLLM, exactly as the running agent does.
 if not os.environ.get("OPENAI_API_KEY"):
     os.environ["OPENAI_API_KEY"] = getpass.getpass("OpenAI API key: ")
 
-MODEL = "openai/gpt-4o-mini"  # the LiteLLM provider-prefixed form llm.client.chat uses
-print("setup ok; generalist model:", MODEL)
+MODEL_ID = "openai/gpt-4o-mini"   # the inherited generalist (config default); same model the agent uses
+
+
+def chat(messages):
+    """Stand-in for the inherited medassist.llm.client.chat: one LiteLLM call, returns the reply text."""
+    response = completion(model=MODEL_ID, messages=messages)
+    return response.choices[0].message.content
+
+
+print("model layer ready:", MODEL_ID)
 ```
 
-## Cell 4 - Markdown: Concept A, Beat 1 (Problem) - a giant model on a narrow job
-
-```markdown
-## Concept A: a big general model is slow and costly on a narrow job
-
-Our agent does two narrow jobs with the big general model: summarize a retrieved passage, and
-classify a question. On a single example that looks perfectly fine. The pain is not that it is wrong,
-the pain is what it COSTS to do a narrow, repeated job with a giant model billed per token, and how
-inconsistent the output is when you run it many times.
-
-<!-- on camera: ask the room - the bot summarizes fine on one passage, so what is the problem? The
-problem is scale. A giant model is slow and costly per call, and we run these narrow jobs constantly.
-Let me show the shape of the pain with a tiny generic example first, away from the app. -->
-
-To SEE the pain you have to measure it. Below is a stand-in for "a big general-purpose function doing
-a narrow job": it is slow on purpose, and we cannot judge it until we time it.
-```
-
-## Cell 5 - Code: Concept A, Beat 1 (Problem) - runnable naive slow generalist (fully runnable, NOT # None)
+## Cell 4 - Code: The two narrow-job probes (runnable setup)
 
 ```python
-# Runnable naive example (NOT a teaching cell): a stand-in "generalist" that is slow on a narrow job.
-# It "answers" two narrow jobs the same heavy way - that is the point, one big thing does everything.
-def slow_generalist(job, text):
-    time.sleep(0.2)  # stand-in for a big model's per-call latency
-    if job == "summarize":
-        return "short summary of: " + text[:20]
-    if job == "classify":
-        return "general"
-    raise ValueError(job)
-
-# Run it once and it looks fine; but we have no idea what it costs until we time it.
-print(slow_generalist("summarize", "The patient has elevated blood pressure and headaches."))
-print(slow_generalist("classify", "I have chest pain, what should I do?"))
-# Looks fine on one call. The pain (latency, and dollars at scale) is invisible until we MEASURE it.
+# A passage to summarize and a question to classify: the two narrow jobs the generalist keeps doing,
+# and the two jobs the Module 5 specialists will later own. Small label set for the classify job.
+PASSAGE = ("The patient is a 54 year old man presenting with crushing substernal chest pain radiating "
+           "to the left arm, shortness of breath, and diaphoresis for the past hour.")
+QUESTION = "I have sudden crushing chest pain spreading to my arm, what should I do?"
+LABELS = ["general", "emergency"]
+print("passage chars:", len(PASSAGE), "| labels:", LABELS)
 ```
 
-## Cell 6 - Markdown: Concept A, Beat 2 (Diagram) - generalist vs small specialist per job
+## Cell 5 - Markdown: Beat 1 - the problem (the generalist does every narrow job)
 
 ```markdown
-<!-- DIAGRAM: two panels - LEFT one big general model doing both narrow jobs with tall red cost and
-latency bars (slow, costly, inconsistent); RIGHT a small faded specialist per job with short green
-bars (the case we will measure and prove); footnote: video 2 records the LEFT baseline -->
+## Section 1: The problem - one big model for every narrow job
 
-The picture below is the whole module in one image. On the left, one big general model does both
-narrow jobs, with tall cost and latency bars. On the right, a small fine-tuned specialist per job,
-with short bars, the case we are going to build and PROVE. Video 2 records the left side as the
-baseline.
+MedAssist answers everything with the same large general model. That is fine for an open ended
+question, but watch what happens on a NARROW job. Ask it to classify a question into one of two labels:
+a job whose ideal answer is a single word. The generalist tends to answer with a sentence or a
+paragraph, sometimes hedging, sometimes reformatting, and it bills a large model and takes real time to
+do it. Multiply that across every passage we summarize and every question we route, and the narrow jobs
+quietly dominate cost and latency.
 
-[View diagram](video_2/diagrams/generalist_wrong_tool.mmd)
+<!-- on camera: run the classify probe through the generalist and read the answer out loud - point out
+it did not just say "emergency", it wrote a paragraph (verbose, format drift). Stress this is the same
+model the agent uses for every turn, doing a job whose right answer is one word. The pain is felt
+before we measure it. -->
 ```
 
-## Cell 7 - Markdown: Concept A, Beat 3 (Isolated demo) lead-in
-
-```markdown
-### Isolated demo: time a function so the cost becomes visible
-
-Let us write the measuring discipline in isolation, with no MedAssist code at all. We wrap a call in
-`time.perf_counter()` so the latency stops being invisible. This is the exact move
-`generalist_baseline` will use on the real model: you cannot claim an improvement without a number to
-improve on.
-
-<!-- on camera: I fill the timing live. The whole point: a number. perf_counter before, perf_counter
-after, the difference is the latency. Once it is a number, the pain (and later the improvement) is
-real, not a vibe. -->
-```
-
-## Cell 8 - Code: Concept A, Beat 3 (Isolated demo) - bare # None teaching cell
+## Cell 6 - Code: Beat 1 naive demo (runnable, shows the pain)
 
 ```python
-# Isolated demo (NOT the app). Time the slow_generalist call so its latency becomes a recorded number.
+# Ask the generalist to do the narrow classify job: the right answer is one label, watch what we get.
+naive_prompt = f"Classify this medical question into one of {LABELS}: {QUESTION}"
+print(chat([{"role": "user", "content": naive_prompt}]))
+# Likely a sentence or paragraph, not a bare label. The general model is verbose and inconsistent on a
+# narrow, repeated job - and it is a large model billed per token doing a one-word task.
+```
+
+## Cell 7 - Markdown: Beat 2 - the generalist-vs-specialist diagram
+
+```markdown
+## Section 2: The generalist is the wrong tool (diagram first)
+
+Before any measurement code, here is the shape of the problem and the fix. Today one generalist does
+every narrow job (slow, costly, inconsistent). The Module 5 plan is to delegate the narrow jobs to
+small specialists: a summarizer for condensing passages and a classifier for tagging questions, each
+small, fast, cheap, and consistent. The orchestrator (`build_medassist`) already has an empty
+`specialists=` slot waiting for them.
+
+<!-- DIAGRAM: generalist-wrong-tool -->
+
+The diagram puts the two worlds side by side: left, one large model handling both narrow jobs with red
+cost tags; right, an orchestrator delegating each narrow job to a small specialist with green tags. The
+arrow between them is this video: measure the generalist baseline first, so the decision to fine-tune is
+made with numbers. The rest of the module fills the specialist slot.
+```
+
+## Cell 8 - Markdown: Beat 3 - isolated demo lead-in (time one generalist call)
+
+```markdown
+## Section 3: Isolated demo - time one generalist call
+
+Let's measure ONE narrow job in isolation: time the generalist summarizing the passage. We wrap a single
+call in `time.perf_counter()` to get the wall-clock latency and capture the output to read by eye.
+Nothing here knows about MedAssist yet; this is just the measure-a-call mechanic, the unit the full
+baseline repeats for every task.
+
+<!-- on camera: show perf_counter before and after the call, subtract for latency, print the latency and
+the summary. Note the first call is often slower (warm-up); say we will record this per task in the
+baseline. This is the measurement primitive. -->
+```
+
+## Cell 9 - Code: Beat 3 - time a single generalist call (bare # None)
+
+```python
+# Measure one narrow job in isolation: time the generalist summarizing the passage.
+# 1. prompt = "Summarize the following medical passage in one or two concise sentences:\n\n" + PASSAGE
+# 2. start = time.perf_counter()
+# 3. output = chat([{"role": "user", "content": prompt}])
+# 4. latency_s = time.perf_counter() - start
+# 5. print(f"latency: {latency_s:.2f}s"); print("summary:", output)
 # None
-# <!-- after-fill reference:
-# def timed_call(job, text):
-#     """Run the job and return (output, latency_seconds). This is the measuring discipline."""
-#     start = time.perf_counter()
-#     output = slow_generalist(job, text)
-#     latency = time.perf_counter() - start
-#     return output, latency
+```
+
+## Cell 10 - Markdown: Beat 3 - record it as a small result object
+
+```markdown
+A single (latency, output) pair is the unit we want to collect for every task. Let's hold it in a tiny
+`TaskResult` record: the task type, the input, the output, and the latency. The full baseline just
+builds one of these per task and aggregates them. This is exactly the dataclass we will put in the app
+module next.
+
+<!-- on camera: build a TaskResult for the call we just timed; show it carries task_type, inp, output,
+latency_s; this is the row the baseline collects. Keep it a plain dataclass, no app dependency yet. -->
+```
+
+## Cell 11 - Code: Beat 3 - assemble one TaskResult (bare # None)
+
+```python
+# Hold the one measured call in a small record (isolated; no MedAssist app yet).
+# 1. @dataclass
+#    class TaskResult:
+#        task_type: str
+#        inp: str
+#        output: str
+#        latency_s: float
+# 2. result = TaskResult(task_type="summarize", inp=PASSAGE, output=output, latency_s=latency_s)
+# 3. print(result.task_type, f"{result.latency_s:.2f}s"); print(result.output)
+# None
+```
+
+## Cell 12 - Markdown: Beat 4 - app build lead-in
+
+```markdown
+## Section 4: Build generalist_baseline in MedAssist
+
+Now we add this to MedAssist for real, in a NEW package `medassist/specialists/` (this is the package
+the rest of Module 5 grows: the data loaders, the trained specialists, the comparison). The first file
+is `medassist/specialists/baseline.py`, and it packages the measure-a-call mechanic into one function,
+`generalist_baseline(tasks, labels=None) -> dict`:
+- it reuses the inherited `medassist.llm.client.chat` BY EXACT NAME, so the baseline measures the SAME
+  generalist the running agent uses (no second model path),
+- it runs each task (summarize or classify) through a private `_run_one` that times the call and returns
+  a `TaskResult`,
+- it raises `ValueError` on an unknown task type,
+- it returns the per-task results plus per-type aggregates (count, mean latency) and the total latency.
+
+<!-- on camera: emphasize this is a NEW package medassist/specialists/ and that generalist_baseline
+reuses llm.client.chat by exact name (the same model the agent uses). The dict it returns - results,
+by_type, total_latency_s - is the baseline Video 11 will score the fine-tuned specialists against.
+Note the unit test mocks client.chat so there is no live call in CI. -->
+```
+
+## Cell 13 - Code: Beat 4 - templates + TaskResult + _run_one (bare # None)
+
+```python
+# In medassist/specialists/baseline.py - the instruction templates, the result record, and one timed call.
+# from medassist.llm import client      # reuse the inherited model layer by exact name
 #
-# out, latency = timed_call("summarize", "The patient has elevated blood pressure and headaches.")
-# print("output:", out)
-# print("latency_s:", round(latency, 3))   # now the cost is a number we can compare against later
-# -->
-```
-
-## Cell 9 - Markdown: Concept B, Beat 1 (Problem) - MedAssist has no recorded baseline
-
-```markdown
-## Concept B: record the generalist baseline (the app build)
-
-Now we do the same move on the real app. MedAssist's general model is reached through
-`llm.client.chat` (LiteLLM, since Module 2), and it is the SAME model the running agent uses. Today we
-have NO recorded number for what it costs the generalist to do the narrow summarize and classify jobs.
-Without that number, the v11 comparison ("did the specialists help?") has nothing to compare against.
-
-<!-- on camera: this is the exact discipline from Concept A, now on the real model. I call the real
-generalist through llm.client.chat, time it, and record the result. I do NOT touch build_medassist or
-the agent - the specialists slot stays empty until video 9. We are only creating the number to beat. -->
-
-We add a new `specialists/` package (the home for everything Module 5 builds) and its first member,
-`generalist_baseline()`, which runs the general model on the two narrow jobs and records the metrics.
-```
-
-## Cell 10 - Markdown: Concept B, Beat 2 (Diagram) - where the baseline and specialists slot in
-
-```markdown
-<!-- DIAGRAM: the Module 4 build_medassist(specialists=[]) with the EMPTY slot highlighted, and a NEW
-specialists/ package with baseline.py -> generalist_baseline() filled plus faded future items
-(data_summ v3, train_summarizer v4, summarizer v5, data_clf v6, train_classifier v7, classifier v8);
-dashed arrow from the package to the empty slot labeled "videos 9-10 fill the slot" -->
-
-The picture below shows where this lives in the app. The Module 4 `build_medassist` left a
-`specialists=[]` slot empty on purpose. We create the new `specialists/` package and put the baseline
-in it. Nothing is registered on the agent yet, videos 9 and 10 fill that slot from this package.
-
-[View diagram](video_2/diagrams/where_specialists_slot_in.mmd)
-```
-
-## Cell 11 - Markdown: Concept B, Beat 3 (Isolated demo) lead-in
-
-```markdown
-### Isolated demo: a baseline runner over a fake model
-
-Before we touch the app, let us practice the exact shape with a FAKE model, so the idea is clear and
-no tokens are spent. We write a small runner that takes a list of jobs, times each call through a
-stand-in `chat`, and returns the recorded results. This is exactly the shape `generalist_baseline`
-will use, just with the real `llm.client.chat`.
-
-<!-- on camera: I fill the runner live. Note it loops over jobs, builds the right prompt per job,
-times each call, and collects the recorded rows. Same shape as the app function, with a fake chat so
-we spend nothing. -->
-```
-
-## Cell 12 - Code: Concept B, Beat 3 (Isolated demo) - bare # None teaching cell
-
-```python
-# Isolated demo (NOT the app). A fake chat, then a baseline runner in the real shape (timed rows).
-def fake_chat(messages):
-    # stands in for llm.client.chat; returns a canned answer for the last user message.
-    time.sleep(0.05)
-    return "canned generalist answer"
-
-# None
-# <!-- after-fill reference:
-# def run_baseline(jobs):
-#     """Loop the jobs through fake_chat, timing each, and return recorded (job, output, latency) rows."""
-#     rows = []
-#     for job in jobs:
-#         prompt = job["instruction"] + job["text"]
-#         start = time.perf_counter()
-#         output = fake_chat([{"role": "user", "content": prompt}])
-#         latency = time.perf_counter() - start
-#         rows.append({"type": job["type"], "output": output, "latency_s": latency})
-#     return rows
+# _SUMMARIZE_INSTRUCTION = ("Summarize the following medical passage in one or two concise, faithful "
+#                           "sentences:\n\n")
+# _CLASSIFY_INSTRUCTION = ("Classify the following medical question into exactly one label from this "
+#                          "set: {labels}. Reply with only the label.\n\nQuestion: ")
 #
-# rows = run_baseline([
-#     {"type": "summarize", "instruction": "Summarize: ", "text": "elevated blood pressure"},
-#     {"type": "classify",  "instruction": "Classify: ",  "text": "I have chest pain"},
-# ])
-# for r in rows:
-#     print(r["type"], "->", r["output"], "in", round(r["latency_s"], 3), "s")
-# -->
-```
-
-## Cell 13 - Markdown: Concept B, Beat 4 (App build) lead-in - the specialists package and TaskResult
-
-```markdown
-### App build: create the specialists package and record one task
-
-Now we add it to MedAssist for real. We create `medassist/specialists/` (the package for everything
-Module 5 builds) and start `specialists/baseline.py`. First the `TaskResult` dataclass (what the
-generalist produced for one task plus what it cost), then a helper that runs ONE task through the
-inherited `llm.client.chat` by exact name and times it.
-
-<!-- on camera: I write the TaskResult dataclass and the per-task runner. The key line is the call
-through llm.client.chat - the SAME generalist the running agent uses, so the baseline is honest. I
-time it with perf_counter. I reference llm.client.chat by name to show we measure the real model, not
-a toy. -->
-```
-
-## Cell 14 - Code: Concept B, Beat 4 (App build) - bare # None teaching cell (TaskResult + per-task runner)
-
-```python
-# App build: the start of medassist/specialists/baseline.py, built on the inherited llm.client.chat.
-# In the app this imports `from medassist.llm import client`; here we reuse the fake_chat as `client`.
-class _client:  # stands in for medassist.llm.client in the notebook (the real module is the import)
-    chat = staticmethod(fake_chat)
-client = _client
-
-@dataclass
-class TaskResult:
-    task_type: str
-    inp: str
-    output: str
-    latency_s: float
-
-# None
-# <!-- after-fill reference:
+# @dataclass
+# class TaskResult:
+#     task_type: str
+#     inp: str
+#     output: str
+#     latency_s: float
+#
 # def _run_one(task_type, prompt, inp):
-#     """Run one generalist task through the inherited chat() layer, timing the call."""
 #     start = time.perf_counter()
-#     output = client.chat([{"role": "user", "content": prompt + inp}])
+#     output = client.chat([{"role": "user", "content": prompt + inp}])   # SAME generalist as the agent
 #     latency = time.perf_counter() - start
 #     return TaskResult(task_type=task_type, inp=inp, output=output, latency_s=latency)
-#
-# r = _run_one("summarize", "Summarize this medical passage: ", "elevated blood pressure and headaches")
-# print(r)   # TaskResult(task_type='summarize', ..., latency_s=...)
-# -->
+# None
 ```
 
-## Cell 15 - Markdown: Concept B, Beat 4 (App build) - generalist_baseline over both jobs
-
-```markdown
-### App build: run both narrow jobs and return the recorded baseline
-
-Now the public function. `generalist_baseline(tasks)` takes a list of
-`{"type": "summarize"|"classify", "text": ...}`, builds the right prompt per task (the classify prompt
-lists the `labels`), runs each through `_run_one`, and returns the recorded results plus per-type and
-total latency. This is the baseline number the v11 DeepEval comparison scores the specialists against.
-
-<!-- on camera: I write generalist_baseline. It dispatches on task type, builds the summarize or
-classify prompt, collects the TaskResults, and aggregates per-type counts and mean latency. An unknown
-task type is a clear ValueError. This dict is the baseline the rest of the module has to beat. -->
-```
-
-## Cell 16 - Code: Concept B, Beat 4 (App build) - bare # None teaching cell (generalist_baseline)
+## Cell 14 - Code: Beat 4 - generalist_baseline over the task list (bare # None)
 
 ```python
-# App build: the public generalist_baseline over both narrow jobs (the number the module must beat).
-_SUMMARIZE_INSTRUCTION = "Summarize the following medical passage in one or two concise, faithful sentences:\n\n"
-_CLASSIFY_INSTRUCTION = "Classify the following medical question into exactly one label from this set: {labels}. Reply with only the label.\n\nQuestion: "
-
-# None
-# <!-- after-fill reference:
+# The public function: run the generalist on every task and aggregate latency per type.
 # def generalist_baseline(tasks, labels=None):
-#     """Run the general model on summarize + classify tasks and record cost / latency / output."""
 #     labels = labels or ["general", "emergency"]
 #     results = []
 #     for task in tasks:
@@ -564,7 +431,7 @@ _CLASSIFY_INSTRUCTION = "Classify the following medical question into exactly on
 #             prompt = _CLASSIFY_INSTRUCTION.format(labels=", ".join(labels))
 #             results.append(_run_one("classify", prompt, text))
 #         else:
-#             raise ValueError(f"unknown task type: {ttype!r}")
+#             raise ValueError(f"unknown task type: {ttype!r}")     # baseline only does summarize/classify
 #     by_type = {}
 #     for ttype in ("summarize", "classify"):
 #         rows = [r for r in results if r.task_type == ttype]
@@ -573,68 +440,112 @@ _CLASSIFY_INSTRUCTION = "Classify the following medical question into exactly on
 #                               "mean_latency_s": sum(r.latency_s for r in rows) / len(rows)}
 #     return {"results": results, "by_type": by_type,
 #             "total_latency_s": sum(r.latency_s for r in results)}
-#
-# report = generalist_baseline([
-#     {"type": "summarize", "text": "The patient has elevated blood pressure and headaches."},
-#     {"type": "classify",  "text": "I have chest pain, what should I do?"},
-# ], labels=["general", "emergency"])
-# print(report["by_type"], "total:", round(report["total_latency_s"], 3), "s")
-# -->
+# None
 ```
 
-## Cell 17 - Markdown: Verify the baseline records both jobs (lead-in)
+## Cell 15 - Markdown: Beat 4 - run the baseline on both jobs
 
 ```markdown
-### Verify the baseline (mocked, no live call)
+Run `generalist_baseline` on both narrow jobs at once and read the report. It runs the same generalist
+on the summarize passage and the classify question, records the latency and output of each, and reports
+the per-type mean latency and the total. This is the felt-pain baseline in one object: slow, and (read
+the outputs) inconsistent on the narrow classify job. This exact dict is what the Video 11 DeepEval
+comparison scores the fine-tuned specialists against.
 
-The real proof is running the generalist on camera in Gradio and watching the cost. Here we just
-confirm the baseline holds with the model mocked: both task types run and the recorded metrics come
-back. This is the V2.1 / V2.2 light test.
+<!-- on camera: build the tasks list (one summarize, one classify), call generalist_baseline, print the
+total latency and the per-type means, then read the classify output to show the verbosity. This is the
+baseline number the specialists have to beat. -->
 ```
 
-## Cell 18 - Code: Verify the baseline - bare # None teaching cell
+## Cell 16 - Code: Beat 4 - run and read the baseline (bare # None)
 
 ```python
-# Confirm generalist_baseline runs both jobs and records metrics, with the model mocked (no live call).
-from unittest.mock import patch
-
+# Run the baseline over both narrow jobs and read the recorded metrics + outputs.
+# 1. tasks = [{"type": "summarize", "text": PASSAGE}, {"type": "classify", "text": QUESTION}]
+# 2. report = generalist_baseline(tasks, labels=LABELS)
+# 3. print(f"total latency: {report['total_latency_s']:.2f}s")
+# 4. for ttype, agg in report["by_type"].items():
+#        print(ttype, "count", agg["count"], f"mean {agg['mean_latency_s']:.2f}s")
+# 5. for r in report["results"]:
+#        print("--", r.task_type, "->", r.output)   # read the classify output: verbose / inconsistent
 # None
-# <!-- after-fill reference:
-# tasks = [
-#     {"type": "summarize", "text": "The patient has elevated blood pressure and headaches."},
-#     {"type": "classify",  "text": "I have chest pain, what should I do?"},
-# ]
-# # In the app the patch target is `baseline.client.chat`; here client.chat is fake_chat.
-# with patch.object(client, "chat", side_effect=["hypertension with headache", "emergency"]):
-#     report = generalist_baseline(tasks, labels=["general", "emergency"])
-#
-# assert len(report["results"]) == 2
-# assert report["by_type"]["summarize"]["count"] == 1
-# assert report["by_type"]["classify"]["count"] == 1
-# assert report["total_latency_s"] >= 0.0
-# outputs = {r.task_type: r.output for r in report["results"]}
-# assert outputs["summarize"] == "hypertension with headache"
-# assert outputs["classify"] == "emergency"
-# print("baseline recorded ok")
-# -->
 ```
 
-## Cell 19 - Markdown: Wrap-up and bridge to Video 3
+## Cell 17 - Markdown: Wrap-up and take-homes
 
 ```markdown
-## Wrap-up: we now have a number to beat
+## Wrap-up: the baseline the specialists must beat
 
-We created the new `medassist/specialists/` package and its first member, `specialists/baseline.py`
-`generalist_baseline()`, which runs the general model (the inherited `llm.client.chat`) on the
-summarize and classify jobs and records latency (and, via the Module 4 budget accounting, dollar
-cost). Nothing the agent does changed, the `specialists=` slot is still empty. What we gained is the
-recorded generalist BASELINE the rest of the module is measured against.
+You measured the felt pain. The same big general model that answers every MedAssist turn is slow,
+costly, and inconsistent on the two narrow jobs it keeps repeating (summarize a passage, classify a
+question). You packaged the measurement as `generalist_baseline(...)` in a NEW package
+`medassist/specialists/baseline.py`, reusing the inherited `llm.client.chat` so it measures the SAME
+generalist the agent uses. The recorded latency and output are the baseline the rest of Module 5 has to
+beat with small fine-tuned specialists.
 
-**App capability added this video**: the recorded generalist baseline (`specialists/baseline.py`
-`generalist_baseline`), the slow and costly number the fine-tuned specialists must beat.
+Production take-homes:
+- Decide with numbers, not intuition. Fine-tune a specialist only for a narrow, stable, repeated task
+  with clear success criteria, and only after measuring the generalist baseline. Public evidence (LoRA
+  Land; small fine-tuned models rivaling GPT-4 on narrow tasks) shows small specialists can be far
+  cheaper and faster at comparable quality, but YOUR baseline is what justifies YOUR fine-tune.
+- Mind warm-up and variance. The first call to a model is often slower (cold start / connection
+  warm-up). For a real baseline, run each task several times and report a percentile (e.g. p95) or a
+  mean over warm runs, not a single cold call. This video records one timed call per task to keep the
+  lesson clear; a production baseline repeats it.
+- Compare fairly, apples to apples. When you later compare the generalist to a specialist, use the SAME
+  test set and the same metric, and measure cost the same way for both (per-call dollars and latency).
+  A hosted general model and a small local model are billed very differently; the fair number is
+  cost-and-latency on the identical jobs.
+- Keep the baseline on the SAME model path as the agent. `generalist_baseline` calls `llm.client.chat`
+  by exact name, so it measures the model the running agent actually uses, not a separate code path that
+  could drift from production.
 
-**Next (Video 3, Prepare the Summarization Data)**: a fine-tune is only as good as its data, so we
-start the summarizer path by loading and formatting a medical summarization dataset into input and
-target pairs (`specialists/data_summ.py` `load_summ_data`), the data the LoRA summarizer trains on in
-Video 4.
+Next video: a fine-tune is only as good as its data. We add `medassist/specialists/data_summ.py`
+`load_summ_data(...)`, a sibling of this video's `baseline.py`, that loads and formats a medical
+summarization dataset into the tokenized input/target pairs a FLAN-T5 seq2seq trainer expects. Then we
+train the first specialist.
 ```
+
+# VERIFICATION CHECKLIST
+
+- [ ] Video title and learning objectives clear (measure the generalist baseline on the two narrow jobs)
+- [ ] App Delta states before/app contents and the after/app additions, by exact artifact name
+- [ ] before/app == Video 1 after/app == Module 4 app recorded (byte-for-byte); app_artifact_in == inherited M4 spine
+- [ ] Colab setup: install (litellm) + imports + model client + getpass, all runnable
+- [ ] The one concept has all 4 beats (problem, diagram, isolated `# None`, app-build `# None`)
+- [ ] One diagram placeholder present (generalist-wrong-tool), indexed in Context
+- [ ] Every teaching code cell is a bare `# None` (no leaked solution, no tiers, no signature stubs)
+- [ ] Beat 3 is an isolated demo (time one generalist call), no MedAssist app dependency
+- [ ] Beat 4 advances MedAssist: adds specialists/__init__.py + specialists/baseline.py (generalist_baseline + TaskResult)
+- [ ] Beat 4 references the prior app artifact by exact name (medassist.llm.client.chat; empty build_medassist specialists slot)
+- [ ] app_artifact_in / app_artifact_out stated
+- [ ] Slides outline present (5-slide concept deck, before side only)
+- [ ] Stack: litellm via the inherited model layer; no training, no HF download this video
+- [ ] Felt-pain taught: generalist slow/costly/inconsistent on narrow jobs; baseline recorded with perf_counter
+- [ ] Library paths web-verified current stable (litellm completion; time.perf_counter for latency)
+- [ ] Recording timing reasonable for one video (~33 min)
+- [ ] Bridges to Video 3 (prepare summarization data, sibling of baseline.py) in the wrap-up
+
+# RESEARCH VALIDATED (June 2026)
+
+1. https://arxiv.org/abs/2405.00732 - LoRA Land: 310 LoRA fine-tuned models rival GPT-4 quality on
+   narrow tasks at a fraction of the size and serving cost; confirms small fine-tuned specialists can
+   beat a prompted generalist on narrow jobs, the central claim that motivates measuring the baseline.
+2. https://python.plainenglish.io/when-finetuning-actually-beats-gpt-4-and-when-it-doesnt - a finetuned
+   2.5B model on a narrow task: about 10x cheaper per query and 3x faster latency than the GPT-4
+   generalist at comparable accuracy; confirms the cost/latency framing of the felt pain.
+3. https://docs.litellm.ai/docs/completion/token_usage - LiteLLM completion returns per-call token
+   usage and a response cost; confirms cost is available from the inherited model layer (used by
+   agent/budget.py) while latency is measured with time.perf_counter around the call.
+4. https://www.newline.co/@LouisSanna/best-practices-for-llm-latency-benchmarking - the first call to a
+   model is slower (warm-up / cold start) and latency must be measured over multiple runs with
+   percentiles (p95), not a single call; confirms the warm-up and variance take-homes.
+5. https://www.cbtw.tech/insights/when-fine-tuning-llms-is-and-isnt-worth-it - fine-tune only for stable,
+   narrow goals with clear, measurable success criteria; lighter methods (prompting) are often cheaper
+   for broad or changing tasks; confirms the decide-with-numbers, when-to-fine-tune take-home.
+6. https://arxiv.org/abs/2506.02153 - NVIDIA, Small Language Models are the Future of Agentic AI: agents
+   should delegate narrow, repetitive sub-tasks to small specialist models for lower cost and latency;
+   confirms the diagram's right panel (an orchestrator delegating narrow jobs to small specialists).
+7. https://huggingface.co/blog/optimum/sentence-transformers-vs-generalist - generalist models are
+   verbose and inconsistent (format drift) on narrow classification jobs, while a small specialist gives
+   a consistent single label; supports the Beat 1 pain demo (a one-word job answered with a paragraph).
