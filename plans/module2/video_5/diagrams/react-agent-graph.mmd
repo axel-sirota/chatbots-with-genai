@@ -1,0 +1,9 @@
+flowchart TD
+    START([START]) --> AGENT["agent node<br/>model call with the tool menu"]
+    AGENT -->|tool_calls present?| DECIDE{decide}
+    DECIDE -->|yes: a tool was requested| TOOLS["tool node<br/>run the chosen tool"]
+    DECIDE -->|no: the model answered| END_([END])
+    TOOLS -->|observe and continue| AGENT
+
+    NOTE["This is the same reason-act-observe shape<br/>the hand loop coded by hand,<br/>now provided by create_react_agent."]
+    NOTE -.-> AGENT

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Hand Loop Gets Clunky, Enter LangGraph - MedAssist Module 2 Video 5</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/white.css" id="theme">
+
+  <style>
+    :root {
+      --brand-ink: #1b2a4a;
+      --brand-accent: #2e6da4;
+      --brand-agent: #1e8449;
+      --brand-warn: #c0392b;
+      --brand-muted: #5d6d7e;
+      --brand-soft: #eef3f8;
+    }
+
+    .reveal { font-family: "Segoe UI", Helvetica, Arial, sans-serif; color: var(--brand-ink); }
+    .reveal h1, .reveal h2, .reveal h3 { color: var(--brand-ink); text-transform: none; letter-spacing: 0; }
+    .reveal h1 { font-size: 2.1em; line-height: 1.1; }
+    .reveal h2 { font-size: 1.5em; line-height: 1.15; }
+    .reveal p, .reveal li { color: var(--brand-ink); line-height: 1.45; }
+    .reveal section { text-align: left; }
+
+    /* Reveal 5 layout discipline: sections absolute, no vh, inner wrappers inset:0 */
+    .reveal .slides section { position: absolute !important; }
+    .slide-wrap { position: absolute; inset: 0; padding: 4% 6%; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; }
+
+    .kicker { font-size: 0.5em; letter-spacing: 0.12em; text-transform: uppercase; color: var(--brand-accent); margin: 0 0 0.4em 0; font-weight: 700; }
+    .lead { font-size: 0.92em; color: var(--brand-ink); max-width: 90%; }
+    .muted { color: var(--brand-muted); }
+
+    .pass-strip { display: flex; align-items: center; gap: 0.6em; margin: 0.7em 0; flex-wrap: wrap; }
+    .node { background: #fff; border: 2px solid var(--brand-accent); border-radius: 10px; padding: 0.5em 0.9em; font-size: 0.7em; font-weight: 600; }
+    .node.stop { border-color: var(--brand-warn); color: var(--brand-warn); background: #fdeced; }
+    .node.agent { border-color: var(--brand-agent); color: var(--brand-agent); background: #eafaf1; }
+    .arrow { color: var(--brand-muted); font-size: 1.1em; font-weight: 700; }
+    .rednote { color: var(--brand-warn); font-size: 0.7em; font-weight: 600; margin-top: 0.4em; }
+
+    .quote { border-left: 6px solid var(--brand-warn); padding: 0.4em 1em; background: #fdeced; font-size: 0.85em; border-radius: 0 10px 10px 0; margin-top: 0.6em; }
+    .quote .src { display: block; font-size: 0.7em; color: var(--brand-muted); margin-top: 0.3em; }
+
+    .codecard { background: #0f1b2d; color: #e6edf3; border-radius: 10px; padding: 0.8em 1em; font-size: 0.62em; line-height: 1.5; margin-top: 0.6em; font-family: "SF Mono", Menlo, Consolas, monospace; }
+    .codecard .kw { color: #7ee787; }
+    .codecard .fn { color: #79c0ff; }
+    .codecard .st { color: #a5d6ff; }
+    .codecard .cm { color: #8b949e; }
+
+    .mermaid { background: #ffffff; }
+    .diagram-host { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 2% 3% 6% 3%; box-sizing: border-box; }
+    .diagram-title { position: absolute; top: 2.5%; left: 6%; right: 6%; }
+    .diagram-cap { position: absolute; bottom: 2.5%; left: 6%; right: 6%; font-size: 0.55em; color: var(--brand-muted); text-align: center; }
+
+    code { background: #eef3f8; border-radius: 5px; padding: 0.05em 0.35em; font-size: 0.92em; color: var(--brand-ink); }
+
+    .footer { position: absolute; bottom: 1.2%; right: 2.5%; font-size: 0.45em; color: var(--brand-muted); }
+  </style>
+</head>
+<body>
+<div class="reveal">
+  <div class="slides">
+
+    <!-- ============ GROUP 1: An agent is a graph, and a library already implements it ============ -->
+
+    <!-- Slide 1: Title hook - our loop works, but we wrote all of it -->
+    <section>
+      <div class="slide-wrap">
+        <p class="kicker">MedAssist - Module 2 - Video 5</p>
+        <h1>The Hand Loop Gets Clunky, Enter LangGraph</h1>
+        <p class="lead">Our hand-rolled loop routes between two tools and it works. But every line of it
+          is ours: we build the tool specs, call the model, parse the tool_calls, dispatch by name,
+          feed results back, and cap the iterations, all inside one growing function. This video we
+          re-express the exact same agent as a LangGraph react agent and let a mature library own the
+          plumbing.</p>
+        <div class="pass-strip">
+          <span class="node">A hand-written loop</span>
+          <span class="arrow">to</span>
+          <span class="node agent">The same agent as a graph</span>
+        </div>
+        <p class="footer">The Hand Loop Gets Clunky, Enter LangGraph</p>
+      </div>
+    </section>
+
+    <!-- Slide 2: The problem felt -->
+    <section>
+      <div class="slide-wrap">
+        <p class="kicker">The problem, felt</p>
+        <h2>Every new capability means more code in one function</h2>
+        <p class="lead">The mechanic is sound, but look at everything <code>run_loop</code> already owns:
+          build the specs, call the model, read the tool_calls, dispatch by name, append the result,
+          re-loop, stop at max_steps. The very next things we want, persistent memory and retries, would
+          each thread more code through that same function. The plumbing is correct but it does not
+          scale.</p>
+        <div class="pass-strip">
+          <span class="node">run_loop today</span>
+          <span class="arrow">+ memory</span>
+          <span class="arrow">+ retries</span>
+          <span class="node stop">One function that keeps growing</span>
+        </div>
+        <p class="rednote">We are maintaining agent internals by hand. That is plumbing, not MedAssist.</p>
+        <p class="footer">The Hand Loop Gets Clunky, Enter LangGraph</p>
+      </div>
+    </section>
+
+    <!-- Slide 3: The concept + diagram - the react-agent graph -->
+    <section>
+      <div class="diagram-title">
+        <p class="kicker">The concept</p>
+        <h2>An agent is a standard state graph</h2>
+      </div>
+      <div class="diagram-host">
+        <!-- DIAGRAM: react-agent-graph -->
+        <pre class="mermaid">
+flowchart TD
+    START(["START"]) --> AGENT["agent node<br/>model call with the tool menu"]
+    AGENT --> DECIDE{"tool_calls present?"}
+    DECIDE -- "yes: a tool was requested" --> TOOLS["tool node<br/>run the chosen tool"]
+    DECIDE -- "no: the model answered" --> ENDN(["END"])
+    TOOLS -- "observe and continue" --> AGENT
+    note["This is the same reason-act-observe shape<br/>the hand loop coded by hand,<br/>now provided by create_react_agent."]
+    note -.-> AGENT
+    classDef noteNode fill:#eef6fb,stroke:#5499c7,color:#1b4f72;
+    classDef agentNode fill:#eef6fb,stroke:#2e6da4,color:#1b4f72,stroke-width:2px;
+    classDef finNode fill:#eafaf1,stroke:#1e8449,color:#145a32;
+    class note noteNode;
+    class AGENT,TOOLS agentNode;
+    class ENDN finNode;
+        </pre>
+      </div>
+      <p class="diagram-cap">A model node that may request a tool, a tool node that runs it, and a loop
+        edge that feeds the result back until the model answers. That is exactly the agent we built by
+        hand. <code>create_react_agent</code> from <code>langgraph.prebuilt</code> builds this graph for
+        us.</p>
+      <p class="footer">The Hand Loop Gets Clunky, Enter LangGraph</p>
+    </section>
+
+    <!-- Slide 4: Bridge into the build -->
+    <section>
+      <div class="slide-wrap">
+        <p class="kicker">Into the build</p>
+        <h2>Hand the library our two tools and our prompt</h2>
+        <p class="lead">We do not invent anything new. We give <code>create_react_agent</code> the SAME
+          two tools and the SAME <code>SYSTEM_PROMPT</code> and get the same reason-act-observe agent
+          back as a compiled graph. The model is selected by an init-chat-model string the app derives
+          from config. Invoke the graph with a messages list and read the final answer.</p>
+        <div class="codecard">
+          <span class="cm"># medassist/agent/graph.py</span><br/>
+          <span class="kw">from</span> langgraph.prebuilt <span class="kw">import</span> <span class="fn">create_react_agent</span><br/><br/>
+          agent = <span class="fn">create_react_agent</span>(<br/>
+          &nbsp;&nbsp;<span class="st">"openai:gpt-4o-mini"</span>,<br/>
+          &nbsp;&nbsp;tools=[web_search, file_search],<br/>
+          &nbsp;&nbsp;prompt=SYSTEM_PROMPT,<br/>
+          )
+        </div>
+        <p class="rednote">Same tools, same prompt, same behavior. The library owns the loop now.</p>
+        <p class="footer">The Hand Loop Gets Clunky, Enter LangGraph</p>
+      </div>
+    </section>
+
+    <!-- ============ GROUP 2: Same tools, same prompt, far less plumbing ============ -->
+
+    <!-- Slide 5: Hook - what actually changes -->
+    <section>
+      <div class="slide-wrap">
+        <p class="kicker">The problem, felt</p>
+        <h2>Is the behavior really the same?</h2>
+        <p class="lead">Switching to a library is only worth it if the agent behaves identically. The hand
+          loop chose a tool, ran it, observed the result, and looped until it answered. Before we lean on
+          the graph, we need to confirm it does exactly that, and see precisely which of our hand-written
+          boxes it replaces.</p>
+        <div class="pass-strip">
+          <span class="node">Hand loop behavior</span>
+          <span class="arrow">must equal</span>
+          <span class="node agent">Graph behavior</span>
+        </div>
+        <p class="rednote">Only the amount of code we maintain should change, not the answers.</p>
+        <p class="footer">The Hand Loop Gets Clunky, Enter LangGraph</p>
+      </div>
+    </section>
+
+    <!-- Slide 6: The problem in detail - the boxes we no longer own -->
+    <section>
+      <div class="slide-wrap">
+        <p class="kicker">Why it matters now</p>
+        <h2>Count the boxes we no longer have to own</h2>
+        <p class="lead">Every responsibility in <code>run_loop</code> has a home in the graph: building
+          specs, calling the model, parsing tool_calls, dispatching by name, appending results,
+          re-looping, and the step cap. None of that disappears, it just moves from our code into the
+          library's. What we keep is what is truly ours: the two tools and the persona.</p>
+        <div class="pass-strip">
+          <span class="node">7 hand-written boxes</span>
+          <span class="arrow">to</span>
+          <span class="node">1 create_react_agent call</span>
+          <span class="arrow">+</span>
+          <span class="node agent">our tools and prompt</span>
+        </div>
+        <p class="footer">The Hand Loop Gets Clunky, Enter LangGraph</p>
+      </div>
+    </section>
+
+    <!-- Slide 7: The concept + diagram - hand loop to one call -->
+    <section>
+      <div class="diagram-title">
+        <p class="kicker">The concept</p>
+        <h2>Each hand-loop box maps to the single graph call</h2>
+      </div>
+      <div class="diagram-host">
+        <!-- DIAGRAM: handloop-to-graph -->
+        <pre class="mermaid">
+flowchart LR
+    subgraph HAND["The hand loop (everything we wrote)"]
+        direction TB
+        H1["build tool specs"] --> H2["call the model"] --> H3["parse tool_calls"] --> H4["dispatch by name"] --> H5["append the result"] --> H6["re-loop"] --> H7["max_steps cap"]
+    end
+    subgraph GRAPH["LangGraph (one call)"]
+        direction TB
+        G1["create_react_agent(<br/>model, tools, prompt)"] --> G2["compiled graph"] --> G3[".invoke({messages: [...]})"]
+    end
+    H1 -.-> G1
+    H4 -.-> G1
+    H7 -.-> G1
+    note["Behavior is identical;<br/>only the plumbing shrinks."]
+    note -.-> GRAPH
+    classDef noteNode fill:#eef6fb,stroke:#5499c7,color:#1b4f72;
+    classDef finNode fill:#eafaf1,stroke:#1e8449,color:#145a32;
+    class note noteNode;
+    class G1,G2,G3 finNode;
+        </pre>
+      </div>
+      <p class="diagram-cap">The seven boxes on the left all collapse into one
+        <code>create_react_agent(model, tools, prompt)</code> call that returns a compiled graph we run
+        with <code>.invoke</code>. The reason-act-observe behavior is unchanged; the code we maintain
+        shrinks to one line plus our tools and prompt.</p>
+      <p class="footer">The Hand Loop Gets Clunky, Enter LangGraph</p>
+    </section>
+
+    <!-- Slide 8: Bridge into the build + next video -->
+    <section>
+      <div class="slide-wrap">
+        <p class="kicker">Into the build, and what is next</p>
+        <h2>Write graph.py, keep loop.py as the reference</h2>
+        <p class="lead">We add <code>medassist/agent/graph.py</code> with <code>build_agent</code> (the two
+          Module 1 tools, the <code>SYSTEM_PROMPT</code> by exact name, the model from config) and
+          <code>run_agent</code>, which returns the final answer string, the same string-in string-out
+          contract <code>run_loop</code> had. <code>loop.py</code> stays as the teaching reference for how
+          the mechanic works by hand.</p>
+        <div class="codecard">
+          <span class="cm"># medassist/agent/graph.py</span><br/>
+          <span class="kw">def</span> <span class="fn">run_agent</span>(user_message: str, tools=<span class="kw">None</span>) -&gt; str:<br/>
+          &nbsp;&nbsp;agent = <span class="fn">build_agent</span>(tools=tools)<br/>
+          &nbsp;&nbsp;result = agent.<span class="fn">invoke</span>({<span class="st">"messages"</span>: [{<span class="st">"role"</span>: <span class="st">"user"</span>, <span class="st">"content"</span>: user_message}]})<br/>
+          &nbsp;&nbsp;<span class="kw">return</span> result[<span class="st">"messages"</span>][-1].content
+        </div>
+        <p class="rednote">Next video: the model is still pinned to OpenAI. We route every call through
+          LiteLLM so the provider becomes a single config string.</p>
+        <p class="footer">The Hand Loop Gets Clunky, Enter LangGraph</p>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: "neutral", flowchart: { htmlLabels: true, curve: "basis" } });
+  Reveal.initialize({
+    hash: true,
+    width: 1280,
+    height: 720,
+    margin: 0.04,
+    controls: true,
+    progress: true,
+    slideNumber: "c/t"
+  });
+</script>
+</body>
+</html>

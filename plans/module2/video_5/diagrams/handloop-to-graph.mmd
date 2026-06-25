@@ -1,0 +1,31 @@
+flowchart LR
+    subgraph HAND["The hand loop (everything we wrote)"]
+        direction TB
+        H1["build tool specs"]
+        H2["call the model"]
+        H3["parse tool_calls"]
+        H4["dispatch by name"]
+        H5["append the result"]
+        H6["re-loop"]
+        H7["max_steps cap"]
+        H1 --> H2 --> H3 --> H4 --> H5 --> H6 --> H7
+    end
+
+    subgraph GRAPH["LangGraph (one call)"]
+        direction TB
+        G1["create_react_agent(<br/>model,<br/>tools=[web_search, file_search],<br/>prompt=SYSTEM_PROMPT)"]
+        G2["compiled graph"]
+        G3[".invoke({'messages': [...]})"]
+        G1 --> G2 --> G3
+    end
+
+    H1 -.-> G1
+    H2 -.-> G1
+    H3 -.-> G1
+    H4 -.-> G1
+    H5 -.-> G1
+    H6 -.-> G1
+    H7 -.-> G1
+
+    NOTE["Behavior is identical;<br/>only the plumbing shrinks."]
+    NOTE -.-> GRAPH
