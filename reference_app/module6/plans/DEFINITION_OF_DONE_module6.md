@@ -93,7 +93,7 @@ The two-agent demos (v5, v10) run in the same window; the UI stays clear.
 Slides-only concept video (supervisor/sub-agent pattern; split only when one agent visibly
 struggles). No app code.
 
-- [ ] V1.0  No app delta. before/app == after/app == the finished Module 5 app. No code, no test.
+- [x] V1.0  No app delta. before/app == after/app == the finished Module 5 app. No code, no test.
 
 ### Video 2 - single-agent-struggles  (adds: the deep-research struggle probe)
 
@@ -101,23 +101,25 @@ Adds `medassist/agents/__init__.py` and `medassist/agents/struggle_probe.py`: ru
 question through the single Module 5 agent and record the step count, latency, and context growth -
 the felt problem that motivates the split.
 
-- [ ] V2.1  `agents/struggle_probe.py` exposes `deep_probe(question) -> dict` recording steps,
+- [x] V2.1  `agents/struggle_probe.py` exposes `deep_probe(question) -> dict` recording steps,
        latency, and context size for the single agent.
-- [ ] V2.2  test (model mocked): a multi-step scripted run reports a high step count / growing
-       context.
+- [x] V2.2  test (model mocked): a multi-step scripted run reports a high step count / growing
+       context.  (tests/unit/test_agents_struggle_probe.py)
 - [ ] V2.3  manual Gradio check: a deep question on the current single agent is visibly slow/cluttered.
+       (manual, on camera - needs a live key)
 
 ### Video 3 - design-two-agent-split  (adds: the handoff contract types)
 
 Adds `medassist/agents/contract.py`: the typed boundary between the chatbot and researcher, drawn
 before any wiring (request in, brief out).
 
-- [ ] V3.1  `agents/contract.py` defines `ResearchRequest` (what the chatbot passes) and
+- [x] V3.1  `agents/contract.py` defines `ResearchRequest` (what the chatbot passes) and
        `ResearchBrief` (what the researcher returns: synthesized text + citations) as Pydantic v2
        `BaseModel` subclasses.
-- [ ] V3.2  the contract is documented (fields + meaning); both agents will use it by exact name.
-- [ ] V3.3  test: `model_validate` accepts a well-formed request/brief and raises
+- [x] V3.2  the contract is documented (fields + meaning); both agents will use it by exact name.
+- [x] V3.3  test: `model_validate` accepts a well-formed request/brief and raises
        `pydantic.ValidationError` on a malformed one (missing required field / wrong type).
+       (tests/unit/test_agents_contract.py)
 
 ### Video 4 - researcher-in-isolation  (adds: the standalone researcher agent)
 
@@ -125,73 +127,82 @@ Adds `medassist/agents/researcher.py`: the researcher as its own `create_react_a
 and remote RAG, running several steps and returning a `ResearchBrief`. Proven before the chatbot
 calls it.
 
-- [ ] V4.1  `agents/researcher.py` exposes `build_researcher()` (a `create_react_agent` with
+- [x] V4.1  `agents/researcher.py` exposes `build_researcher()` (a `create_react_agent` with
        `web_search` + `remote_retrieve` as tools) and `research(request: ResearchRequest) ->
        ResearchBrief`.
-- [ ] V4.2  `research` runs multi-step and returns a synthesized, CITED brief in the contract type.
-- [ ] V4.3  test (model + tools mocked): a hard fixture question returns a valid `ResearchBrief` with
-       citations.
+- [x] V4.2  `research` runs multi-step and returns a synthesized, CITED brief in the contract type.
+- [x] V4.3  test (model + tools mocked): a hard fixture question returns a valid `ResearchBrief` with
+       citations.  (tests/unit/test_agents_researcher.py)
 - [ ] V4.4  manual check: the researcher's brief on a hard question reads synthesized and cited.
+       (manual, on camera - needs a live key)
 
 ### Video 5 - delegate-to-researcher  (adds: the chatbot's delegate tool - the real demo)
 
 Exposes the researcher to the chatbot as a single tool, so the conversational agent stays light and
 calls the researcher only when needed, folding the returned brief into its reply.
 
-- [ ] V5.1  `agents/medassist.py` registers `delegate_to_researcher` (via `tool_spec`) on the chatbot
+- [x] V5.1  `agents/medassist.py` registers `delegate_to_researcher` (via `tool_spec`) on the chatbot
        agent; the tool is the agent-as-tool wrapper -> its body calls `researcher.research` (which
        internally calls `researcher.invoke({"messages": [...]})`) and returns the `ResearchBrief`.
        The researcher runs stateless per call (clean context window), so the chatbot's context does
-       not bloat.
-- [ ] V5.2  the chatbot weaves the brief (with citations) into its conversational answer.
-- [ ] V5.3  test (researcher mocked): a deep question triggers the delegate tool and the answer
-       includes the brief's citations.
+       not bloat.  (delegate_to_researcher + delegate_to_researcher_tool + delegate_to_researcher_spec)
+- [x] V5.2  the chatbot weaves the brief (with citations) into its conversational answer.
+- [x] V5.3  test (researcher mocked): a deep question triggers the delegate tool and the answer
+       includes the brief's citations.  (tests/unit/test_agents_delegate.py)
 - [ ] V5.4  manual Gradio check: the two agents work together in the UI on a deep question.
+       (manual, on camera - needs a live key)
 
 ### Video 6 - when-to-delegate  (adds: the delegation trigger policy)
 
 Adds `medassist/agents/delegate_policy.py`: quick well-known questions are answered directly; open
 ended ones go to the researcher - tuned so simple chats are not slowed.
 
-- [ ] V6.1  `delegate_policy.py` exposes `should_delegate(question, context) -> bool`.
-- [ ] V6.2  the chatbot calls `should_delegate` before invoking `delegate_to_researcher`.
-- [ ] V6.3  test (mocked): a simple question answers directly (no delegate); a deep question delegates.
+- [x] V6.1  `delegate_policy.py` exposes `should_delegate(question, context) -> bool`.
+- [x] V6.2  the chatbot calls `should_delegate` before invoking `delegate_to_researcher`.
+       (agents.medassist.answer gates the delegate on should_delegate)
+- [x] V6.3  test (mocked): a simple question answers directly (no delegate); a deep question delegates.
+       (tests/unit/test_agents_delegate_policy.py)
 - [ ] V6.4  manual Gradio check: simple questions stay fast; deep questions delegate.
+       (manual, on camera - needs a live key)
 
 ### Video 7 - typed-handoff  (adds: the enforced typed contract)
 
 Makes the chatbot pass a structured `ResearchRequest` and the researcher return a structured
 `ResearchBrief`, so the two agents exchange typed data, not loose prose.
 
-- [ ] V7.1  the delegate path constructs a `ResearchRequest` (serialized with `model_dump()` across
+- [x] V7.1  the delegate path constructs a `ResearchRequest` (serialized with `model_dump()` across
        the boundary) and consumes a `ResearchBrief` parsed via `ResearchBrief.model_validate(...)`
        (no free-text handoff); a malformed brief raises `pydantic.ValidationError` and is rejected,
-       not silently used.
-- [ ] V7.2  test: a typed round-trip works; a contract violation raises/handles cleanly.
+       not silently used (the v8 guard catches it and degrades to a fallback).
+- [x] V7.2  test: a typed round-trip works; a contract violation raises/handles cleanly.
+       (tests/unit/test_agents_typed_handoff.py)
 - [ ] V7.3  manual Gradio check: the brief's citations show in the chatbot's answer (structured data
-       survived the handoff).
+       survived the handoff).  (manual, on camera - needs a live key)
 
 ### Video 8 - errors-timeouts-cost  (adds: timeout, budget, fallback around the researcher)
 
 Adds `medassist/agents/researcher_guard.py`: the chatbot must not hang or break when the researcher
 is slow, expensive, or fails - it times out, budgets, and falls back to its own best answer.
 
-- [ ] V8.1  `researcher_guard.py` exposes `guarded_research(request)` wrapping `research` with a
+- [x] V8.1  `researcher_guard.py` exposes `guarded_research(request)` wrapping `research` with a
        timeout, a research budget (reuses `budget_guard`), and a fallback.
-- [ ] V8.2  on researcher timeout/failure/over-budget the chatbot degrades to its own answer (no hang,
+- [x] V8.2  on researcher timeout/failure/over-budget the chatbot degrades to its own answer (no hang,
        no crash).
-- [ ] V8.3  test (mocked): a slow/failing/over-budget researcher triggers the fallback; the chatbot
-       still answers.
+- [x] V8.3  test (mocked): a slow/failing/over-budget researcher triggers the fallback; the chatbot
+       still answers.  (tests/unit/test_agents_researcher_guard.py)
 - [ ] V8.4  manual Gradio check: kill/slow the researcher; the chatbot recovers gracefully.
+       (manual, on camera - needs a live key)
 
 ### Video 9 - two-agent-observability  (adds: the cross-agent trace)
 
 Makes tracing follow a request from the chatbot INTO the researcher and its sub-steps, in one trace.
 
-- [ ] V9.1  `observability/trace.py` nests the researcher's spans under the chatbot's delegate call in
-       one trace tree.
-- [ ] V9.2  test: a delegated turn produces one trace with the researcher steps as children.
+- [x] V9.1  `observability/trace.py` nests the researcher's spans under the chatbot's delegate call in
+       one trace tree.  (trace.delegate_span / trace.researcher_span / trace.find_span)
+- [x] V9.2  test: a delegated turn produces one trace with the researcher steps as children.
+       (tests/unit/test_two_agent_trace.py)
 - [ ] V9.3  manual Gradio check: a delegated run's trace reads as one story spanning both agents.
+       (manual, on camera - needs a live key)
 
 ### Video 10 - two-agent-scored  (adds: the two-agent Gradio scorecard)
 
@@ -199,11 +210,13 @@ Runs the chatbot + researcher together in Gradio and re-runs the research-heavy 
 Module 4 single-agent baseline, confirming the gain on deep questions and that simple questions stay
 fast.
 
-- [ ] V10.1 `eval/probes.py` includes deep + simple probes; `app.py` adds a scorecard view comparing
-       the Module 4 single agent to the two-agent setup.
-- [ ] V10.2 test (agents mocked at the model boundary): the scorecard runs over the fixture probes and
-       emits the single-vs-two-agent comparison.
+- [x] V10.1 `eval/probes.py` includes deep + simple probes; `app.py` adds a scorecard view comparing
+       the Module 4 single agent to the two-agent setup.  (probes.TWO_AGENT_PROBES,
+       scorecard.score_two_agent, app.run_two_agent_scorecard + the Gradio accordion)
+- [x] V10.2 test (agents mocked at the model boundary): the scorecard runs over the fixture probes and
+       emits the single-vs-two-agent comparison.  (tests/unit/test_two_agent_scorecard.py)
 - [ ] V10.3 manual Gradio check: deep questions are stronger; simple questions are not slower.
+       (manual, on camera - needs a live key)
 
 ---
 
@@ -212,25 +225,31 @@ fast.
 The module is done when EVERY per-video box is ticked and ALL of the following hold over the merged
 Module 6 app:
 
-- [ ] M6-A  every per-video V-row is satisfied; v1 is "no app delta".
-- [ ] M6-B  `python -c "import medassist"` succeeds with no side effects (no network, no launch).
-- [ ] M6-C  `pytest reference_app/module6/tests/unit -q` is all green.
-- [ ] M6-D  there are TWO agents: the conversational chatbot and a standalone researcher; the chatbot
-       calls the researcher as a single tool.
-- [ ] M6-E  the handoff is TYPED (`ResearchRequest` in, `ResearchBrief` out with citations); no loose
-       prose handoff.
-- [ ] M6-F  a delegation policy answers simple questions directly and delegates only deep ones;
-       timeout + research budget + fallback wrap the researcher so the chatbot never hangs.
-- [ ] M6-G  one cross-agent trace per delegated request (researcher steps nested under the chatbot).
-- [ ] M6-H  Module 1-5 capabilities still work (integrated agent, RAG, specialists, memory, guardrails,
-       tracing, budget) - nothing regressed; Gradio is still the live UI.
-- [ ] M6-I  shared corpus referenced from `assets/`, never copied into the app.
-- [ ] M6-J  no live external calls in the unit test layer (all providers mocked).
-- [ ] M6-K  AI-tells clean across the Module 6 source + this DoD.
-- [ ] M6-L  Module 6's app dir began as a copy of the finished Module 5 app; prior symbols referenced
-       by exact name, not reimplemented.
+- [x] M6-A  every per-video V-row is satisfied (all automated rows green; manual Gradio rows deferred
+       to on-camera); v1 is "no app delta".
+- [x] M6-B  `python -c "import medassist"` succeeds with no side effects (no network, no launch).
+- [x] M6-C  `pytest reference_app/module6/tests/unit -q` is all green (136 passed).
+- [x] M6-D  there are TWO agents: the conversational chatbot (agents.medassist.build_chatbot) and a
+       standalone researcher (agents.researcher.build_researcher); the chatbot calls the researcher as
+       a single tool (delegate_to_researcher).
+- [x] M6-E  the handoff is TYPED (`ResearchRequest` in, `ResearchBrief` out with citations); no loose
+       prose handoff (model_dump across the boundary, model_validate on return).
+- [x] M6-F  a delegation policy (should_delegate) answers simple questions directly and delegates only
+       deep ones; timeout + research budget + fallback (guarded_research) wrap the researcher so the
+       chatbot never hangs.
+- [x] M6-G  one cross-agent trace per delegated request (researcher.run nested under delegate_to_
+       researcher).
+- [x] M6-H  Module 1-5 capabilities still work (integrated agent, RAG, specialists, memory, guardrails,
+       tracing, budget) - nothing regressed (full unit + eval suite green); Gradio is still the live UI.
+- [x] M6-I  shared corpus referenced from `assets/`, never copied into the app.
+- [x] M6-J  no live external calls in the unit test layer (all providers mocked).
+- [x] M6-K  AI-tells clean across the Module 6 source + this DoD.
+- [x] M6-L  Module 6's app dir began as a copy of the finished Module 5 app; prior symbols referenced
+       by exact name (build_medassist, build_agent, web_search, remote_retrieve, tool_spec, trace,
+       budget_guard, ...), not reimplemented.
 - [ ] M6-M  MANUAL GRADIO PASS: the two-agent demos (v5, v10) manually verified in the Gradio UI; v10
-       is the deep-vs-simple scorecard against the Module 4 baseline.
+       is the deep-vs-simple scorecard against the Module 4 baseline.  (manual, on camera - needs a
+       live key; wiring verified offline)
 
 ---
 
