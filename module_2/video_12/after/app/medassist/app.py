@@ -1,9 +1,12 @@
 """medassist.app - the Gradio chat UI in front of the agent.
 
-The Gradio chat window has been the MedAssist front end since Module 1. Video 12 points it at the
-finished Module 2 agent: guardrails screen the input, the LangGraph react agent (tools + memory +
-the persona) answers, guardrails screen the output. The window never changed; the brain behind it
-grew across the module.
+The Gradio chat window has been the MedAssist front end since Module 1. The window never changes;
+the brain behind it grows across the module. By video 8 respond() drives the LangGraph react agent
+through graph.run_agent. Video 9 wraps that same agent call in a deterministic safety layer:
+check_input screens the user message before the agent ever runs (refuse a diagnosis request or a
+jailbreak), and check_output screens the reply before the user sees it (refuse a personalized
+diagnosis or specific dosing). The system prompt still helps, but it is no longer the only thing
+keeping MedAssist in its informational lane.
 """
 
 from __future__ import annotations
@@ -15,12 +18,13 @@ from medassist.guardrails import policy
 
 
 def respond(message: str, history: list) -> str:
-    """Answer one chat turn through the full Module 2 agent, with guardrails on both sides.
+    """Answer one chat turn through the Module 2 agent, with guardrails on both sides.
 
-    check_input screens the user message (refuse diagnosis/jailbreak), then the LangGraph agent
-    (web_search, file_search, utilities, the MedAssist persona) answers, then check_output screens
-    the reply. Returns the reply string (or a safe refusal). history is accepted for the Gradio
-    signature; the agent carries its own conversation context.
+    check_input screens the user message (refuse diagnosis/jailbreak); on refusal we return the safe
+    message and never call the agent. Otherwise graph.run_agent (web_search, file_search, the small
+    utilities, the MedAssist persona) answers, then check_output screens the reply. Returns the reply
+    string (or a safe refusal). history is accepted for the Gradio signature; the agent carries its
+    own conversation context.
     """
     verdict_in = policy.check_input(message)
     if not verdict_in.allowed:
