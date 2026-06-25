@@ -5,578 +5,491 @@ slug: local-vs-remote
 
 ## Context
 
-At the start of this video MedAssist already has TWO retrieval homes. From video 4 the agent grounds
-its answers in a local FAISS index over the public corpus through `medassist/rag/retrieve.py`
-`retrieve(query, k)`. From video 5 the same public corpus can also live in a managed remote store,
-reached through `medassist/rag/remote.py` `remote_retrieve(query, k)` (Pinecone + Haystack), with
-`config` (`MEDASSIST_RETRIEVAL`) selecting which one answers public-corpus questions via
-`retrieve.public_retrieve`. From video 6 a third path exists for private files: `rag/local_upload.py`
-`retrieve_local(query, k)` indexes a patient's uploaded files in a LOCAL-only FAISS index that never
-leaves the machine. So the learner now has both a local retriever and a remote retriever wired into
-the same app, but no clear sense of WHEN to reach for each.
+MedAssist is a LangGraph react agent (built in Module 2) that answers medical questions through a
+Gradio chat window. Through Video 6 it can retrieve the PUBLIC medical corpus two ways, a local FAISS
+index and a remote Pinecone + Haystack store, and it also indexes a learner's UPLOADED files in a
+private local index. Concretely the app already has `medassist/rag/retrieve.py` `retrieve(query, k)`
+(local FAISS over the public corpus, index built once and cached) and `medassist/rag/remote.py`
+`remote_retrieve(query, k)` (the Haystack query pipeline over Pinecone). Both return the same shape:
+a list of `{"source", "text", "score"}` dicts.
 
-This video adds the comparison harness that makes the trade-off explicit. The key insight the learner
-leaves with: local and remote retrieval return the SAME kind of answer (same embedding model, same
-result shape), so the choice is not about quality, it is about latency, cost, scale, and above all
-data privacy. The rule of thumb falls out of the table: private, small, or offline data stays LOCAL
-(FAISS); a large, shared, always-on PUBLIC corpus belongs REMOTE (Pinecone). Uploaded patient files
-are always local. This is the moment the public-vs-PII line drawn back in video 5 becomes a decision
-the learner can defend.
+The learner has two retrieval sources but no clear sense of WHEN to reach for each. The key insight
+this video leaves them with: local and remote are not better-or-worse, they are a trade-off across
+five axes, latency, cost, scale, privacy, and answer quality, and the privacy axis is the one that
+decides the medical case. We run the SAME question through both retrievers, time each, lay the
+trade-offs side by side, and end with a rule of thumb: private, small, or offline data stays LOCAL
+(FAISS); a large, shared, always-on public corpus belongs REMOTE (Pinecone); uploaded patient files
+are always local. This closes the public-vs-PII line drawn in Videos 5 and 6 and sets up the Bedrock
+Knowledge Base epilogue (the managed, in-account HIPAA path).
 
-**Coordination with Video 6**: `before/app/` of this video is byte-for-byte equal to video 6's
-`after/app/`. That state is: `medassist/rag/retrieve.py` `retrieve`/`public_retrieve` (local FAISS,
-cached, with `set_index`); `medassist/rag/remote.py` `remote_retrieve` (Pinecone + Haystack query
-pipeline); `medassist/rag/local_upload.py` `index_upload`/`retrieve_local`/`has_uploads`;
-`medassist/rag/faiss_store.py` `build_index`/`search`; `medassist/rag/embeddings.py` `embed`/
-`EMBED_MODEL_ID`; the agent in `medassist/agent/graph.py` carrying both retrieve tools; `app.py` with
-the upload widget. This video ADDS a new comparison module that CALLS the two existing retrievers; it
-changes none of them. `app_artifact_in` of this video equals `app_artifact_out` of video 6.
+The app delta is a single small, standalone module, `medassist/rag/compare.py`, with
+`compare_sources(query)`. It does not touch the agent, the tools, or the Gradio chat path; it is a
+comparison harness the instructor calls to show the head-to-head. On camera the manual Gradio check
+(V7.3) renders that dict as a side-by-side view; the committed app delta is the harness itself.
 
-**Coordination with Video 8**: this video hands forward `medassist/rag/compare.py` with
-`compare_sources(query, k)`, `COMPARISON_AXES`, and `RULE_OF_THUMB`. Video 8 (deepeval-eval) is the
-first AUTOMATED-test video: it scores the RAG with DeepEval metrics over a fixture question set. It
-does not touch `compare.py`; it adds `rag/eval.py` `run_eval`. The comparison harness from this video
-is a manual/teaching tool, not part of the eval pipeline.
+**Coordination with Video 6**: `before/app` of Video 7 equals `after/app` of Video 6 byte-for-byte.
+Carried in: `rag/retrieve.py` `retrieve` (local FAISS over the public corpus), `rag/remote.py`
+`remote_retrieve` (Pinecone + Haystack query pipeline), `rag/local_upload.py`
+`retrieve_local`/`index_upload`, `agent/graph.DEFAULT_TOOLS` (now with `retrieve` and
+`retrieve_local`), `build_agent`, the Gradio `demo` Blocks and `respond` in `app.py`.
+`app_artifact_in` of Video 7 equals `app_artifact_out` of Video 6.
+
+**Coordination with Video 8**: this video hands forward a comparison harness over both retrievers but
+no measured quality score yet (the quality axis is a qualitative "same embedding model" note). Video 8
+builds `rag/eval.py` `run_eval` with DeepEval to put real numbers (faithfulness, relevancy, context
+precision/recall) on retrieval quality, turning the eyeballed quality axis into measured metrics.
 
 **Key decisions:**
-- **Environment**: local + Google Colab (Bedrock only in the epilogue/deploy work).
-- **LLM**: OpenAI `gpt-4o-mini` via LiteLLM (inherited; not exercised in this video's notebook, which
-  is about retrieval latency, not generation).
-- **Library choices**: this video adds NO new library. It uses Python's `time.perf_counter` (stdlib)
-  to measure per-call latency, wrapping the two existing retrievers. The notebook MOCKS both
-  retrievers with tiny fakes so the comparison is deterministic and needs no live Pinecone, no
-  network, and no model download. The real retrievers it stands in for are sentence-transformers
-  `all-MiniLM-L6-v2` (384-dim) + FAISS `IndexFlatIP` (local) and pinecone-haystack 6.2.0 /
-  haystack-ai 2.30.2 (remote), both validated in the Module 3 DoD.
-- **Dataset / source choices**: none new. The notebook uses a couple of hand-written fixture passages
-  so the focus stays on the timing and the trade-off table, not the corpus.
-- **App artifact**: carried IN = `rag/retrieve.py` `retrieve`, `rag/remote.py` `remote_retrieve`,
-  `rag/local_upload.py` `retrieve_local` (the two retrieval homes plus the private-upload path).
-  Produced OUT = `rag/compare.py` `compare_sources(query, k) -> dict` plus `COMPARISON_AXES` and
-  `RULE_OF_THUMB` (the trade-off table and the one-line guidance).
+- **Environment**: local + Google Colab (Bedrock only in epilogue/deploy work)
+- **LLM**: OpenAI `gpt-4o-mini` per manifest, via LiteLLM, behind LangGraph `create_react_agent`
+  (not exercised directly this video; the harness compares retrievers, not generations)
+- **Library choices**: faiss-cpu (IndexFlatIP, 384-dim), sentence-transformers (all-MiniLM-L6-v2),
+  Pinecone + Haystack (haystack-ai, pinecone-haystack), plus the Python standard `time` module
+  (`time.perf_counter`) for high-resolution latency measurement
+- **Dataset / source choices**: same public corpus referenced from repo-root
+  `assets/medical_textbooks/`; no new dataset this video
+- **App artifact**: carried IN = `retrieve`, `remote_retrieve`, `retrieve_local`, `DEFAULT_TOOLS`,
+  `build_agent`, `demo`, `respond`; produced OUT = `rag/compare.py` (`compare_sources`, `_timed`,
+  `COMPARISON_AXES`, `RULE_OF_THUMB`)
 - **Diagram index**:
-  - Concept A (local vs remote: same answer, different trade-offs, and the decision rule):
-    - Diagram slug: `local-vs-remote.mmd`
-    - Diagram path: `plans/module3/video_7/diagrams/local-vs-remote.mmd`
-    - Description: A side-by-side decision diagram. CENTER: one query, `compare_sources(query)`. LEFT
-      lane LOCAL (FAISS `retrieve`): in-process, no network, free compute, limited to one machine's
-      RAM, rebuilt each start, data never leaves the machine. RIGHT lane REMOTE (Pinecone
-      `remote_retrieve`): network round trip per query, managed serverless billing per query and
-      storage, scales to a large shared always-on corpus, data lives in the managed store. Both lanes
-      use the SAME 384-dim `all-MiniLM-L6-v2` model so quality matches; the differing axes are
-      latency, cost, scale, privacy. BOTTOM: a decision gate (the rule of thumb) - "Private / small /
-      offline / PII -> LOCAL; large / shared / always-on / public -> REMOTE", with a callout that
-      uploaded patient files are always local.
-  - Concept B (privacy is the deciding axis: route by data type, PII stays local):
-    - Diagram slug: `privacy-gate.mmd`
-    - Diagram path: `plans/module3/video_7/diagrams/privacy-gate.mmd`
-    - Description: A routing decision gate. INPUT splits on data type. PUBLIC corpus query -> a
-      sub-gate choosing LOCAL (FAISS `retrieve`) or REMOTE (Pinecone `remote_retrieve`) on
-      latency/cost/scale. PRIVATE upload (PII) -> exactly ONE path, the LOCAL upload index
-      (`retrieve_local`), with the remote branch blocked. A callout: the comparison axes from Concept A
-      only apply to the public branch; for private data the privacy axis is absolute.
+  - Diagram slug: `compare_harness.mmd`
+    Diagram path: `plans/module3/video_7/diagrams/compare_harness.mmd`
+    Description: a fan-out / fan-in flowchart for `compare_sources(query)`. One query node fans to two
+    timed branches: the LEFT branch is "local: retrieve() -> FAISS (in-process)" wrapped by a
+    "start timer / stop timer -> latency_ms" box; the RIGHT branch is "remote: remote_retrieve() ->
+    network -> Pinecone" wrapped by its own "start timer / stop timer -> latency_ms" box. Both
+    branches fan back into a single result dict node holding {local: passages+latency_ms, remote:
+    passages+latency_ms, axes, rule_of_thumb}. The remote branch's network hop is drawn longer to
+    show why its latency is higher. This is the harness shape the learner builds.
+  - Diagram slug: `tradeoff_axes.mmd`
+    Diagram path: `plans/module3/video_7/diagrams/tradeoff_axes.mmd`
+    Description: a two-column comparison table rendered as a diagram, LOCAL (FAISS) vs REMOTE
+    (Pinecone), one row per axis: latency (fast in-process vs network round trip), cost (free local
+    compute vs managed serverless billing per query + storage), scale (one machine's RAM, rebuilt
+    each start vs scales to large shared corpora, always on), privacy (data never leaves the machine,
+    fits PII / uploads vs data lives in the managed store, public corpus only), quality (same
+    embedding model both sides, quality matches). A footer band states the rule of thumb and
+    highlights the privacy row as the deciding axis for the medical case.
 
 ## App Delta
 
-What `before/app/` already contains (== prior video `after/app/`, byte-for-byte):
-- `medassist/rag/retrieve.py`: `retrieve(query, k)` over the cached local FAISS index, plus
-  `public_retrieve` (config-routed) and `set_index`/`get_index`.
-- `medassist/rag/remote.py`: `remote_retrieve(query, k)` via the Pinecone + Haystack query pipeline,
-  plus the store/pipeline builders.
-- `medassist/rag/local_upload.py`: `index_upload`, `retrieve_local(query, k)`, `has_uploads`,
-  `reset_uploads` (the private, local-only upload index).
-- `medassist/rag/faiss_store.py` (`build_index`/`search`), `medassist/rag/embeddings.py`
-  (`embed`/`cosine_sim`/`EMBED_MODEL_ID`).
-- `medassist/agent/graph.py` carrying both the public `retrieve` tool and the private `retrieve_local`
-  tool; `app.py` with the Gradio upload widget; `medassist/config.py` selecting the retrieval source.
+What `before/app/` already contains (== Video 6 `after/app/`, byte-for-byte):
+- `medassist/rag/embeddings.py` -> `embed`, `EMBED_MODEL_ID`
+- `medassist/rag/faiss_store.py` -> `build_index`, `search`, `_chunk`, `Index`
+- `medassist/rag/retrieve.py` -> `retrieve`, `public_retrieve`, `get_index`, `set_index`
+- `medassist/rag/remote.py` -> `build_document_store`, `build_query_pipeline`, `remote_retrieve`
+- `medassist/rag/local_upload.py` -> `index_upload`, `retrieve_local`, `has_uploads`, `reset_uploads`
+- `medassist/agent/graph.py` -> `retrieve`, `retrieve_local`, `build_agent`, `run_agent`,
+  `DEFAULT_TOOLS = [web_search, retrieve, retrieve_local, calculator, now, bmi]`
+- `medassist/app.py` -> `respond`, `handle_upload`, the `gr.Blocks` `demo`, `main`
+- `medassist/config.py` -> `get_settings`, `retrieval_source`, `model_id`, pinecone settings
 
-What `after/app/` must add this video (the delta over `before/app/`):
-- A new file `medassist/rag/compare.py` exposing:
-  - `_timed(fn, query, k) -> (results, elapsed_ms)`: runs a retriever inside a `time.perf_counter`
-    window and returns its results alongside the measured latency in milliseconds
-    (`(time.perf_counter() - start) * 1000.0`).
-  - `compare_sources(query, k=5) -> dict`: calls `retrieve_mod.retrieve` (LOCAL) and
-    `remote.remote_retrieve` (REMOTE) on the SAME query through `_timed`, and returns a dict with
-    `"query"`, `"local"` ({"passages", "latency_ms"}), `"remote"` ({"passages", "latency_ms"}),
-    `"axes"` (the fixed trade-off table), and `"rule_of_thumb"`.
-  - `COMPARISON_AXES`: the fixed teaching table mapping each of `latency`, `cost`, `scale`, `privacy`,
-    `quality` to a `{"local": ..., "remote": ...}` description.
-  - `RULE_OF_THUMB`: the one-line guidance ("Private, small, or offline data stays LOCAL (FAISS); a
-    large, shared, always-on public corpus belongs REMOTE (Pinecone). Uploaded patient files are
-    always local.").
-- `compare.py` imports `from medassist.rag import remote` and `from medassist.rag import retrieve as
-  retrieve_mod` and CALLS them; it does not reimplement retrieval. None of the prior modules change.
-  `after/app/` stays a FULL runnable copy.
-
-These map to the DoD V-rows for video 7:
-- V7.1: `rag/compare.py` `compare_sources(query) -> dict` returns both answers (each with a measured
-  `latency_ms`) plus the per-axis comparison (latency, cost, scale, privacy, quality) and a rule of
-  thumb.
-- V7.2: test (both retrievers mocked) confirms the comparison dict has both sources and all axes
-  (`tests/unit/test_rag_compare.py`).
-- V7.3: manual Gradio check (on camera): a compare view shows the same question answered from local vs
-  remote side by side. (Wiring is the `compare_sources` surface; the side-by-side view is presented
-  on camera.)
-
-before/app == video 6 after/app byte-for-byte; `app_artifact_in` (this video) == `app_artifact_out`
-(video 6). The new `compare.py` builds strictly on top of the existing `retrieve`, `remote_retrieve`,
-and `retrieve_local`.
+What `after/app/` must add this video:
+- NEW `medassist/rag/compare.py`:
+  - `COMPARISON_AXES`: a fixed dict of the five trade-off axes (latency, cost, scale, privacy,
+    quality), each mapping `"local"` and `"remote"` to a one-line description. This is the static
+    teaching table; per-query measured latency is added on top.
+  - `RULE_OF_THUMB`: the one-line guidance string (private/small/offline -> local; large/shared/
+    always-on public corpus -> remote; uploaded patient files always local).
+  - `_timed(fn, query, k) -> (results, elapsed_ms)`: run a retriever and return its results plus the
+    elapsed wall-clock time in milliseconds, measured with `time.perf_counter()` around the call.
+  - `compare_sources(query, k=5) -> dict`: call `_timed(retrieve_mod.retrieve, query, k)` and
+    `_timed(remote.remote_retrieve, query, k)` by exact name, returning
+    `{"query", "local": {"passages", "latency_ms"}, "remote": {"passages", "latency_ms"},
+    "axes": COMPARISON_AXES, "rule_of_thumb": RULE_OF_THUMB}`.
+- It imports `from medassist.rag import remote` and `from medassist.rag import retrieve as
+  retrieve_mod` (the Video 4 and Video 5 retrievers) by exact name. It registers no tool and touches
+  no Gradio code; the agent, `DEFAULT_TOOLS`, and `respond` are unchanged.
 
 ## Slides Outline
 
-BEFORE-side concept deck (`before/slides/`) - presented, not filled in. Two slide groups, one per
-concept, problem-first and diagram-first.
+BEFORE-side concept deck (`before/slides/`) - presented, not filled in. Two slide groups, one per concept.
 
-Group 1 - Local RAG vs Remote RAG (the trade-off table):
-- Slide 1: "We built two retrieval homes. Which one do we use?" - the hook. The agent has a local
-  FAISS retriever and a remote Pinecone retriever, but no rule for choosing.
-- Slide 2: The problem felt - both return good answers from the SAME embedding model, so "which is
-  better" is the wrong question. Picking by gut leads to either a laptop index that cannot scale or a
-  cloud store holding data that should never have left the machine.
-- Slide 3: The concept + diagram - run the SAME query through both, measure each, and lay the
-  trade-offs side by side across latency, cost, scale, privacy, quality. Presents `local-vs-remote.mmd`.
-- Slide 4: Bridge into the build - we add `rag/compare.py` `compare_sources` to run the head-to-head
-  and emit the rule of thumb.
+Group 1 - Two sources, no sense of which to use:
+- Slide 1: Title - "Local vs remote retrieval: which one, and when?"
+- Slide 2: The problem felt - MedAssist now has a local FAISS retriever and a remote Pinecone
+  retriever, but we have been picking by habit, not by reason; the same question runs through either
+  and we have no measured basis to choose
+- Slide 3: The concept - run the SAME query through both and TIME each; show `compare_harness.mmd`
+  (one query fans to two timed branches, fans back to one result dict with a latency per source)
+- Slide 4: Bridge into the build - one small module, `rag/compare.py` `compare_sources(query)`, that
+  reuses `retrieve` and `remote_retrieve` and times them
 
-Group 2 - Privacy is the deciding axis (data residency):
-- Slide 5: "One axis you cannot trade away" - the hook. Latency, cost, and scale are knobs; privacy is
-  not.
-- Slide 6: The problem felt - a patient's uploaded file is PII; routing it remote to "scale better"
-  copies it off the machine. No latency win is worth a PII leak.
-- Slide 7: The concept + diagram - route by what the data IS. Public material may go local or remote;
-  private uploads have one home, the local index. Presents `privacy-gate.mmd`.
-- Slide 8: Bridge into the build - `compare_sources` compares only the public retrievers and never
-  touches `retrieve_local`, so the harness cannot send a private upload remote; then we see the same
-  question answered both ways in Gradio.
+Group 2 - The trade-off table and the rule of thumb:
+- Slide 5: Title - "Five axes: latency, cost, scale, privacy, quality"
+- Slide 6: The problem felt - latency alone does not decide it; a cloud store is faster to scale but
+  costs per query and holds your data; for a medical bot the privacy axis can outweigh raw speed
+- Slide 7: The concept - lay local vs remote across all five axes; show `tradeoff_axes.mmd` (two
+  columns, one row per axis, privacy highlighted as the deciding axis for PII)
+- Slide 8: Bridge - the rule of thumb falls out of the table (private/small/offline -> local;
+  large/shared/always-on public -> remote; uploads always local); next video MEASURES the quality
+  axis with DeepEval
 
 ## Deliverables
 
-- **Before notebook (unsolved)**: `module_3/video_7/before/notebooks/local-vs-remote.ipynb`
-- **After notebook (solved)**:    `module_3/video_7/after/notebooks/local-vs-remote.ipynb`
-- **Before app (full copy)**:     `module_3/video_7/before/app/`  (== video 6 after/app)
+- **Before notebook (unsolved)**: `module_3/video_7/before/notebooks/local_vs_remote.ipynb`
+- **After notebook (solved)**:    `module_3/video_7/after/notebooks/local_vs_remote.ipynb`
+- **Before app (full copy)**:     `module_3/video_7/before/app/`  (== Video 6 after/app)
 - **After app (full copy)**:      `module_3/video_7/after/app/`
 - **Before slides (HTML deck)**:  `module_3/video_7/before/slides/`
+
+sub_folders = [app, notebooks, slides]
 
 ## Session Timing (~20-40 min recording)
 
 | Section | Duration | Type |
 |---------|----------|------|
-| Section 0: Colab Setup (imports, fake retrievers) | 3 min | Code (runnable) |
-| Section 1: Concept A - local vs remote trade-off (problem + diagram + 2 live-fill cells) | 14 min | Problem + Diagram + 2 `# None` |
-| Section 2: Concept B - privacy is the deciding axis (problem + diagram + 2 live-fill cells) | 13 min | Problem + Diagram + 2 `# None` |
-| Section 3: Wrap-up, rule of thumb, take-homes | 4 min | Bridge |
-| **Total** | **~34 min** | |
+| Section 0: Colab Setup | 3 min | Code (runnable) |
+| Section 1: Time the two retrievers head to head (Concept A) | 13 min | Problem + Diagram + isolated # None + app-build # None |
+| Section 2: The trade-off table and the rule of thumb (Concept B) | 12 min | Problem + Diagram + isolated # None + app-build # None |
+| Section 3: Wrap-up and bridge to Video 8 | 2 min | Markdown |
+| **Total** | **~30 min** | |
 
-# CONCEPT NOTEBOOK - Cell-by-Cell Content (Target: ~22 cells)
-
-The notebook is `local-vs-remote.ipynb`. Setup cells (0 to 4) are fully runnable in BOTH the before
-and after copies. Teaching code cells are a bare `# None` in `before/notebooks/`; the after copy fills
-each `# None` with the runnable code shown under "AFTER fill" for that cell. Each `# None` cell is
-preceded by a short markdown lead-in and an HTML-comment narration cue. To teach the trade-off without
-a live Pinecone or a model download, the notebook uses two tiny fake retrievers (one fast/local, one
-with an artificial network delay/remote) so the timing and the decision table are the focus.
+# CONCEPT NOTEBOOK - Cell-by-Cell Content (Target: ~20-25 cells)
 
 ## Cell 0 - Markdown: Title and Overview
 
 ```markdown
-# MedAssist - Compare Local RAG vs Remote RAG 🩺
+# 7. MedAssist Video 7: Compare Local RAG vs Remote RAG
 
-We now have two retrieval homes for the public corpus: a LOCAL FAISS index (fast, in-process, private)
-and a REMOTE Pinecone store (managed, scalable, shared). Both use the same embedding model, so both
-return good answers. The real question is not "which is better" but "which do I reach for, and when".
+MedAssist can now retrieve the public corpus two ways: a LOCAL FAISS index and a REMOTE Pinecone
+store. We have both, but we have been choosing between them by habit, not by reason.
 
-What we cover:
-1. Run the SAME query through both retrievers, time each, and lay the trade-offs side by side across
-   latency, cost, scale, privacy, and quality.
-2. Build `rag/compare.py` `compare_sources`, which returns both answers with measured latency plus the
-   per-axis table and a one-line rule of thumb. Private and PII stays local; large shared public goes
-   remote.
+In this notebook we:
+1. Run the SAME question through both retrievers and TIME each one, so we can see latency head to head
+   instead of guessing.
+2. Lay local vs remote across five trade-off axes (latency, cost, scale, privacy, quality) and pull
+   out a rule of thumb for when to reach for each.
+
+By the end, MedAssist has a small comparison harness, `rag/compare.py` `compare_sources(query)`, and
+the learner can reason about local vs remote, with the privacy axis as the deciding one for a medical
+bot: public references can live remote, but anything carrying PII stays local.
 ```
 
 ## Cell 1 - Markdown: Section 0 - Environment Setup (Colab)
 
 ```markdown
-## Section 0 - Setup
+## Section 0: Environment setup
 
-This notebook is about CHOOSING between retrievers, not about running a live store, so we mock both
-retrievers with tiny fakes: a fast local one and a remote one with a small artificial network delay.
-In MedAssist the local fake stands in for `rag/retrieve.py` `retrieve` (FAISS) and the remote fake
-stands in for `rag/remote.py` `remote_retrieve` (Pinecone + Haystack). We only need the standard
-library here, `time`, to measure latency.
+We install the same RAG stack from Module 3 (FAISS, sentence-transformers, Haystack + Pinecone). The
+comparison itself only needs Python's standard `time` module. These setup cells are fully runnable. If
+Colab asks, use Runtime > Restart session after the install, then run the imports cell.
 ```
 
-## Cell 2 - Code: Installs (RUNNABLE in before and after)
+## Cell 2 - Code: Installs
 
 ```python
-# Nothing to install for this notebook: the comparison uses only the standard library (time).
-# In the real app the retrievers it compares need faiss-cpu, sentence-transformers, and
-# pinecone-haystack, all installed in earlier videos.
-print("No extra installs needed for the comparison notebook.")
+!pip install -q faiss-cpu sentence-transformers haystack-ai pinecone-haystack langgraph langchain langchain-openai litellm openai
+# faiss-cpu 1.13+/1.14+ (IndexFlatIP, 384-dim), sentence-transformers (all-MiniLM-L6-v2),
+# haystack-ai 2.30+ with pinecone-haystack 6.2+ for the remote store. The comparison harness uses
+# only the standard-library time module. If Colab reports a numpy/typing_extensions conflict,
+# Runtime > Restart session, then continue from the imports cell.
 ```
 
-## Cell 3 - Code: Imports (RUNNABLE in before and after)
+## Cell 3 - Code: Imports + LiteLLM/OpenAI key (getpass)
 
 ```python
-import time
+import os, getpass, time
+import numpy as np
+import faiss
+from sentence_transformers import SentenceTransformer
 
-# We compare retrieval SPEED and trade-offs, so the only tool we need is a high-resolution timer.
-# time.perf_counter is the right choice for short, millisecond-scale measurements.
-print("Ready. Using time.perf_counter for latency.")
+# The OpenAI key is loaded for parity with the rest of Module 3 (the agent uses it); the comparison
+# harness this video compares retrievers, not generations.
+if not os.environ.get("OPENAI_API_KEY"):
+    os.environ["OPENAI_API_KEY"] = getpass.getpass("OpenAI API key: ")
+
+# Shared embedding model: the SAME one both retrievers use, so a quality comparison is apples to apples.
+_EMB = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
+
+def embed(texts, normalize=True):
+    """Encode texts to a (n, 384) float32 array; normalize for cosine via inner product."""
+    return _EMB.encode(list(texts), normalize_embeddings=normalize).astype("float32")
 ```
 
-## Cell 4 - Code: Fake local and remote retrievers (RUNNABLE in before and after)
+# Concept A: Time the two retrievers head to head
 
-```python
-# Two tiny fakes so the comparison is deterministic with no live store and no model download.
-# Each returns the same result shape MedAssist uses everywhere: {"source", "text", "score"}.
-
-def fake_local_retrieve(query, k=5):
-    # Local FAISS: in-process, no network. Returns instantly.
-    return [{"source": "Cardiology_Tiny", "text": "Normal resting heart rate is 60 to 100 bpm.", "score": 0.91}][:k]
-
-def fake_remote_retrieve(query, k=5):
-    # Remote Pinecone: a network round trip. We simulate a small delay so the latency gap is visible.
-    time.sleep(0.05)
-    return [{"source": "public", "text": "Tachycardia is a heart rate above 100 bpm.", "score": 0.88}][:k]
-```
-
-## Cell 5 - Markdown: Concept A Beat 1 - The problem (two homes, no rule)
+## Cell 4 - Markdown: Beat 1 Problem - we choose by habit, not by measurement
 
 ```markdown
-## Section 1 - Local vs Remote: which do we reach for?
+## The problem: two retrievers, no measured basis to choose
 
-MedAssist can answer a public-corpus question from a LOCAL FAISS index or from a REMOTE Pinecone
-store. Both use the same 384-dim embedding model, so both come back with a sensible passage. That is
-exactly the trap: because the answers look equally good, it is tempting to pick by gut. Watch both
-retrievers answer the same question and notice the answers are comparable, so quality is not the axis
-that decides.
+MedAssist has a local FAISS retriever (`retrieve`) and a remote Pinecone retriever (`remote_retrieve`).
+Both answer the same kind of public-corpus question and return the same shape. But which is faster?
+Which should the bot prefer for a given question? Right now we are guessing. "Local feels fast, remote
+feels scalable" is a vibe, not a number. To reason about it we have to MEASURE: run the same query
+through both and time each.
 
-<!-- on camera: call both fakes on the same query, show both return a reasonable passage, and say out loud that "which is better" is the wrong question. -->
+<!-- on camera: point out we have been picking local or remote by feel; we have no latency number to back it up -->
 ```
 
-## Cell 6 - Code: Concept A Beat 1 - both answer, both look fine (RUNNABLE, not # None)
+## Cell 5 - Code: Beat 1 (runnable naive) - eyeballing latency does not work
 
 ```python
-query = "what is a normal heart rate"
-print("LOCAL  ->", fake_local_retrieve(query))
-print("REMOTE ->", fake_remote_retrieve(query))
-print("\nBoth return a sensible passage. Quality is not what separates them.")
+# A naive attempt: just call each retriever and "see" which felt faster. There is no number here.
+def fake_local(q, k=3):   # stands in for retrieve (in-process FAISS)
+    return [{"source": "Cardiology", "text": "Normal heart rate is 60 to 100 bpm.", "score": 0.9}]
+def fake_remote(q, k=3):  # stands in for remote_retrieve (network round trip)
+    time.sleep(0.05)      # a remote call pays a network cost a local call does not
+    return [{"source": "public", "text": "Tachycardia is a fast heart rate.", "score": 0.8}]
+
+local_out = fake_local("what is a normal heart rate")
+remote_out = fake_remote("what is a normal heart rate")
+print("got local:", bool(local_out), "got remote:", bool(remote_out))
+# Both returned passages, but which was faster? We cannot tell from this. We need to time them.
 ```
 
-## Cell 7 - Markdown: Concept A Beat 2 - Diagram (the trade-off and the decision rule)
+## Cell 6 - Markdown: Beat 2 Diagram - the comparison harness
 
 ```markdown
-So if not quality, what separates them? Run the same query through both and the differences show up on
-four axes: latency (local is in-process, remote pays a network round trip), cost (local is free
-compute, remote bills per query and storage), scale (local is capped by one machine's RAM and rebuilt
-each start, remote scales to a large shared always-on corpus), and privacy (local data never leaves
-the machine, remote data lives in the managed store). The decision rule falls out of the table.
+## The picture: one query, two timed branches, one result
 
-<!-- DIAGRAM: see local-vs-remote.mmd. Walk the LOCAL lane and the REMOTE lane across the axes, then land on the decision gate (private/PII -> local; large/shared/public -> remote). -->
+`compare_sources(query)` sends the SAME query down two branches. Each branch wraps its retriever in a
+start-timer / stop-timer so we get a latency in milliseconds, then both fan back into one result dict
+that carries each source's passages and its measured latency.
 
-[View diagram](video_7/diagrams/local-vs-remote.mmd)
+<!-- DIAGRAM: fan-out/fan-in flowchart for compare_sources; one query fans to a local branch (retrieve -> FAISS in-process, timed) and a remote branch (remote_retrieve -> network -> Pinecone, timed), both fan back into one result dict with per-source passages + latency_ms plus axes and rule_of_thumb; remote network hop drawn longer -->
+
+[View diagram](diagrams/compare_harness.mmd)
+
+This shows why the harness times each branch separately and returns both latencies side by side.
 ```
 
-- Diagram slug: `local-vs-remote.mmd`
-- Diagram path: `plans/module3/video_7/diagrams/local-vs-remote.mmd`
-- Description: A side-by-side decision diagram. CENTER: one query, `compare_sources(query)`. LEFT lane
-  LOCAL (FAISS `retrieve`): in-process, no network, free compute, limited to one machine's RAM,
-  rebuilt each start, data never leaves the machine. RIGHT lane REMOTE (Pinecone `remote_retrieve`):
-  network round trip per query, managed serverless billing per query and storage, scales to a large
-  shared always-on corpus, data lives in the managed store. Both lanes use the SAME 384-dim
-  all-MiniLM-L6-v2 model so quality matches; the differing axes are latency, cost, scale, privacy.
-  BOTTOM: a decision gate (the rule of thumb) - "Private / small / offline / PII -> LOCAL; large /
-  shared / always-on / public -> REMOTE", with a callout that uploaded patient files are always local.
-
-## Cell 8 - Markdown: Concept A Beat 3 - isolated demo lead-in (time one query through both)
+## Cell 7 - Markdown: Beat 3 lead-in - isolated demo of timing a call
 
 ```markdown
-Let us measure the latency axis directly. We write a tiny helper that runs a retriever inside a timer
-and returns both its results and the elapsed milliseconds, then run the SAME query through the local
-and the remote fake and compare. This is the isolated mechanic, no MedAssist app yet.
+## Isolated demo: time any function call in milliseconds
 
-<!-- on camera: fill this live. Wrap each call in time.perf_counter, convert the delta to ms, and print both latencies so the gap is obvious. -->
+Forget the app for a moment. The whole timing mechanic is `time.perf_counter()` before and after a
+call, and the difference times 1000 for milliseconds. `perf_counter` is the high-resolution wall-clock
+timer meant for exactly this (not `time.time`, which can jump). Write a tiny `timed()` helper and use
+it on a trivial function.
+
+<!-- on camera: fill a timed() helper live with perf_counter, call it on a sleep, show the elapsed_ms is real -->
 ```
 
-## Cell 9 - Code: Concept A Beat 3 - isolated demo (# None in before)
+## Cell 8 - Code: Beat 3 isolated demo (bare # None)
 
 ```python
+# Write a tiny helper: run any function and return (result, elapsed_ms) using time.perf_counter().
+# Then call it on a trivial function so you can see a real millisecond number. (isolated, no app)
 # None
 ```
 
-AFTER fill (the on-camera reference):
-
-```python
-def timed(fn, query, k=5):
-    start = time.perf_counter()
-    results = fn(query, k=k)
-    elapsed_ms = (time.perf_counter() - start) * 1000.0
-    return results, elapsed_ms
-
-local_results, local_ms = timed(fake_local_retrieve, query)
-remote_results, remote_ms = timed(fake_remote_retrieve, query)
-print(f"LOCAL  latency: {local_ms:.1f} ms")
-print(f"REMOTE latency: {remote_ms:.1f} ms")
-print("Same query, same answer shape, very different latency.")
-```
-
-## Cell 10 - Markdown: Concept A Beat 4 - app build lead-in (rag/compare.py compare_sources)
+## Cell 9 - Markdown: Beat 4 lead-in - add this to MedAssist as the timed comparison
 
 ```markdown
-Now the real thing in MedAssist. We add `medassist/rag/compare.py`. It reuses the two retrievers we
-already built, `rag/retrieve.py` `retrieve` (LOCAL) and `rag/remote.py` `remote_retrieve` (REMOTE),
-times each on the same query, and returns a single dict: both answers with their measured latency, the
-fixed trade-off table (`COMPARISON_AXES`), and the one-line `RULE_OF_THUMB`. It calls the existing
-retrievers; it does not reimplement retrieval.
+## Now we add this to MedAssist: rag/compare.py timing both retrievers
 
-<!-- on camera: this is the after/app compare.py. Point out it imports retrieve and remote, reuses the timed helper, and that the axes table and rule of thumb are fixed teaching constants. -->
+We turn that mechanic into the real harness. In `medassist/rag/compare.py` we import the two existing
+retrievers by exact name, `from medassist.rag import retrieve as retrieve_mod` (Video 4) and
+`from medassist.rag import remote` (Video 5). We write `_timed(fn, query, k)` that wraps a retriever
+in `time.perf_counter()` and returns `(results, elapsed_ms)`, then `compare_sources(query, k=5)` that
+calls `_timed(retrieve_mod.retrieve, ...)` and `_timed(remote.remote_retrieve, ...)` and returns a
+dict with each source's passages and measured latency_ms. We add the static axes and rule of thumb in
+Concept B.
+
+<!-- on camera: fill _timed and compare_sources live, calling retrieve_mod.retrieve and remote.remote_retrieve by exact name and timing each with perf_counter -->
 ```
 
-## Cell 11 - Code: Concept A Beat 4 - app build (# None in before)
+## Cell 10 - Code: Beat 4 app build - _timed + compare_sources (bare # None)
 
 ```python
+# medassist/rag/compare.py : _timed(fn, query, k) -> (results, elapsed_ms) via time.perf_counter,
+# and compare_sources(query, k=5) that runs retrieve_mod.retrieve and remote.remote_retrieve (by exact
+# name), each through _timed, returning {query, local:{passages,latency_ms}, remote:{passages,latency_ms}}.
+# (axes and rule_of_thumb are added in Concept B.)
 # None
 ```
 
-AFTER fill (the on-camera reference, this is the after/app rag/compare.py core):
-
-```python
-from medassist.rag import remote
-from medassist.rag import retrieve as retrieve_mod
-
-COMPARISON_AXES = {
-    "latency": {"local": "fast, in-process, no network round trip",
-                "remote": "network round trip per query (region-dependent)"},
-    "cost":    {"local": "free compute on the user's machine",
-                "remote": "managed serverless billing per query and storage"},
-    "scale":   {"local": "limited by one machine's RAM; rebuilt each start",
-                "remote": "scales to large shared corpora, always on"},
-    "privacy": {"local": "data never leaves the machine (fits PII / uploads)",
-                "remote": "data lives in the managed store (public corpus only)"},
-    "quality": {"local": "same embedding model; quality matches for the indexed set",
-                "remote": "same embedding model; quality matches at larger scale"},
-}
-
-RULE_OF_THUMB = (
-    "Private, small, or offline data stays LOCAL (FAISS); a large, shared, always-on public corpus "
-    "belongs REMOTE (Pinecone). Uploaded patient files are always local."
-)
-
-def _timed(fn, query, k):
-    start = time.perf_counter()
-    results = fn(query, k=k)
-    return results, (time.perf_counter() - start) * 1000.0
-
-def compare_sources(query, k=5):
-    local_passages, local_ms = _timed(retrieve_mod.retrieve, query, k)
-    remote_passages, remote_ms = _timed(remote.remote_retrieve, query, k)
-    return {
-        "query": query,
-        "local": {"passages": local_passages, "latency_ms": local_ms},
-        "remote": {"passages": remote_passages, "latency_ms": remote_ms},
-        "axes": COMPARISON_AXES,
-        "rule_of_thumb": RULE_OF_THUMB,
-    }
-```
-
-## Cell 12 - Markdown: See the comparison dict (lead-in)
+## Cell 11 - Markdown: Beat 4 check - run the same question through both, see two latencies
 
 ```markdown
-With `compare_sources` written, calling it on a question gives the whole picture in one object: both
-answers, both latencies, the per-axis table, and the rule of thumb. In the notebook we run it against
-the two FAKE retrievers so it returns deterministically; in the app it runs against the real `retrieve`
-and `remote_retrieve`.
+## Quick check: one question, two measured latencies
+
+We call `compare_sources("what is a normal heart rate")` and print the latency_ms for local and for
+remote side by side. The local in-process FAISS branch is fast; the remote branch pays a network
+round trip. Now the choice is backed by a number, not a feeling.
+
+<!-- on camera: call compare_sources, print local vs remote latency_ms; note remote is higher because of the network hop -->
 ```
 
-## Cell 13 - Code: Run compare_sources with the fakes (RUNNABLE, not # None)
+## Cell 12 - Code: Beat 4 check (bare # None)
 
 ```python
-# Mirror compare_sources here with the fakes so the notebook runs with no live store.
-def compare_sources_demo(query, k=5):
-    lp, lms = timed(fake_local_retrieve, query, k)
-    rp, rms = timed(fake_remote_retrieve, query, k)
-    axes = {
-        "latency": {"local": "in-process, no network", "remote": "network round trip per query"},
-        "cost":    {"local": "free local compute", "remote": "billed per query and storage"},
-        "scale":   {"local": "one machine's RAM, rebuilt each start", "remote": "large shared, always on"},
-        "privacy": {"local": "never leaves the machine (PII)", "remote": "lives in the managed store (public)"},
-        "quality": {"local": "same model, matches", "remote": "same model, matches at scale"},
-    }
-    rule = ("Private, small, or offline data stays LOCAL; a large, shared, always-on public corpus "
-            "belongs REMOTE. Uploaded patient files are always local.")
-    return {"query": query, "local": {"passages": lp, "latency_ms": lms},
-            "remote": {"passages": rp, "latency_ms": rms}, "axes": axes, "rule_of_thumb": rule}
-
-out = compare_sources_demo(query)
-print(f"LOCAL  {out['local']['latency_ms']:.1f} ms ->", out["local"]["passages"][0]["text"])
-print(f"REMOTE {out['remote']['latency_ms']:.1f} ms ->", out["remote"]["passages"][0]["text"])
-for axis, vals in out["axes"].items():
-    print(f"  {axis:8} | local: {vals['local']:36} | remote: {vals['remote']}")
-print("\nRule of thumb:", out["rule_of_thumb"])
-```
-
-## Cell 14 - Markdown: Concept B Beat 1 - The problem (the privacy axis is not optional)
-
-```markdown
-## Section 2 - Privacy is the deciding axis
-
-Latency, cost, and scale are knobs you can trade off. Privacy is not. For medical data the documents
-most worth searching are often exactly the ones that must never leave the building: a patient's
-uploaded file. If we route that file to the remote Pinecone store to "scale better", we have sent PII
-off the machine, and no latency win is worth that. Watch what goes wrong if a private upload is treated
-like just another corpus and pushed to the remote retriever.
-
-<!-- on camera: show that sending an uploaded patient note to the remote retriever would put PII in the managed store; say plainly that this is the mistake the privacy axis exists to prevent. -->
-```
-
-## Cell 15 - Code: Concept B Beat 1 - the wrong routing leaks PII (RUNNABLE, not # None)
-
-```python
-# A patient's uploaded note is PII. Routing it to the REMOTE store would copy it off the machine.
-patient_note = "Patient reports penicillin allergy and is on metformin."
-print("If we indexed this remotely:")
-print("  -> the note's text leaves the machine and lives in the managed store. That is a PII leak.")
-print("Private uploads must stay LOCAL. The remote store is for the PUBLIC corpus only.")
-```
-
-## Cell 16 - Markdown: Concept B Beat 2 - Diagram (the data-residency gate)
-
-```markdown
-The fix is a routing gate keyed on what the data IS, not on which store is faster. PUBLIC reference
-material can go either way (local or remote, decided on latency/cost/scale). PRIVATE uploads have
-exactly one home: the local index. The same diagram's decision gate from Section 1 makes this explicit:
-the privacy lane has no remote branch for PII.
-
-<!-- DIAGRAM: see privacy-gate.mmd. Trace a public query (may go local or remote) and a private upload (local only, never remote). -->
-
-[View diagram](video_7/diagrams/privacy-gate.mmd)
-```
-
-- Diagram slug: `privacy-gate.mmd`
-- Diagram path: `plans/module3/video_7/diagrams/privacy-gate.mmd`
-- Description: A routing decision gate. INPUT splits on data type. PUBLIC corpus query -> a sub-gate
-  choosing LOCAL (FAISS `retrieve`) or REMOTE (Pinecone `remote_retrieve`) on latency/cost/scale.
-  PRIVATE upload (PII) -> exactly ONE path, the LOCAL upload index (`retrieve_local`), with the remote
-  branch crossed out / blocked. A callout: the comparison axes from Section 1 only apply to the public
-  branch; for private data the privacy axis is absolute and the choice is already made.
-
-## Cell 17 - Markdown: Concept B Beat 3 - isolated demo lead-in (route by data type)
-
-```markdown
-Let us write the routing rule in isolation: a tiny function that, given a data type, returns which
-retriever is allowed. Public data may use either; private data may use only local. We prove that a
-private upload can never resolve to the remote retriever.
-
-<!-- on camera: fill this live. Map "public" to {local, remote} and "private" to {local} only, then assert private never returns remote. -->
-```
-
-## Cell 18 - Code: Concept B Beat 3 - isolated demo (# None in before)
-
-```python
+# Call compare_sources on one medical question and print the local vs remote latency_ms side by side.
 # None
 ```
 
-AFTER fill (the on-camera reference):
+# Concept B: The trade-off table and the rule of thumb
 
-```python
-def allowed_retrievers(data_type):
-    # Public material can live either side; private uploads (PII) are local-only.
-    if data_type == "private":
-        return ["local"]
-    return ["local", "remote"]
-
-print("public  ->", allowed_retrievers("public"))
-print("private ->", allowed_retrievers("private"))
-assert "remote" not in allowed_retrievers("private"), "PII must never route remote"
-print("Private data never resolves to the remote store. Privacy axis holds.")
-```
-
-## Cell 19 - Markdown: Concept B Beat 4 - app build lead-in (the rule already holds in MedAssist)
+## Cell 13 - Markdown: Beat 1 Problem - latency alone does not decide it
 
 ```markdown
-In MedAssist this rule is already enforced by the way video 6 wired things. `rag/local_upload.py`
-`retrieve_local` is the ONLY path uploaded files take, and it indexes them in a local-only FAISS index;
-`compare_sources` from this video only ever compares the PUBLIC retrievers (`rag/retrieve.py`
-`retrieve` and `rag/remote.py` `remote_retrieve`), never `retrieve_local`. So the comparison harness
-cannot accidentally send a private upload remote. We make that guarantee explicit and testable.
+## The problem: latency is only one axis
 
-<!-- on camera: this is the after/app guarantee. compare_sources never touches retrieve_local; uploads only flow through index_upload -> retrieve_local, which is local-only. -->
+The number we just measured says local is faster, but speed is not the whole story. A remote store
+scales to a corpus far bigger than one machine's RAM and is always on for many users; it also costs
+money per query and per gigabyte stored, and, crucially, it HOLDS your data. For a medical bot,
+sending a patient's uploaded file to a third-party cloud store is exactly what we must not do. So we
+need to weigh local vs remote across several axes at once, not just latency.
+
+<!-- on camera: stress that picking on speed alone would push everything remote, which is wrong for PII; we need the full table -->
 ```
 
-## Cell 20 - Code: Concept B Beat 4 - app build (# None in before)
+## Cell 14 - Markdown: Beat 2 Diagram - the five-axis trade-off table
+
+```markdown
+## The picture: local vs remote across five axes
+
+We compare on latency, cost, scale, privacy, and quality. The privacy row is the deciding one for the
+medical case: public references can live remote, but PII stays local.
+
+<!-- DIAGRAM: two-column table (LOCAL FAISS vs REMOTE Pinecone), one row per axis (latency, cost, scale, privacy, quality), privacy row highlighted as the deciding axis, footer band stating the rule of thumb -->
+
+[View diagram](diagrams/tradeoff_axes.mmd)
+
+This shows why the choice is multi-axis and why privacy can outweigh raw latency for MedAssist.
+```
+
+## Cell 15 - Markdown: Beat 3 lead-in - isolated demo of an axes table
+
+```markdown
+## Isolated demo: a tiny trade-off table as data
+
+Outside the app, build a small dict that maps each axis name to a one-line local description and a
+one-line remote description, then print it as a readable two-column table. This is the shape of the
+static comparison table we will ship, with no app dependency.
+
+<!-- on camera: fill a small axes dict and a loop that prints axis | local | remote as a table -->
+```
+
+## Cell 16 - Code: Beat 3 isolated demo (bare # None)
 
 ```python
+# Build a small dict {axis: {"local": "...", "remote": "..."}} for two or three axes and print it as a
+# readable axis | local | remote table. (isolated, no app)
 # None
 ```
 
-AFTER fill (the on-camera reference: the guarantee compare.py upholds against video 6's retrieve_local):
-
-```python
-# compare_sources only compares the PUBLIC retrievers; private uploads stay on their own local path.
-import inspect
-from medassist.rag import compare
-
-src = inspect.getsource(compare.compare_sources)
-assert "retrieve_local" not in src, "compare must never touch the private upload retriever"
-assert "retrieve_mod.retrieve" in src and "remote.remote_retrieve" in src
-print("compare_sources compares only the public local vs remote retrievers.")
-print("Private uploads flow only through index_upload -> retrieve_local (local-only). PII stays put.")
-```
-
-## Cell 21 - Markdown: Wrap-up and bridge to Video 8
+## Cell 17 - Markdown: Beat 4 lead-in - add the axes and rule of thumb to compare.py
 
 ```markdown
-## Wrap-up
+## Now we add this to MedAssist: COMPARISON_AXES + RULE_OF_THUMB
 
-MedAssist now has a comparison harness. We added `medassist/rag/compare.py` with `compare_sources`,
-which runs the same query through `rag/retrieve.py` `retrieve` (LOCAL FAISS) and `rag/remote.py`
-`remote_retrieve` (REMOTE Pinecone), times each, and returns both answers plus the per-axis trade-off
-table (`COMPARISON_AXES`) and a one-line `RULE_OF_THUMB`. The decision rule: private, small, or offline
-data stays local; a large, shared, always-on public corpus belongs remote; uploaded patient files are
-always local.
+Back in `medassist/rag/compare.py` we add the full static table, `COMPARISON_AXES`, with all five axes
+(latency, cost, scale, privacy, quality), each carrying a one-line `local` and `remote` description,
+and `RULE_OF_THUMB`, the one-line guidance string. Then we extend `compare_sources` to attach
+`"axes": COMPARISON_AXES` and `"rule_of_thumb": RULE_OF_THUMB` to the dict it already returns, so one
+call gives both the measured latencies AND the qualitative trade-offs.
 
-A few things worth keeping in mind:
-- A single timed call is illustrative, not a benchmark. Real latency is a distribution: measure many
-  samples and report p50 and p99, not one number. The first remote call also pays a cold start, and
-  network jitter inflates the tail, so the gap you see live understates the variance in production.
-- Remote cost scales with query VOLUME, not just storage. A managed serverless store bills per query
-  (read units, plus a monthly minimum), so a chatty bot at high volume can cost real money where a
-  local index is free compute. Factor expected QPS into the choice.
-- Privacy is the decisive axis for medical data. The documents most worth searching are often exactly
-  the ones that cannot leave the building. Public references can live remote; a patient's uploaded file
-  is PII and stays in the local index (the line we drew in video 5, now a rule).
-- Quality is NOT a differentiator here: both sides use the same 384-dim all-MiniLM-L6-v2 model, so the
-  retrieved passages are comparable. Decide on latency, cost, scale, and privacy.
+<!-- on camera: fill COMPARISON_AXES (all five axes) and RULE_OF_THUMB, then add them to the compare_sources return dict -->
+```
 
-Next video: we stop judging answers by eye. We bring in DeepEval to SCORE the RAG on faithfulness,
-answer relevancy, and context precision and recall over a fixture medical question set, turning "looks
-good" into real numbers.
+## Cell 18 - Code: Beat 4 app build - COMPARISON_AXES + RULE_OF_THUMB in compare_sources (bare # None)
+
+```python
+# medassist/rag/compare.py : define COMPARISON_AXES (latency, cost, scale, privacy, quality; each with
+# local + remote one-liners) and RULE_OF_THUMB, then add "axes" and "rule_of_thumb" to the dict
+# compare_sources returns.
+# None
+```
+
+## Cell 19 - Markdown: Beat 4 check - the full comparison dict
+
+```markdown
+## Quick check: the full head-to-head in one call
+
+We call `compare_sources` again and print the whole picture: each source's latency_ms, the five-axis
+table, and the rule of thumb. This is exactly what the on-camera Gradio compare view renders side by
+side.
+
+<!-- on camera: call compare_sources, print latencies + each axis row + the rule of thumb; tie privacy back to the PII line -->
+```
+
+## Cell 20 - Code: Beat 4 check (bare # None)
+
+```python
+# Call compare_sources and print the full result: both latencies, every axis (local vs remote), and
+# the rule of thumb.
+# None
+```
+
+## Cell 21 - Markdown: Wrap-up, take-homes, and bridge to Video 8
+
+```markdown
+## Wrap-up: MedAssist can now reason about local vs remote
+
+We added `rag/compare.py` `compare_sources(query)`: it runs the same question through `retrieve`
+(local FAISS) and `remote_retrieve` (remote Pinecone), times each with `time.perf_counter`, and
+returns both answers with measured latencies, the five-axis trade-off table (`COMPARISON_AXES`), and a
+rule of thumb (`RULE_OF_THUMB`). The deciding axis for MedAssist is privacy: public references can
+live remote, but PII stays local, which is why uploaded patient files are always local.
+
+Production take-homes (the teaching harness is deliberately simple):
+- Warm vs cold latency: our harness times a single call. A cold index or a cold network connection is
+  slower than a warm one; for a real number, warm the retriever first, then average several runs and
+  report a percentile (p50/p95), not one sample.
+- Measure each stage: end-to-end latency hides where the time goes (embedding the query vs the index
+  lookup vs the network hop). Production RAG benchmarks instrument each stage separately.
+- Test on YOUR data: vector-store comparisons only transfer if you benchmark on your own corpus size
+  and query mix; published numbers from other corpora do not predict yours.
+- Cost is multi-part: a managed store like Pinecone serverless bills per read unit per query plus
+  storage per gigabyte per month, often with a monthly minimum; local FAISS trades that for the cost
+  of the machine it runs on.
+- Privacy is a compliance line, not a preference: for PHI, data residency and a signed BAA decide
+  where data may live; the privacy axis can override latency and cost. The Bedrock KB epilogue is the
+  in-account, HIPAA-aligned way to get remote-scale retrieval without leaving the account.
+
+Next (Video 8): we stop eyeballing the quality axis. `rag/eval.py` `run_eval` brings in DeepEval to
+score retrieval and answers on faithfulness, answer relevancy, and context precision/recall, turning
+the qualitative quality row into measured numbers.
 ```
 
 # VERIFICATION CHECKLIST
 
-- [ ] Video title and learning objectives clear (compare local vs remote across latency, cost, scale, privacy, quality; arrive at a rule of thumb)
-- [ ] App Delta states before/app contents and the after/app additions, by exact artifact name (`rag/compare.py`, `compare_sources`, `_timed`, `COMPARISON_AXES`, `RULE_OF_THUMB`; reuses `retrieve`, `remote_retrieve`)
-- [ ] Colab setup: imports + fake local/remote retrievers, all runnable (cells 2, 3, 4)
-- [ ] Every concept has all 4 beats (problem, diagram, isolated `# None`, app-build `# None`): Concept A cells 5-11, Concept B cells 14-20
-- [ ] Every concept has a diagram placeholder (`local-vs-remote.mmd`, `privacy-gate.mmd`)
-- [ ] Every teaching code cell is a bare `# None` (cells 9, 11, 18, 20); felt-pain and proof demos (cells 6, 13, 15) are runnable, not `# None`
-- [ ] Beat 3 is an isolated demo (fake retrievers + a timed helper / a routing rule, no MedAssist app); Beat 4 advances MedAssist (rag/compare.py compare_sources; the public-only guarantee against retrieve_local)
-- [ ] Beat 4 references the prior app artifact by exact name (`rag/retrieve.py` `retrieve`, `rag/remote.py` `remote_retrieve`, `rag/local_upload.py` `retrieve_local`)
-- [ ] app_artifact_in / app_artifact_out stated (in = retrieve + remote_retrieve + retrieve_local; out = compare.py compare_sources + COMPARISON_AXES + RULE_OF_THUMB)
-- [ ] Slides outline present (two groups: local-vs-remote trade-off; privacy is the deciding axis)
-- [ ] No new library; uses stdlib time.perf_counter; notebook mocks both retrievers so it needs no live store/key
-- [ ] Library versions for the real retrievers pinned/validated upstream (faiss-cpu + sentence-transformers all-MiniLM-L6-v2; pinecone-haystack 6.2.0 / haystack-ai 2.30.2)
-- [ ] Recording timing reasonable for one video (~34 min, within 20-40)
-- [ ] Bridges to next video in wrap-up (deepeval-eval)
-- [ ] before/app == video 6 after/app, byte-for-byte (both retrievers + upload widget present)
-- [ ] after/app is a FULL runnable copy with rag/compare.py added and the prior modules unchanged
+- [ ] Video title and learning objectives clear (Cell 0)
+- [ ] App Delta states before/app contents and the after/app additions, by exact artifact name
+      (`rag/compare.py` compare_sources/_timed/COMPARISON_AXES/RULE_OF_THUMB; reuses retrieve,
+      remote_retrieve)
+- [ ] Colab setup: install + imports + embed helper + getpass, all runnable (Cells 2, 3)
+- [ ] Concept A has all 4 beats (problem 4/5, diagram 6, isolated # None 8, app-build # None 10)
+- [ ] Concept B has all 4 beats (problem 13, diagram 14, isolated # None 16, app-build # None 18)
+- [ ] Every concept has a diagram placeholder (compare_harness, tradeoff_axes)
+- [ ] Every teaching code cell is a bare `# None` (Cells 8, 10, 12, 16, 18, 20)
+- [ ] Beat 3 is an isolated demo (timed() helper / a tiny axes dict); Beat 4 advances MedAssist
+- [ ] Beat 4 references prior app artifacts by exact name (retrieve_mod.retrieve, remote.remote_retrieve)
+- [ ] app_artifact_in / app_artifact_out stated; before/app == Video 6 after/app recorded
+- [ ] Slides outline present (two groups, one per concept)
+- [ ] Public corpus referenced from assets/ (not copied); no new dataset this video
+- [ ] All library versions pinned to web-verified current stable (faiss-cpu 1.13+,
+      sentence-transformers all-MiniLM-L6-v2, haystack-ai 2.30+, pinecone-haystack 6.2+)
+- [ ] Recording timing reasonable for one video (~30 min)
+- [ ] Bridges to Video 8 (eval.py run_eval, DeepEval) in wrap-up
 
 # RESEARCH VALIDATED (June 2026)
 
-1. https://innovativeais.com/blog/faiss-vs-pinecone-vs-weaviate-choosing-the-right-vector-search-for-your-ai-stack - FAISS is an in-process index (lowest latency, no network, no persistence/filtering/API) while Pinecone serverless trades a network round trip for managed scaling, filtering, and uptime. Basis for the latency and scale axes and "use FAISS for single-machine in-memory queries, Pinecone for variable workloads".
-2. https://www.pinecone.io/blog/serverless-architecture/ - Pinecone serverless scales to zero when idle and auto-scales under load; the architecture targets cost-effective search over billions of vectors. Basis for the scale axis (large, shared, always-on) and the cost framing.
-3. https://superfastpython.com/benchmark-time-perf-counter/ - time.perf_counter is the high-resolution timer intended for short-duration benchmarking; latency_ms = (end - start) * 1000. Basis for the _timed helper and the latency measurement recipe used in compare.py.
-4. https://docs.pinecone.io/guides/manage-cost/understanding-cost - Pinecone bills read units per query (a minimum per query, plus a monthly minimum commitment), so cost scales with query VOLUME, not just storage. Basis for the cost axis and the "factor expected QPS into the choice" take-home.
-5. https://sreschool.com/blog/p99-latency/ - a single timed call is not a benchmark: latency is a distribution; report p50/p99, track cold start separately, and account for network jitter inflating the tail. Basis for the "single call is illustrative, measure many samples" take-home.
-6. https://www.promptquorum.com/power-local-llm/local-rag-for-private-business-data - the documents most worth searching with AI are often exactly the ones that cannot leave the building; self-hosted/local RAG keeps sensitive data in place. Basis for the privacy axis being the decisive one and the rule of thumb (PII / private stays local).
+1. https://www.scoutos.com/blog/faiss-vs-pinecone-comparing-vector-search-databases - FAISS gives
+   local, in-process vector search with full control but you manage scaling/persistence; Pinecone is
+   managed with lower-latency scaling at higher cost. Confirms the latency/cost/scale axes in the
+   built COMPARISON_AXES (local = in-process fast/free-compute/one-machine; remote = network/managed/
+   scales).
+2. https://superfastpython.com/benchmark-time-perf-counter/ - time.perf_counter() is the
+   high-resolution timer for benchmarking sub-second/millisecond code; subtract start from end for
+   elapsed. Confirms the built _timed() uses perf_counter and multiplies by 1000 for latency_ms (not
+   time.time, which can jump with NTP).
+3. https://www.actian.com/blog/databases/when-to-choose-on-premises-vs-cloud-for-vector-databases/ -
+   choose local/on-prem vector storage for strict privacy and data-residency over PII; choose managed
+   cloud for scale and ease. Confirms the privacy axis and the rule of thumb (PII stays local, public
+   corpus can go remote) as the deciding line for MedAssist.
+4. https://docs.pinecone.io/guides/manage-cost/understanding-cost - Pinecone serverless bills read
+   units (RUs) per query plus storage per GB-month, with a monthly minimum. Confirms the "cost" axis
+   wording (managed serverless billing per query and storage) and the take-home that cost is
+   multi-part.
+5. https://unstructured.io/blog/retrieval-latency-and-performance-optimization-techniques - production
+   RAG benchmarking should measure each pipeline stage, warm caches to avoid cold-start skew, and test
+   on your own data for a fair comparison. Justifies the warm-vs-cold and per-stage latency take-homes
+   on top of the single-sample harness.
+6. https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2 - the model maps text to 384-dim
+   vectors; using the SAME model on both sides makes the quality axis apples-to-apples, which is why
+   the built quality axis says "same embedding model, quality matches".
