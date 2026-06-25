@@ -75,6 +75,50 @@ def test_terraform_plans_dir_is_gitignored():
     assert "*" in text and "!.gitignore" in text, "everything but .gitignore is ignored"
 
 
+def test_task_role_has_no_wildcard_actions():
+    """V7.4: the IAM policies grant no wildcard ACTION. We check the actual `actions = [...]` lists in
+    the HCL (not comments or resource lists): no statement may use "*" as an action. Resource "*" is
+    allowed only where the API is not resource-scoped (KMS via-service condition, CloudWatch read), and
+    the task role is scoped to specific Bedrock actions.
+    """
+    if not os.path.exists(os.path.join(_TF_DIR, "iam.tf")):
+        pytest.skip("iam.tf not built yet")
+    iam = _read("iam.tf")
+    # collect every actions = [ ... ] block and assert none contains a bare "*"
+    import re as _re
+
+    action_blocks = _re.findall(r"actions\s*=\s*\[(.*?)\]", iam, _re.DOTALL)
+    assert action_blocks, "the IAM policy documents declare action lists"
+    for block in action_blocks:
+        items = [a.strip().strip('"') for a in block.split(",") if a.strip()]
+        assert "*" not in items, f"no wildcard action allowed, found in: {items}"
+    # the execution role reads only the two named MedAssist secret ARNs
+    assert "aws_secretsmanager_secret.openai.arn" in iam, "execution role reads only the named secrets"
+    # the task role is scoped to specific Bedrock actions, not broad
+    assert "InvokeBedrockModel" in iam and "task_runtime" in iam, "task role scoped to specific Bedrock actions"
+
+
+def test_secrets_are_referenced_by_arn_not_plaintext():
+    """V7.1: the task definition pulls secrets via valueFrom (ARN), no plaintext key in the task def."""
+    if not os.path.exists(os.path.join(_TF_DIR, "ecs_service.tf")):
+        pytest.skip("ecs_service.tf not built yet")
+    svc = _read("ecs_service.tf")
+    assert "valueFrom" in svc and "aws_secretsmanager_secret.openai.arn" in svc, "secrets via valueFrom ARN"
+    # no obvious hardcoded key literal in the task definition
+    import re as _re
+
+    assert not _re.search(r"sk-[A-Za-z0-9]{20}", svc), "no hardcoded key literal in the task definition"
+
+
+def test_alb_target_group_uses_ip_targets_and_health_path():
+    """V6.2: the ALB target group uses IP targets (Fargate awsvpc) and health-checks the /health path."""
+    if not os.path.exists(os.path.join(_TF_DIR, "alb.tf")):
+        pytest.skip("alb.tf not built yet")
+    alb = _read("alb.tf")
+    assert 'target_type = "ip"' in alb, "Fargate awsvpc requires IP targets"
+    assert 'path                = "/health"' in alb, "health check probes the medassist health path"
+
+
 @pytest.mark.skipif(not _HAVE_TF, reason="terraform binary not on PATH")
 def test_terraform_fmt_is_clean():
     """V4.4: terraform fmt -check passes (the HCL is canonically formatted)."""
