@@ -56,3 +56,35 @@ def get_settings() -> Settings:
         pinecone_region=os.environ.get("MEDASSIST_PINECONE_REGION", DEFAULT_PINECONE_REGION),
         pinecone_cloud=os.environ.get("MEDASSIST_PINECONE_CLOUD", DEFAULT_PINECONE_CLOUD),
     )
+
+
+# Module 7 video 4 (manage-secrets). Names of the secrets the deployed Space reads from the
+# environment (set as Space Secrets, never committed). Keeping the list in one place lets a startup
+# check confirm the secrets were injected and lets .env.example stay in sync.
+REQUIRED_SECRET_ENV_VARS = ("OPENAI_API_KEY",)
+OPTIONAL_SECRET_ENV_VARS = (
+    "SERPER_API_KEY",
+    "PINECONE_API_KEY",
+    "LANGFUSE_PUBLIC_KEY",
+    "LANGFUSE_SECRET_KEY",
+)
+
+
+def require_secret(name: str) -> str:
+    """Return the value of a secret env var, raising a clear error if it is missing.
+
+    Module 7 runs MedAssist on a public Space where secrets arrive as environment variables (the
+    Space injects each Secret as an env var at runtime). Nothing is ever hardcoded in the repo. This
+    helper turns "the OPENAI_API_KEY Secret was not set on the Space" into one obvious error instead of
+    a deep, confusing provider failure. get_settings() still tolerates a missing key on import (so the
+    package imports cleanly with no environment), and each caller decides whether it actually needs the
+    key; this is the explicit "I need it now" gate the deploy uses.
+    """
+    value = os.environ.get(name)
+    if not value:
+        raise RuntimeError(
+            f"Required secret {name} is not set. On a Hugging Face Space, add it under "
+            f"Settings -> Secrets (not Variables); locally, set it in your .env. "
+            f"No API key is ever hardcoded in the repo."
+        )
+    return value
