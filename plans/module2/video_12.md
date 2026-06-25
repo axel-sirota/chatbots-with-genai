@@ -2,24 +2,25 @@
 
 ## Context
 
-By the start of this video MedAssist is a finished production-standard agent in code. Across Module 2
-the brain behind the chat grew step by step: a hand-rolled loop, then tools, then the LangGraph react
-agent (`medassist.agent.graph` with `run_agent` and `build_agent`), every model call routed through
-LiteLLM (`medassist.llm.client.chat`), real memory with mem0, a few small utility tools, safety
-guardrails (`medassist.guardrails.policy.check_input` and `check_output`), error handling, and
-observability (`medassist.observability.trace`). One thing has not changed since Module 1: the Gradio
-chat window the learner has used the whole time. Until now that window still ran the bare Module 1
-`chat()` brain. This video swaps the brain behind the same window and then measures the jump.
+By the start of this video MedAssist is a finished production-standard agent, AND it is already behind
+the Gradio window. Across Module 2 the brain behind the chat grew step by step: a hand-rolled loop,
+then tools, then the LangGraph react agent (`medassist.agent.graph` with `run_agent` and
+`build_agent`), every model call routed through LiteLLM (`medassist.llm.client.chat`), real memory
+with mem0, a few small utility tools, safety guardrails (`medassist.guardrails.policy.check_input` and
+`check_output`), error handling, and observability (`medassist.observability.trace`). The Gradio chat
+window is the SAME one the learner has used since Module 1; the agent was wired behind it back in the
+guardrails video (`medassist.app.respond` already runs check_input -> `run_agent` -> check_output).
+So the brain swap is DONE - this video does not redo it.
 
-This video does two things. First it points `medassist.app.respond(message, history)` at the finished
-agent: the input guardrail screens the message, the LangGraph agent (tools, memory, persona) answers,
-the output guardrail screens the reply, all behind the exact same Gradio window. Second it scores the
-improvement: a small fixed probe set runs through both the Module 1 chatbot (`chat`) and the Module 2
-agent (`run_agent`), and a simple scorer shows where the agent adds value (current web facts, the
-textbook library) that the bare chatbot cannot reach. The key insight the learner leaves with: you
-keep the same interface and grow the brain behind it, and you prove the improvement with a fixed
-before/after probe set rather than a feeling. The video closes by naming the one weakness left, the
-file search is still keyword only, which is exactly the gap Module 3 (real RAG) closes.
+What this video adds is the SCORECARD: the proof that the brain we grew is actually better. A small
+fixed probe set runs through both the Module 1 chatbot (`chat`) and the finished Module 2 agent
+(`run_agent`), and a simple scorer shows where the agent adds value (current web facts, the textbook
+library) that the bare chatbot cannot reach, surfaced as a scorecard view in the same Gradio window.
+The key insight the learner leaves with: you grew the brain behind a stable interface across the
+module, and now you PROVE the improvement with a fixed before/after probe set rather than a feeling.
+`respond()` is unchanged this video (already agent-driven); the new code is `medassist/eval/scorecard.py`
+plus the Gradio scorecard view. The video closes by naming the one weakness left, the file search is
+still keyword only, which is exactly the gap Module 3 (real RAG) closes.
 
 **Coordination with Video 11**: `before/app/` of this video is byte-identical to Video 11's
 `after/app/`. Video 11 added `medassist/observability/trace.py` (`trace`) and instrumented the agent
@@ -48,10 +49,12 @@ RAG or DeepEval; it stops at the agent shipped behind the UI and a simple, hones
 - **Gradio note**: in Colab `demo.launch(share=True)` is the reliable way to open the chat window on
   camera. Gradio 6 `ChatInterface` uses the OpenAI-style `{role, content}` message format by default
   (the old `type="tuples"`/`"messages"` kwarg was removed in v6).
-- **App artifact**: carried IN = `medassist.app.respond` (Module 1 form, bare `chat()`),
-  `graph.run_agent`, `policy.check_input`, `policy.check_output`, `llm.client.chat`,
-  `observability.trace`; produced OUT = `medassist.app.respond` (rewired to drive the agent through
-  the guardrails), `medassist.eval.scorecard.score`, `PROBES`, `ProbeResult`.
+- **App artifact**: carried IN = `medassist.app.respond` (ALREADY agent-driven since v9:
+  check_input -> `graph.run_agent` -> check_output), `graph.run_agent`, `llm.client.chat` (the M1
+  baseline the scorecard compares against), `policy.check_input`, `policy.check_output`; produced OUT
+  = `medassist.eval.scorecard.score`, `PROBES`, `ProbeResult`, and the Gradio scorecard view in
+  `app.py`. NOTE: `respond()` is UNCHANGED this video (the agent swap happened in v9); the delta is
+  the scorecard, not a rewire.
 - **Diagram index**:
   - Concept 1 -> `agent-behind-gradio.mmd`
     - Diagram slug: `agent-behind-gradio.mmd`
@@ -77,9 +80,9 @@ RAG or DeepEval; it stops at the agent shipped behind the UI and a simple, hones
 ## App Delta
 
 What `before/app/` already contains (byte-for-byte equal to Video 11 `after/app/`):
-- `medassist/app.py` with `respond(message, history)` in its Module 1 form: it calls the bare
-  `chat()` brain. The Gradio `demo = gr.ChatInterface(fn=respond, ...)` object and `main()` already
-  exist; importing `app` does not launch a server.
+- `medassist/app.py` with `respond(message, history)` ALREADY agent-driven (since v9): it runs
+  `check_input` -> `graph.run_agent` -> `check_output`. The Gradio `demo` object and `main()` already
+  exist; importing `app` does not launch a server. This video does NOT change `respond()`.
 - `medassist/agent/graph.py` with `build_agent(tools=..., prompt=SYSTEM_PROMPT)` and
   `run_agent(user_message) -> str` (the finished LangGraph react agent with web_search, file_search,
   and the small utilities).
@@ -90,12 +93,10 @@ What `before/app/` already contains (byte-for-byte equal to Video 11 `after/app/
 - `medassist/observability/trace.py` with `trace` (Video 11).
 
 What `after/app/` must add this video:
-- `medassist/app.py` `respond(message, history)` is rewired to drive the full agent through the
-  guardrails, by exact name: call `policy.check_input(message)`; if not allowed, return the refusal
-  message; else `answer = graph.run_agent(message)`; then `policy.check_output(answer)`; if not
-  allowed, return the safe message; else return `answer`. `history` is accepted for the Gradio
-  signature (the agent carries its own conversation context). Importing `app` still does not launch;
-  `demo` and `main()` are unchanged.
+- `respond()` is NOT changed (it already runs check_input -> graph.run_agent -> check_output since v9).
+  Do NOT rewire it; the before and after `app.py` `respond()` body are identical. The only `app.py`
+  change is adding the scorecard VIEW (a Gradio accordion / scorecard panel) over the same window;
+  `demo` and `main()` otherwise unchanged; importing `app` still does not launch.
 - A new module `medassist/eval/scorecard.py` (plus `medassist/eval/__init__.py`) that adds a small
   fixed `PROBES` list of medical questions (each with a `needs_fresh_or_source` flag), a `ProbeResult`
   dataclass, and `score(chat_fn, agent_fn, probes=None) -> list[ProbeResult]`. `score` runs each probe
@@ -110,17 +111,15 @@ This video uses notebooks and slides in addition to the app, so it is NOT a pure
 BEFORE-side concept deck (`before/slides/`) - presented, not filled in. One slide group per concept.
 
 - Slide 1 (hook): "Same window. A whole new brain." Title plus a one-line setup that the chat window
-  the learner has used since Module 1 is about to run the finished agent.
-- Slide 2 (the problem felt, Concept 1): "We built a great agent. Nobody can use it yet." The agent
-  passes its tests and runs in the notebook, but the Gradio window still answers with the bare
-  Module 1 chatbot. The learner feels the gap between code that works and a product people touch.
-- Slide 3 (the concept plus diagram, Concept 1): "Swap the brain, keep the window." One chat turn
-  flows guardrail-in, agent, guardrail-out behind the same UI; carries diagram `agent-behind-gradio`.
-- Slide 4 (the problem felt, Concept 2): "Is it actually better, or does it just feel better?" We
-  need a measurement, not a vibe.
-- Slide 5 (the concept plus diagram, Concept 2): "Score it on a fixed probe set." Run the same probes
-  through the old chatbot and the new agent and read the before/after board; carries diagram
-  `scoreboard-m1-vs-m2`.
+  the learner has used since Module 1 has been running the finished agent since the guardrails video.
+- Slide 2 (recap, Concept 1): "The agent is already behind the window." Across the module the brain
+  grew behind the same Gradio chat; `respond()` has run guardrail-in -> agent -> guardrail-out since
+  v9. Carries diagram `agent-behind-gradio` (the path that is ALREADY live). No swap to do here.
+- Slide 3 (the problem felt, Concept 1): "Is it actually better, or does it just feel better?" We
+  grew a lot of machinery; we owe a measurement, not a vibe. That is what this video adds.
+- Slide 4 (the concept plus diagram, Concept 2): "Score it on a fixed probe set." Run the same probes
+  through the Module 1 chatbot (`chat`) and the Module 2 agent (`run_agent`) and read the before/after
+  board, surfaced in the same Gradio window; carries diagram `scoreboard-m1-vs-m2`.
 - Slide 6 (bridge into the build and to Module 3): "What is still weak." The simple scorer only
   checks that an answer arrived, not that it is correct; real evaluation (DeepEval) is next. And the
   file search is still keyword only, so it misses medical synonyms, which is exactly what real RAG in

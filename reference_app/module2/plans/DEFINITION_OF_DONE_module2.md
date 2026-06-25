@@ -154,7 +154,7 @@ the window itself is never removed or rebuilt.
 | v9  | Safety Guardrails for a Medical Assistant | guardrails: refuse diagnosis, resist jailbreak | `guardrails/policy.py` -> `check_input()`, `check_output()` |
 | v10 | Make It Not Break, Errors, Retries, and Limits | hardening: error handling, retries, iteration cap | `agent/` wrapping (broken-tool, backoff, cap) |
 | v11 | See Inside the Agent, Observability | tracing hooks (latency, tokens, cost) | `observability/trace.py` -> `trace` |
-| v12 | Run the Whole Agent in Gradio and Score It | agent behind Gradio + scorecard vs M1 baseline | `app.py` `respond()` -> agent; probe scorer |
+| v12 | Run the Whole Agent in Gradio and Score It | scorecard vs M1 baseline in the same window (agent already wired since v9) | `eval/scorecard.py` probe scorer; Gradio scorecard view |
 | epilogue | The Agent on Bedrock | same agent on Bedrock (config-only swap) | `config` model string -> `bedrock/...` |
 
 ### Video 1 - what-makes-an-agent  (NO APP DELTA)
@@ -274,17 +274,21 @@ Adds lightweight tracing so every model call, tool call, latency, and token/cost
 - [ ] V11.2 the agent path is instrumented (model calls and tool calls emit trace records).
 - [ ] V11.3 test: running a turn produces trace records for the model call and each tool call.
 
-### Video 12 - gradio-scorecard  (adds: the agent behind the Gradio UI + scoring)
+### Video 12 - gradio-scorecard  (adds: the scorecard that measures the finished agent vs M1)
 
-Points the Module 1 Gradio UI at the finished agent and scores it against the Module 1 baseline on a
-probe set.
+The agent has ALREADY been behind the Gradio window since video 9 (`respond()` drives the guarded
+LangGraph agent). This video does NOT re-do that swap; its new work is the SCORECARD: a probe set and
+a simple scorer that measure the finished Module 2 agent against the Module 1 baseline, surfaced in
+the Gradio UI. The story is "we built it across the module; now let us prove the jump", not "swap the
+brain" (that already happened).
 
-- [ ] V12.1 `medassist/app.py` `respond(message, history)` now drives the LangGraph agent (guardrails
-       + memory + tools) instead of the bare Module 1 `chat()`; importing app.py does not auto-launch.
-- [ ] V12.2 a probe set + a simple scorer compares Module 1 chatbot answers vs Module 2 agent answers
-       (a small fixture set; external calls mocked in the test).
-- [ ] V12.3 test (agent mocked at the model boundary): respond() returns an agent answer; the
-       scorecard runs over the fixture probes and emits a comparison.
+- [ ] V12.1 `medassist/eval/scorecard.py` exposes a probe set + `score()` comparing the Module 1
+       chatbot answers vs the Module 2 agent answers (a small fixture set; external calls mocked).
+- [ ] V12.2 the Gradio UI surfaces the scorecard (a scorecard view / accordion) over the same window;
+       `respond()` is UNCHANGED this video (already agent-driven since v9); importing app.py does not
+       auto-launch.
+- [ ] V12.3 test (agent mocked at the model boundary): the scorecard runs over the fixture probes and
+       emits a Module-1-vs-Module-2 comparison.
 
 ---
 
