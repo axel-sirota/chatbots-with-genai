@@ -27,7 +27,19 @@ set -uo pipefail
 
 CMD="${1:?up|down|path}"
 VIDEO="${2:?video_<K> (e.g. video_1)}"
-ROOT="$(git rev-parse --show-toplevel)"
+
+# ROOT must be the MAIN worktree, NOT `git rev-parse --show-toplevel`. When this script is invoked
+# from a cwd that has drifted INTO an existing linked worktree (the swarm bug we hit: agents whose cwd
+# landed inside .worktrees/build-module3), --show-toplevel returns THAT linked worktree, and we would
+# create the new worktree NESTED inside it AND branch from its stale HEAD. The main worktree is always
+# the FIRST entry of `git worktree list --porcelain`, regardless of which worktree we are called from.
+ROOT="$(git worktree list --porcelain 2>/dev/null | awk '/^worktree /{print $2; exit}')"
+[ -n "$ROOT" ] && [ -d "$ROOT" ] || ROOT="$(git rev-parse --show-toplevel)"
+
+# The base ref every new worktree branches from. Default to the integration branch (main), NOT the
+# ambiguous `HEAD` of whatever repo/worktree we happen to be in - that is what gave M5 v9 / M8 v6 a
+# stale base (36k-deletion divergence). Override with WORKTREE_BASE if a run needs a different base.
+BASE_REF="${WORKTREE_BASE:-main}"
 
 # Pull the bare video number out of "video_<K>" (tolerate a plain number too).
 VK="$(printf '%s' "$VIDEO" | grep -oE '[0-9]+' | head -n1)"
@@ -53,8 +65,23 @@ case "$CMD" in
     WT="$ROOT/wf/module_${MK}/video_${VK}"
     cd "$ROOT"
     mkdir -p "$ROOT/wf/module_${MK}"
-    git worktree add "$WT" -b "$BR" HEAD \
+    # Resolve the base ref to a concrete commit in the MAIN repo. Prefer BASE_REF (default main); if it
+    # does not exist (fresh repo with no main), fall back to the main worktree's current HEAD - which,
+    # because ROOT is the main worktree, is the correct up-to-date base, not a drifted one.
+    if git -C "$ROOT" rev-parse --verify --quiet "refs/heads/$BASE_REF" >/dev/null; then
+      BASE_SHA="$(git -C "$ROOT" rev-parse "$BASE_REF")"
+    else
+      BASE_SHA="$(git -C "$ROOT" rev-parse HEAD)"
+      echo ">> WARN: base ref '$BASE_REF' not found; branching from main worktree HEAD ($BASE_SHA)" >&2
+    fi
+    git worktree add "$WT" -b "$BR" "$BASE_SHA" \
       || { echo "worktree add failed (branch $BR or path $WT may already exist)" >&2; exit 2; }
+    # Sanity: the new worktree must be a DIRECT child of the main repo's wf/, never nested inside
+    # another worktree. If git resolved it elsewhere, refuse loudly rather than corrupt the layout.
+    case "$WT" in
+      "$ROOT/wf/module_${MK}/video_${VK}") : ;;
+      *) echo "ERROR: worktree path $WT is not under the main repo $ROOT/wf - aborting (nesting bug)" >&2; exit 2 ;;
+    esac
     # Shared bits the worktree does not inherit. The course app + notebooks need the venv and the
     # OpenAI/serper keys; the app/notebook find the medical corpus under assets/. All three are
     # referenced via symlink so the worktree is runnable standalone (matches the full-copy-runnable
