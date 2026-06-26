@@ -1,4 +1,4 @@
-# Module 6.5 Build Brief (TRANSITION)
+# Module 6.5 Build Brief (TRANSITION) 🎬
 
 This is the per-module build brief for MedAssist Module 6.5. It describes HOW the module gets built,
 video by video, in continuity order. It does not build anything. The runnable encoding of this brief
@@ -12,10 +12,10 @@ is `.claude/workflows/build-module6_5.workflow.js`; this file is the human-reada
   trail across both agents - prompts, tool calls, retrievals, specialist calls, and decisions, with
   session/user/sources/cost metadata. The bot gains no new capability; it gains AUDITABILITY.).
 - Worktree: `wf/module_6_5` (work ONLY inside this worktree; never touch the main checkout).
-- Branch: `module_6_5` (the per-module build branch; never push, never merge from here).
+- Branch: `wf/module_6_5` (the per-module build branch; never push, never merge from here).
 - Video count: 2 numbered videos, NO epilogue = 2 build units. Module 6.5 is OPTIONAL and has no
-  Bedrock epilogue in the source outline (Langfuse cloud vs self-hosted is a deployment choice, not a
-  separate AWS video).
+  Bedrock epilogue in the source outline (DoD section 6: Langfuse cloud vs self-hosted is a deployment
+  choice, not a separate AWS video). The module can be skipped without breaking Modules 7 and 8.
 - Source of truth for app code: the BUILT reference app at `reference_app/module6_5/`. Videos are
   SLICED from it; app code is never re-invented.
 - Spine documents: `reference_app/module6_5/plans/DEFINITION_OF_DONE_module6_5.md` (the by-video DoD,
@@ -42,7 +42,8 @@ the DoD declared files/symbols that define this video's delta (what the audit ch
   an AUDIT trail (who asked what, what the agent did, which sources it used, why it answered as it
   did - a durable record for a regulated medical deployment). Build ONLY `before/slides/`. There is
   no app, no notebook, no `after/` side. prev = 0 (genesis for the module's build loop; the app is
-  inherited whole from Module 6 and does not change here).
+  inherited whole from Module 6 and does not change here). (DoD V1.0: before/app == after/app == the
+  finished Module 6 app; no code, no test.)
 
 ### Video 2 - wire-langfuse (adds: the Langfuse audit trail)
 - id: m6_5-v2
@@ -53,8 +54,9 @@ the DoD declared files/symbols that define this video's delta (what the audit ch
   researcher_span, get_trace_tree, chat, respond]  to
   app_artifact_out: [...all of the above..., audit_handler, audit_client, audit_metadata,
   audit_context, observe, audit]
-- DoD declared files: medassist/observability/langfuse_audit.py, medassist/agents/medassist.py,
-  tests/unit/test_langfuse_audit.py
+- DoD declared files: medassist/observability/langfuse_audit.py (new),
+  medassist/agents/medassist.py (changed to attach the handler),
+  tests/unit/test_langfuse_audit.py (new)
 - DoD declared symbols: audit_handler, audit_client, audit_metadata, audit_context, observe, audit
   (V2.1 langfuse_audit.py exposes audit_handler() -> CallbackHandler, configures the client via
   get_client, re-exports @observe as audit, audit_context is the propagate_attributes helper;
@@ -67,7 +69,7 @@ the DoD declared files/symbols that define this video's delta (what the audit ch
 - prev = 1 (the slides-only predecessor; this is the GENESIS app video of the module's build loop -
   before/app is the inherited finished Module 6 app, content pinned by the Module 6.5 video-2
   delta-scope, not by a prior after/app inside this module). This is the LAST video: its after/app is
-  the finished Module 6.5 app.
+  the finished Module 6.5 app. Audited with --last (after/app reconciles against the full reference app).
 
 ## The build loop (the heart)
 
@@ -76,7 +78,7 @@ AUDITS clean. A broken video corrupts every later carry, so a failure STOPS the 
 
 ### Step 1: BUILD video K
 Run `/build-video K` in BLANKET-GO mode (autonomous, no human 5-cell checkpoints, but validation and
-the AI-tells scan still run at every batch boundary) inside `wf/module_6_5` on branch `module_6_5`.
+the AI-tells scan still run at every batch boundary) inside `wf/module_6_5` on branch `wf/module_6_5`.
 Building means:
 - Slice `before/app[K]` and `after/app[K]` from the BUILT reference app `reference_app/module6_5/` per
   the card diff. Carry `before/app[K]` from `after/app[K-1]` byte-for-byte (CARVE, do not retype).
@@ -84,29 +86,30 @@ Building means:
   inside the module, so before/app[2] is the inherited finished Module 6 app and its content is pinned
   by the DoD video-2 delta-scope; slice every app file from the BUILT reference app at its video-2
   state (do not hand-write app code).
-- Build the concept notebook when the card declares `notebooks`: the BEFORE notebook ships every
-  teaching cell as a bare `# None` with a runnable setup; the AFTER notebook fills every `# None`
+- Build the concept notebook when the card declares `notebooks` (video 2): the BEFORE notebook ships
+  every teaching cell as a bare `# None` with a runnable setup; the AFTER notebook fills every `# None`
   with the real, runnable implementation, cell-for-cell identical to the BEFORE.
-- When the card's sub_folders includes `slides`, `/build-video` MUST delegate to
+- When the card's sub_folders includes `slides` (videos 1 and 2), `/build-video` MUST delegate to
   `/build-slides 6.5 K`: an OFFLINE Dometrain Reveal deck (vendored reveal + embedded diagram PNGs,
   NO CDN, NO live mermaid). Slides are `before/slides/` only - there is NEVER an `after/slides/`.
 - Build ONLY the card's sub_folders. Invent no sub-folder a video does not declare.
 - Clean runtime junk (no __pycache__, no .pytest_cache, no .ipynb_checkpoints tracked).
 
 ### Step 2: COMMIT video K
-Commit on `module_6_5` with message `build(m6.5 K): <slug>`. The commit is the durable checkpoint;
-git is the source of truth, not any agent return value.
+Commit on `wf/module_6_5` with message `build(m6.5 K): <slug>` (for example
+`build(m6.5 1): why-auditability` and `build(m6.5 2): wire-langfuse`). The commit is the durable
+checkpoint; git is the source of truth, not any agent return value.
 
 ### Step 3: AUDIT video K AGAINST ITS CARD
 Two checks, deterministic first:
 - DRIFT GATE (deterministic): run `slice_gate.py` with the DoD declared files/symbols for video K:
   `PY GATE wf/module_6_5 6_5 K prevK --course-dir wf/module_6_5 --venv PY --declared-files "<files>"
-  --declared-symbols "<symbols>"`. PASS = exit 0 AND the printed `problems` array is empty. Soft notes
-  (the slides-only genesis-continuity note, the no-per-video-snapshot checkpoint note, the
-  declared-set note for the slides-only video) are NOT failures. Note the module token is `6_5` (the
-  gate builds the path `module_6_5/video_K/...`).
+  --declared-symbols "<symbols>"` (video 2 adds `--last`). PASS = exit 0 AND the printed `problems`
+  array is empty. Soft notes (the slides-only genesis-continuity note, the no-per-video-snapshot
+  checkpoint note, the declared-set note for the slides-only video 1) are NOT failures. Note the module
+  token is `6_5` (the gate builds the path `module_6_5/video_K/...`).
 - TEACHING-LAYER CHECK (vs the card + DoD V-rows): only the card's declared sub_folders built; the
-  notebook (if any) is bare `# None` in before and filled in after with cell-for-cell parity; slides
+  notebook (video 2) is bare `# None` in before and filled in after with cell-for-cell parity; slides
   present and offline when declared; AI-tells clean (no em or en dash, no Unicode multiply, no bare
   --- in prose). Reported as drift_pass + codex_pass.
 
@@ -116,15 +119,16 @@ Two checks, deterministic first:
   history up to the last good video is clean and committed; fix the video, then resume from git.
 
 ### Step 5: finish
-Repeat through the LAST video (video 2). When every video passed, run one module-level audit plus the
-DoD-increment reconcile (the finished after/app of video 2 equals the finished Module 6.5 reference
-app), then FINISH.
+Repeat through the LAST video (video 2, audited with --last). When every video passed, run one
+module-level audit plus the DoD-increment reconcile (the finished after/app of video 2 equals the
+finished Module 6.5 reference app), then FINISH.
 
 ## The continuity rule
 
 - `before/app[K]` == `after/app[K-1]`, byte-for-byte (excluding runtime artifacts).
 - Slides-only videos (video 1) have no app and break no chain; the app chain begins at video 2, whose
-  before/app is the inherited finished Module 6 app (genesis for this module's loop).
+  before/app is the inherited finished Module 6 app (genesis for this module's loop), and ends at the
+  same video 2 (the only app video of this two-video module).
 - The build is SEQUENTIAL within the module: each before/app is carried forward, never re-sliced or
   guessed. This is exactly why the module cannot be a per-video parallel swarm.
 - Parallelism is only BETWEEN modules (each module in its own `wf/module_<N>` worktree, disjoint
@@ -132,7 +136,7 @@ app), then FINISH.
 
 ## Resume rule
 
-The last `build(m6.5 K)` commit on `module_6_5` is the resume point. Never rebuild a committed video;
-pick up from the next video after the last good commit. Because git is the durable checkpoint, a
-skipped agent return or a compaction mid-run does not lose work: re-read the commit log, find the
+The last `build(m6.5 K)` commit on `wf/module_6_5` is the resume point. Never rebuild a committed
+video; pick up from the next video after the last good commit. Because git is the durable checkpoint,
+a skipped agent return or a compaction mid-run does not lose work: re-read the commit log, find the
 last `build(m6.5 K)`, and continue from K+1.

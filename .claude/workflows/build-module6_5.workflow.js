@@ -94,7 +94,7 @@ only - there is NEVER an after/slides.` : ''
 
   return `You are the BUILD step for ONE MedAssist course video in a SEQUENTIAL build that runs in ITS
 OWN worktree (module-level parallelism). Module 6.5, video ${v.v} (slug: ${v.slug}).
-WORK ONLY inside ${WT} on branch module_6_5. Use git -C ${WT} for git. Absolute paths under ${WT}.
+WORK ONLY inside ${WT} on branch wf/module_6_5. Use git -C ${WT} for git. Absolute paths under ${WT}.
 SAFETY: create + edit this video's files only; commit; never delete outside module_6_5/${dir}; no push/merge.
 
 GROUNDING INPUTS (read first, all under ${WT}):
@@ -113,7 +113,7 @@ RULES: plain ASCII, zero AI-tells (no em or en dash, no Unicode multiply, no bar
 for import smoke; NO live API calls. Never commit __pycache__:
   find ${WT}/module_6_5/${dir} -name __pycache__ -type d -exec rm -rf {} + 2>/dev/null
 
-COMMIT on module_6_5 (the durable checkpoint):
+COMMIT on wf/module_6_5 (the durable checkpoint):
   find ${WT}/module_6_5/${dir} -name __pycache__ -type d -exec rm -rf {} + 2>/dev/null
   git -C ${WT} add module_6_5/${dir} plans/module6_5/video_${v.v}/diagrams 2>/dev/null
   git -C ${WT} commit -m "build(m6.5 ${v.v}): ${v.slug}"
@@ -133,7 +133,7 @@ function auditPrompt(v) {
     : '--declared-files "" --declared-symbols ""'
 
   return `You are the AUDIT step (audit video AGAINST ITS CARD) for Module 6.5 video ${v.v} (${v.slug}),
-built in ${WT} on branch module_6_5. Judge the COMMITTED tree, do not fix. Two checks, deterministic first.
+built in ${WT} on branch wf/module_6_5. Judge the COMMITTED tree, do not fix. Two checks, deterministic first.
 
 DRIFT GATE (deterministic - run slice_gate.py, report exactly what it prints; the module token is 6_5):
   ${PY} ${GATE} ${WT} 6_5 ${v.v} ${v.prev} --course-dir ${WT} --venv ${PY} ${declared}${lastFlag}
