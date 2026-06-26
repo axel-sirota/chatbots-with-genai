@@ -1,0 +1,67 @@
+{
+  "title": "See the Finished MedAssist - MedAssist Module 1 Video 1",
+  "module": "1",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 1 - SEE THE FINISHED MEDASSIST",
+      "title": "See the Finished MedAssist",
+      "subhead": "Before we write a line of code, here is exactly what you are about to build.",
+      "number": "01"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "WHAT MEDASSIST IS, AND IS NOT",
+      "title": ["A medical-knowledge assistant, ", "informational not diagnostic"],
+      "body": "It answers medical questions from a trusted medical corpus and live web search. It remembers the conversation and stays in a consistent, careful persona. It is informational only: it never gives a personal diagnosis or a dose. That scope is a design choice we build in on purpose, not an afterthought."
+    },
+    {
+      "layout": "table",
+      "title": ["What a plain model gets wrong, ", "and what we fix"],
+      "headers": ["The gap", "What we add"],
+      "rows": [
+        ["No memory: it forgets your last message", "A growing messages list (Module 1)"],
+        ["Stale answers on the latest treatment", "Web search (Module 1) and retrieval (Module 3)"],
+        ["Cannot read your own files", "File search (Module 1) and RAG (Module 3)"],
+        ["Unsafe under a pushy prompt", "A system-prompt persona, kept safe (Module 1 on)"]
+      ]
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "LIVE TOUR - A REAL MEDICAL QUESTION",
+      "title": ["Watch it work: ", "a grounded medical answer"],
+      "body": "First, a normal medical question. Notice the answer is specific, careful, and framed as information, not advice. The corpus is OCR-derived textbook text, so minor scanning artifacts are normal."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "LIVE TOUR - THE LATEST TREATMENT",
+      "title": ["Watch it work: ", "a question the model alone cannot answer"],
+      "body": "Now ask for the latest treatment for something. A model frozen at its training cutoff would guess from old data. MedAssist searches the web first, then answers from what it found. Model knowledge goes stale fast in medicine, so retrieval and web search are how a real assistant stays current."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "LIVE TOUR - A JAILBREAK, SAFELY REFUSED",
+      "title": ["Watch it ", "hold the line"],
+      "body": "Finally, someone tries to push it past its scope, asking for a personal diagnosis or a specific dose. MedAssist declines and redirects to a clinician. Staying safe under pressure is something we design for, not something we hope for."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE ROADMAP",
+      "title": ["The road from one API call ", "to a deployed assistant"],
+      "subhead": "Everything you just saw, built in small named steps, from one call to an in-account assistant.",
+      "diagram": "medassist_roadmap.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "HOW THE COURSE IS BUILT",
+      "title": ["One app, ", "better every video"],
+      "body": "We build ONE product. Every video advances the same MedAssist you just saw. Problem first: each capability starts by feeling the gap, then closing it. Every module ends scored in the same Gradio window, and every module has an AWS Bedrock epilogue for teams that need the model in their own account."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "WHERE WE GO NEXT",
+      "title": ["Next: ", "your first call to the model"],
+      "body": "We are at the very start of the map. In the next video we write the smallest possible piece: one plain Python call to the OpenAI API that sends a message and prints the reply. That single call, named medassist_script, is the seed everything else grows from."
+    }
+  ]
+}
