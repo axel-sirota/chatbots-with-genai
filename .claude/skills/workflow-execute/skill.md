@@ -72,8 +72,9 @@ After ALL videos pass:
 ->  one CODEX AUDIT of the whole merged module  ->  done
 ```
 
-This whole loop is driven by ONE gigantic workflow (a sequential for-loop over the videos), e.g.
-`.claude/workflows/m2-build-sequential.js`.
+This whole loop is driven in the FOREGROUND by `/build-module <N>` (this session is the orchestrator;
+a sequential for-loop over the videos, build -> commit -> two-gate review -> next). It is NOT a
+background `Workflow` script - see "Running the build" below for why that path is deprecated.
 
 Two audit points: (1) per-video self-verify, gating each branch before it merges; (2) module-level
 codex audit + a final verify sweep, reviewing the combined whole.
@@ -268,12 +269,26 @@ No worktrees to remove - the sequential build runs in one working tree on the fe
 is just: confirm the final DoD-increment reconcile (Step 4 item 4) passed, then leave the feature
 branch for the user to review and push. Do not merge to main or push (the user does that).
 
-## Running the build via the named workflow (required)
-Drive the module build with ONE gigantic SEQUENTIAL workflow (a for-loop over the videos, build ->
-review -> next; NOT a parallel swarm), e.g. `.claude/workflows/m2-build-sequential.js`. Pass the
-module/plan as needed. Never background standalone build agents - the 600s watchdog kills them; the
-Workflow engine path avoids it and is resumable. Sequential means the workflow awaits each video's
-build+review before starting the next, so the carry-forward (`before[K]` = `after[K-1]`) is exact.
+## Running the build: use /build-module (the background Workflow path is DEPRECATED)
+The canonical runner for the module build is now **`/build-module <N>`** - a FOREGROUND, resumable,
+git-commit-driven sequential loop that THIS session drives (build video N -> commit -> drift-gate ->
+codex audit -> next), in the pre-existing `wf/module_<N>` worktree laid down by `/workflow-plan`.
+
+DO NOT drive the build with a background `Workflow({schema})` JS script (the old
+`.claude/workflows/m*-build-sequential.js` / `build-module*-sequential.js` runners). That path is
+DEPRECATED and was the cause of every build failure: the per-video build subagent does all the work
+but COMPLETES WITHOUT CALLING StructuredOutput, and the Workflow engine treats that as fatal and
+ABORTS THE WHOLE RUN (`subagent completed without calling StructuredOutput`) - before any JS can read
+the commit from git. Background workflows also die at session boundaries and take no mid-run input.
+
+The reliability principle (validated): the durable record of progress is the GIT COMMIT per video on
+`wf/module_<N>`, never a subagent's return value. `/build-module` decides continue/stop from git
+state + the `slice_gate.py` JSON on disk, so a skipped structured-output call cannot break the chain,
+and any interruption resumes from the last committed video. The sequential carry-forward
+(`before[K]` = `after[K-1]`) is exact because each video is built and committed before the next
+starts. This skill's per-video pipeline (build -> two-gate review -> advance) is the SPEC that
+`/build-module` implements in the foreground; treat `/build-module` as the entry point and the
+sections above as the per-video contract it follows.
 
 ## Hard rules (course-specific)
 1. **No research/reference-app, no run.** Every video card must point to an existing, verified

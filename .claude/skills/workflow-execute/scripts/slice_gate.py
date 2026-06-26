@@ -90,7 +90,16 @@ def _py_symbols(path: str) -> set[str]:
 
 
 def check_continuity(before_app: str, prev_after_app: str) -> list[str]:
-    """before/app[K] must equal after/app[K-1] byte-for-byte (continuity invariant)."""
+    """before/app[K] must equal after/app[K-1] byte-for-byte (continuity invariant).
+
+    GENESIS case: when the previous video is slides-only (declares no app), it has no after/app to
+    carry forward. Then this video's before/app is the FIRST app in the module and continuity is
+    vacuously satisfied (there is nothing prior to match). Reported as a soft note, not a failure.
+    before/app content is still pinned by delta_scope + checkpoint.
+    """
+    if not os.path.isdir(prev_after_app):
+        return ["CONTINUITY: no prior after/app (slides-only predecessor); before/app is the genesis "
+                "app - nothing to carry forward, continuity vacuously holds."]
     return _trees_equal(before_app, prev_after_app)
 
 
@@ -181,23 +190,35 @@ def main() -> int:
     declared_symbols = set(s for s in opt.get("declared-symbols", "").split(",") if s)
 
     cont = check_continuity(before_app, prev_after_app) if prevK else []
+    # delta_scope runs whenever a declared set is given. The prev-after dir may be absent (GENESIS:
+    # slides-only predecessor) - then the comparison is against an empty prior tree (every file is a
+    # genuine add), which is exactly right for the first app video. _walk_files tolerates a missing
+    # dir (returns empty), so do not gate delta_scope on prev_after_app existing.
     scope = check_delta_scope(prev_after_app, after_app, declared_files, declared_symbols) \
-        if (declared_files or declared_symbols) and os.path.isdir(prev_after_app) else \
+        if (declared_files or declared_symbols) else \
         ["DELTA-SCOPE: declared file/symbol set not provided; pass --declared-files/--declared-symbols "
          "from the DoD video-K section for the scope check."]
     chk = check_checkpoint(after_app, opt.get("ref-snapshot", ""), "last" in flags,
                            declared_files, prev_after_app)
     tests = run_tests(after_app, venv) if os.path.isdir(after_app) else ["TESTS: no after/app dir"]
 
-    problems = [p for p in (cont + scope + chk + tests)
-                if not p.startswith("CHECKPOINT: no per-video") and not p.startswith("DELTA-SCOPE: declared")]
-    soft = [p for p in (chk + scope) if p.startswith("CHECKPOINT: no per-video") or p.startswith("DELTA-SCOPE: declared")]
+    # Soft notes (informational, NOT failures): missing per-video ref snapshot, missing declared set,
+    # and the GENESIS continuity note (slides-only predecessor has no after/app to carry forward).
+    def _is_soft(p: str) -> bool:
+        return (p.startswith("CHECKPOINT: no per-video")
+                or p.startswith("DELTA-SCOPE: declared")
+                or p.startswith("CONTINUITY: no prior after/app"))
+
+    problems = [p for p in (cont + scope + chk + tests) if not _is_soft(p)]
+    soft = [p for p in (cont + chk + scope) if _is_soft(p)]
+
+    genesis_continuity = any(p.startswith("CONTINUITY: no prior after/app") for p in cont)
 
     result = {
         "video": K,
         "checkpoint_ok": not any(p.startswith("CHECKPOINT:") and "no per-video" not in p for p in chk),
         "delta_scope_ok": not any(p.startswith(("LEAKAGE", "OMISSION")) for p in scope),
-        "continuity_ok": not cont,
+        "continuity_ok": genesis_continuity or not cont,
         "tests_ok": not tests,
         "problems": problems,
         "soft_notes": soft,

@@ -1,6 +1,6 @@
 ---
 name: workflow-plan
-description: PLAN one course MODULE as a parallelizable swarm of video builds. For the given module, runs /run-research-video (+ /verify-research) for EVERY video, then emits one task card + one transition prompt per video into a plans/module_<N>/ directory that /workflow-execute consumes. Research is a HARD precondition for execution - this skill is the only thing that produces the cards the runner requires. Videos write to isolated files (module_<N>/video_<K>/before/, module_<N>/video_<K>/after/, plans/module<N>/video_<K>/diagrams/) so they fan out fully parallel with no merge conflicts. Two human gates: confirm the video list, then approve the cards. Usage: /workflow-plan <module-number-or-slug>
+description: PLAN one course MODULE for the SEQUENTIAL build. For the given module, runs /run-research-video (+ /verify-research) for EVERY video, emits one task card + one transition prompt per video into plans/module_<N>/, AND lays down the per-module git worktree wf/module_<N> (off main, venv/.env symlinked) as its end state. Research is a HARD precondition; this skill is the only thing that produces the cards /build-module requires. Videos own disjoint files but build SEQUENTIALLY (before/app[K] == after/app[K-1] byte-for-byte forbids per-video parallelism); parallelism is BETWEEN modules (separate /build-module invocations, disjoint worktrees). Two human gates: confirm the video list, then approve the cards. Usage: /workflow-plan <module-number-or-slug>
 argument-hint: "<module-number-or-slug>"
 disable-model-invocation: false
 user-invocable: true
@@ -8,8 +8,10 @@ user-invocable: true
 
 # workflow-plan (course module planner)
 
-The PLANNER half. Turns ONE course MODULE into a wave/swarm plan that `/workflow-execute` runs as a
-parallel fleet of video builds. One workflow per module.
+The PLANNER half. Turns ONE course MODULE into the per-video cards + a per-module worktree that
+`/build-module` builds SEQUENTIALLY (one video at a time, commit-per-video). One module per plan dir;
+parallelism is BETWEEN modules (separate `/build-module` invocations on disjoint worktrees), never
+between videos of the same module.
 
 ## Where this sits in the module pipeline
 
@@ -55,7 +57,7 @@ For the named module:
 4. Emit `plans/module_<N>/INDEX.md` summarizing the swarm.
    **[HUMAN GATE 2]** the user approves the cards before hand-off to the runner.
 
-## Why there are no DDL / conflict mechanics here
+## Why there are no DDL / conflict mechanics here (and why videos are SEQUENTIAL, not parallel)
 
 In a software epic the planner must detect schema collisions because parallel tasks touch shared
 files. In THIS course every video owns disjoint files:
@@ -66,13 +68,22 @@ module_<N>/video_<K>/after/
 plans/module<N>/video_<K>/diagrams/
 ```
 
-No two videos write the same path, so the combine step is a trivial union and `overlaps` is `{}`
-(a non-empty `overlaps` means the disjoint-files invariant was violated). Videos are therefore a
-FULLY PARALLEL fan-out (one wave). The only ordering constraint is conceptual continuity (Beat 4 of
-video K references video K-1's app artifact by exact name, and `before/app` of video K equals
-`after/app` of video K-1 byte-for-byte) - and that is satisfied at RESEARCH time (each video's plan
-records the app artifact it carries in and out), NOT at build time, so the builds can still run in
-parallel from the same base.
+No two videos write the same path, so `overlaps` is `{}` (a non-empty `overlaps` means the
+disjoint-files invariant was violated) - the cards stay collision-free.
+
+BUT disjoint files do NOT make the videos parallel. The build is SEQUENTIAL within a module because
+`before/app[K]` must equal `after/app[K-1]` BYTE-FOR-BYTE: video K's before/app is COPIED from the
+just-built video K-1 after/app, so video K cannot start until K-1 is built. A parallel agent would
+have to GUESS the intermediate app state, and independent guesses drift (we proved this). So:
+- WITHIN a module: videos build SEQUENTIALLY (v1 -> v2 -> ... -> epilogue), in ONE worktree
+  `wf/module_<N>`, commit-per-video. The continuity chain is satisfied by construction at BUILD time
+  (each video literally consumes the prior video's output), not merely recorded at research time.
+- BETWEEN modules: PARALLEL. Each module has its OWN disjoint worktree `wf/module_<N>`, so separate
+  `/build-module K` invocations run concurrently with no shared state. That is the only parallelism.
+
+The `app_artifact_in`/`app_artifact_out` recorded on each card is the continuity contract the build
+and the deterministic drift gate (`slice_gate.py`) enforce per video; `overlaps: {}` only guarantees
+the cards are file-disjoint, never that videos may build in parallel.
 
 ## The output contract - `plans/module_<N>/`
 
@@ -184,16 +195,36 @@ agent needs to work in its own worktree with no other context:
 
 ### Step 5 - Emit INDEX.md  [HUMAN GATE 2]
 Write `plans/module_<N>/INDEX.md`: the module title, the video list with each card + transition path,
-a note that all videos are one parallel wave (disjoint files, `overlaps: {}`), the app-artifact
-continuity chain across videos (and the `before/app` == prior `after/app` invariant), and the run
-command (`/workflow-execute plans/module_<N>`). Show it. The user approves the cards before hand-off.
+the app-artifact continuity chain across videos (and the `before/app` == prior `after/app`
+invariant), a note that videos are built SEQUENTIALLY inside the module (the continuity chain forbids
+per-video parallelism; parallelism is BETWEEN modules only), and the run command
+(`/build-module <N>`). Show it. The user approves the cards before hand-off.
 `plans/module<N>/INDEX.md` is owned and updated by the module orchestrators.
 
-## Hand-off to the runner
-When `plans/module_<N>/` is ratified AND every video's `/verify-research` passed:
-`/workflow-execute plans/module_<N>`. The runner reads the cards (research_plan, build_command,
-files_owned, app_artifact_in, sub_folders) - it does NOT re-derive them and it does NOT re-run
-research.
+### Step 6 - Lay down the per-module WORKTREE (the end state)  [after Gate 2 approval]
+This skill's END STATE is: the cards/transitions/INDEX on disk AND one git worktree per module
+already created. `/build-module` NEVER creates worktrees - it ENTERS this pre-existing one. After the
+cards are approved, create the module-scoped worktree off `main`:
+```bash
+bash .claude/skills/workflow-execute/scripts/worktree.sh up module_<N>
+```
+This creates `wf/module_<N>` (branch `wf/module_<N>`, off a concrete `main` sha), symlinks the venv
+(`~/.venv/ai-global`) and keys (`~/.claude/.env`), leaves the tracked `assets/` (no nesting), and
+git-excludes the symlinks. It is idempotent (re-running re-ensures the symlinks). The cards live on
+`main` and are visible inside the worktree's checkout. Confirm `git worktree list` shows
+`wf/module_<N>` at the `main` sha, clean. ONE worktree per module is what makes the build phase
+parallel-across-modules: each `/build-module K` enters its own disjoint `wf/module_K`.
+
+## Hand-off to the builder
+When `plans/module_<N>/` is ratified, every video's `/verify-research` passed, AND `wf/module_<N>`
+exists: hand off to `/build-module <N>` (the foreground, resumable, git-commit-driven sequential
+builder). It enters `wf/module_<N>`, reads the cards (research_plan, build_command, files_owned,
+app_artifact_in, sub_folders) - it does NOT re-derive them and does NOT re-run research - and builds
+the videos sequentially (build -> commit -> drift-gate -> codex audit -> next), resumable from the
+last committed video. To build several modules at once, run `/build-module K` and `/build-module K+1`
+as separate invocations (each in its own worktree) - that is the only parallelism. The legacy
+`/workflow-execute` runner is superseded by `/build-module` for the build; see its skill for the
+historical sequential-runner notes.
 
 ### load_wave.py - the .plan the runner consumes
 `load_wave.py --json` emits exactly `{ "plan": <PLAN>, "problems": [<str>...] }`. A non-empty
@@ -234,10 +265,13 @@ byte-for-byte, and video K `app_artifact_in` == video K-1 `app_artifact_out`.
    no card -> the runner refuses the video.
 4. **One card + one transition per video.** The transition is self-contained (a swarm agent gets
    only its worktree + its transition).
-5. **Videos are disjoint and parallel.** Each video owns `module_<N>/video_<K>/before/`,
-   `module_<N>/video_<K>/after/`, and `plans/module<N>/video_<K>/diagrams/` and nothing else. Do not
-   invent cross-video file dependencies; continuity is encoded in the plans (app_artifact in/out),
-   satisfied at research time, so builds run in parallel. `overlaps` is `{}` always.
+5. **Videos are disjoint (files) but SEQUENTIAL (build).** Each video owns
+   `module_<N>/video_<K>/before/`, `module_<N>/video_<K>/after/`, and
+   `plans/module<N>/video_<K>/diagrams/` and nothing else (`overlaps` is `{}` always). But the videos
+   build SEQUENTIALLY: `before/app[K]` is copied byte-for-byte from `after/app[K-1]`, so video K
+   cannot build until K-1 is done. Continuity is enforced at BUILD time (each video consumes the
+   prior's output), not just recorded at research time. Parallelism is BETWEEN modules only (separate
+   `/build-module` invocations on disjoint `wf/module_<N>` worktrees).
 6. **One workflow per module.** Do not mix videos from different modules in one plan dir.
 7. **The epilogue is ONE video per module** (`module_<N>/epilogue/` with before/ on OpenAI and
    after/ on Bedrock). If the module has an epilogue, it gets its own card + transition like any
