@@ -1,0 +1,15 @@
+id: m6-v9
+title: "Video 9: Observability Across Two Agents"
+type: video
+module: 6
+video: 9
+slug: observability-two-agents
+research_plan: plans/module6/video_9.md
+build_command: "/build-video 9"
+files_owned:
+  - module_6/video_9/before/
+  - module_6/video_9/after/
+  - plans/module6/video_9/diagrams/
+app_artifact_in: [Span, trace, request_trace, get_trace_tree, reset_traces, get_traces, _STACK, _ROOTS, delegate_to_researcher, research, guarded_research]
+app_artifact_out: [Span, trace, request_trace, get_trace_tree, reset_traces, get_traces, _STACK, _ROOTS, delegate_to_researcher, research, guarded_research, delegate_span, researcher_span, find_span]
+sub_folders: [app, notebooks, slides]

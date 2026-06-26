@@ -1,0 +1,15 @@
+id: m7-v1
+title: "Video 1: What a Hugging Face Space Is"
+type: video
+module: 7
+video: 1
+slug: what-a-space-is
+research_plan: plans/module7/video_1.md
+build_command: "/build-video 1"
+files_owned:
+  - module_7/video_1/before/
+  - module_7/video_1/after/
+  - plans/module7/video_1/diagrams/
+app_artifact_in: [build_medassist, build_researcher, research, build_agent, trace, audit_handler, respond, demo, main, get_settings]
+app_artifact_out: [build_medassist, build_researcher, research, build_agent, trace, audit_handler, respond, demo, main, get_settings]
+sub_folders: [slides]

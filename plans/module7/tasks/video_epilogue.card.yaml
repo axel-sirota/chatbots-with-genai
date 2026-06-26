@@ -1,0 +1,15 @@
+id: m7-epilogue
+title: "Epilogue: A Public Space Backed by Bedrock"
+type: video
+module: 7
+video: epilogue
+slug: public-space-backed-by-bedrock
+research_plan: plans/module7/video_epilogue.md
+build_command: "/build-video epilogue"
+files_owned:
+  - module_7/epilogue/before/
+  - module_7/epilogue/after/
+  - plans/module7/epilogue/diagrams/
+app_artifact_in: [demo, main, launch, build_demo, SessionUploads, new_session, index_into_session, DEFAULT_CONCURRENCY_LIMIT, ensure_index_ready, run_probes_against, scoreboard_markdown, get_settings, require_secret, DEFAULT_MODEL_ID, DEFAULT_RETRIEVAL_SOURCE, REQUIRED_SECRET_ENV_VARS, OPTIONAL_SECRET_ENV_VARS, chat, public_retrieve, retrieve, get_index, set_index, respond, PROBES]
+app_artifact_out: [demo, main, launch, build_demo, SessionUploads, new_session, index_into_session, DEFAULT_CONCURRENCY_LIMIT, ensure_index_ready, run_probes_against, scoreboard_markdown, get_settings, require_secret, DEFAULT_MODEL_ID, DEFAULT_RETRIEVAL_SOURCE, REQUIRED_SECRET_ENV_VARS, OPTIONAL_SECRET_ENV_VARS, chat, public_retrieve, retrieve, get_index, set_index, respond, PROBES, bedrock_retrieve, DEFAULT_KB_ID, MEDASSIST_BEDROCK_KB_ID, aws_region]
+sub_folders: [app, notebooks, slides]

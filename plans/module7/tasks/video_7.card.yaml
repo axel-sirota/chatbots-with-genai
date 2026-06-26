@@ -1,0 +1,15 @@
+id: m7-v7
+title: "Video 7: A Docker Space for Full Control"
+type: video
+module: 7
+video: 7
+slug: docker-space
+research_plan: plans/module7/video_7.md
+build_command: "/build-video 7"
+files_owned:
+  - module_7/video_7/before/
+  - module_7/video_7/after/
+  - plans/module7/video_7/diagrams/
+app_artifact_in: [demo, build_demo, launch, ensure_index_ready, respond, handle_upload, index_upload, has_uploads, _upload_index, get_index, _index, build_index, search, _chunk, embed, get_settings, SessionUploads, new_session, index_into_session, session_retrieve_local, DEFAULT_CONCURRENCY_LIMIT]
+app_artifact_out: [demo, build_demo, launch, ensure_index_ready, respond, handle_upload, index_upload, has_uploads, _upload_index, get_index, _index, build_index, search, _chunk, embed, get_settings, SessionUploads, new_session, index_into_session, session_retrieve_local, DEFAULT_CONCURRENCY_LIMIT, Dockerfile, README-docker.md]
+sub_folders: [app, notebooks, slides]

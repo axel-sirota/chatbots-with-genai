@@ -1,0 +1,15 @@
+id: m5-v5
+title: "Video 5: Check the Summarizer on Its Own"
+type: video
+module: 5
+video: 5
+slug: check-summarizer
+research_plan: plans/module5/video_5.md
+build_command: "/build-video 5"
+files_owned:
+  - module_5/video_5/before/
+  - module_5/video_5/after/
+  - plans/module5/video_5/diagrams/
+app_artifact_in: [train_summarizer, SummarizerTrainConfig, load_summ_data, SUMM_PREFIX, build_medassist, config]
+app_artifact_out: [summarize, load_summarizer]
+sub_folders: [app, notebooks, slides]

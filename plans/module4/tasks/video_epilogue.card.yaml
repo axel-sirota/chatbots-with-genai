@@ -1,0 +1,15 @@
+id: m4-epilogue
+title: "Epilogue: The Whole MedAssist on Bedrock"
+type: video
+module: 4
+video: epilogue
+slug: bedrock-whole
+research_plan: plans/module4/video_epilogue.md
+build_command: "/build-video epilogue"
+files_owned:
+  - module_4/epilogue/before/
+  - module_4/epilogue/after/
+  - plans/module4/epilogue/diagrams/
+app_artifact_in: [build_medassist, run_medassist, default_tools, remote_retrieve, build_agent, run_agent, _model_string, DEFAULT_TOOLS, SYSTEM_PROMPT, grounding_policy, route_source, dispatch_retrieval, budget_guard, BudgetReport, safe_to_remember, check_input, check_output, request_trace, reset_traces, get_trace_tree, public_retrieve, retrieve, get_settings, DEFAULT_MODEL_ID, DEFAULT_RETRIEVAL_SOURCE, score_probes, PROBES, respond]
+app_artifact_out: [build_medassist, run_medassist, default_tools, remote_retrieve, build_agent, run_agent, _model_string, DEFAULT_TOOLS, SYSTEM_PROMPT, grounding_policy, route_source, dispatch_retrieval, budget_guard, BudgetReport, safe_to_remember, check_input, check_output, request_trace, reset_traces, get_trace_tree, public_retrieve, retrieve, get_settings, DEFAULT_MODEL_ID, DEFAULT_RETRIEVAL_SOURCE, score_probes, PROBES, respond, bedrock_retrieve, DEFAULT_KB_ID]
+sub_folders: [app, notebooks, slides]

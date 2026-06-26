@@ -1,0 +1,15 @@
+id: m8-v5
+title: "Video 5: Define the Network and the ECS Cluster"
+type: video
+module: 8
+video: 5
+slug: network-and-cluster
+research_plan: plans/module8/video_5.md
+build_command: "/build-video 5"
+files_owned:
+  - module_8/video_5/before/
+  - module_8/video_5/after/
+  - plans/module8/video_5/diagrams/
+app_artifact_in: [Dockerfile, .dockerignore, health_status, mount_health, HEALTH_PATH, requirements.txt, build_medassist, build_researcher, research, build_agent, trace, respond, config, build_and_push.sh, provider.tf, backend.tf, variables.tf]
+app_artifact_out: [Dockerfile, .dockerignore, health_status, mount_health, HEALTH_PATH, requirements.txt, build_medassist, build_researcher, research, build_agent, trace, respond, config, build_and_push.sh, provider.tf, backend.tf, variables.tf, vpc.tf, ecs_cluster.tf]
+sub_folders: [app, notebooks, slides]

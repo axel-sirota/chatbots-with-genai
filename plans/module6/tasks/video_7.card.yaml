@@ -1,0 +1,15 @@
+id: m6-v7
+title: "Video 7: Passing Context and Returning a Structured Brief"
+type: video
+module: 6
+video: 7
+slug: typed-handoff
+research_plan: plans/module6/video_7.md
+build_command: "/build-video 7"
+files_owned:
+  - module_6/video_7/before/
+  - module_6/video_7/after/
+  - plans/module6/video_7/diagrams/
+app_artifact_in: [should_delegate, delegate_to_researcher, research, ResearchRequest, ResearchBrief, Citation]
+app_artifact_out: [delegate_to_researcher, _format_brief]
+sub_folders: [app, notebooks, slides]

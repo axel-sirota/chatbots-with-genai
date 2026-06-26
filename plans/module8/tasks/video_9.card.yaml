@@ -1,0 +1,15 @@
+id: m8-v9
+title: "Video 9: Monitoring with Grafana and the Stack"
+type: video
+module: 8
+video: 9
+slug: grafana-monitoring
+research_plan: plans/module8/video_9.md
+build_command: "/build-video 9"
+files_owned:
+  - module_8/video_9/before/
+  - module_8/video_9/after/
+  - plans/module8/video_9/diagrams/
+app_artifact_in: [aws_lb.app, aws_lb_target_group.app, aws_lb_listener.http, aws_ecs_cluster.main, aws_ecs_service.app, aws_ecs_task_definition.app, var.project_name, var.log_retention_days, alb_dns_name, build_medassist, build_researcher, research, build_agent, request_trace, trace, get_trace_tree, respond]
+app_artifact_out: [aws_cloudwatch_log_group.app, aws_cloudwatch_metric_alarm.high_error_rate, aws_cloudwatch_metric_alarm.high_latency, aws_grafana_workspace.main, aws_iam_role.grafana, aws_iam_role_policy.grafana_cloudwatch]
+sub_folders: [app, notebooks, slides]

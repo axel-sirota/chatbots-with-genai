@@ -1,0 +1,15 @@
+id: m5-v1
+title: "Video 1: Fine-Tuning and PEFT"
+type: video
+module: 5
+video: 1
+slug: finetuning-peft
+research_plan: plans/module5/video_1.md
+build_command: "/build-video 1"
+files_owned:
+  - module_5/video_1/before/
+  - module_5/video_1/after/
+  - plans/module5/video_1/diagrams/
+app_artifact_in: [build_medassist, run_medassist, default_tools, specialists, tool_spec, route_source, run_eval, budget_guard, BudgetConfig, chat, get_settings, respond]
+app_artifact_out: [build_medassist, run_medassist, default_tools, specialists, tool_spec, route_source, run_eval, budget_guard, BudgetConfig, chat, get_settings, respond]
+sub_folders: [slides]

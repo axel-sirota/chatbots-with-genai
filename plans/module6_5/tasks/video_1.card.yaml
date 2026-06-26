@@ -1,0 +1,15 @@
+id: m6_5-v1
+title: "Video 1: Why Auditability, Not Just Debugging"
+type: video
+module: 6.5
+video: 1
+slug: why-auditability
+research_plan: plans/module6_5/video_1.md
+build_command: "/build-video 1"
+files_owned:
+  - module_6_5/video_1/before/
+  - module_6_5/video_1/after/
+  - plans/module6_5/video_1/diagrams/
+app_artifact_in: [build_chatbot, answer, delegate_to_researcher, delegate_to_researcher_tool, delegate_to_researcher_spec, build_researcher, research, build_medassist, respond, trace, request_trace, delegate_span, researcher_span, get_trace_tree, get_traces, reset_traces, Span]
+app_artifact_out: [build_chatbot, answer, delegate_to_researcher, delegate_to_researcher_tool, delegate_to_researcher_spec, build_researcher, research, build_medassist, respond, trace, request_trace, delegate_span, researcher_span, get_trace_tree, get_traces, reset_traces, Span]
+sub_folders: [slides]

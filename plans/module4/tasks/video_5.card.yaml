@@ -1,0 +1,15 @@
+id: m4-v5
+title: "Video 5: One Coherent System Prompt"
+type: video
+module: 4
+video: 5
+slug: coherent-system-prompt
+research_plan: plans/module4/video_5.md
+build_command: "/build-video 5"
+files_owned:
+  - module_4/video_5/before/
+  - module_4/video_5/after/
+  - plans/module4/video_5/diagrams/
+app_artifact_in: [medassist.agent.medassist.build_medassist, medassist.agent.medassist.default_tools, medassist.tools.agent_tools, medassist.memory.conversation.SYSTEM_PROMPT]
+app_artifact_out: [medassist.agent.system_prompt.PERSONA, medassist.agent.system_prompt.SCOPE, medassist.agent.system_prompt.TOOL_POLICY, medassist.agent.system_prompt.REFUSALS, medassist.agent.system_prompt.SYSTEM_PROMPT, medassist.agent.medassist.build_medassist]
+sub_folders: [app, notebooks, slides]

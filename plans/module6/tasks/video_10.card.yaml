@@ -1,0 +1,15 @@
+id: m6-v10
+title: "Video 10: Run the Two-Agent MedAssist in Gradio, Scored"
+type: video
+module: 6
+video: 10
+slug: two-agent-scored
+research_plan: plans/module6/video_10.md
+build_command: "/build-video 10"
+files_owned:
+  - module_6/video_10/before/
+  - module_6/video_10/after/
+  - plans/module6/video_10/diagrams/
+app_artifact_in: [Span, trace, request_trace, get_trace_tree, reset_traces, get_traces, _STACK, _ROOTS, delegate_to_researcher, research, guarded_research, delegate_span, researcher_span, find_span]
+app_artifact_out: [Span, trace, request_trace, get_trace_tree, reset_traces, get_traces, _STACK, _ROOTS, delegate_to_researcher, research, guarded_research, delegate_span, researcher_span, find_span, TWO_AGENT_PROBES, score_two_agent, TwoAgentRow, run_two_agent_scorecard]
+sub_folders: [app, notebooks, slides]

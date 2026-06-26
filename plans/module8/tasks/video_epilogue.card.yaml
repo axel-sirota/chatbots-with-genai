@@ -1,0 +1,15 @@
+id: m8-epilogue
+title: "Epilogue: The HIPAA-Ready MedAssist (E1/E2/E3)"
+type: video
+module: 8
+video: epilogue
+slug: hipaa_ready_medassist
+research_plan: plans/module8/video_epilogue.md
+build_command: "/build-video epilogue"
+files_owned:
+  - module_8/epilogue/before/
+  - module_8/epilogue/after/
+  - plans/module8/epilogue/diagrams/
+app_artifact_in: [chat, chat_with_tools, public_retrieve, retrieve, get_index, set_index, _model_string, build_agent, run_agent, classify, load_classifier, audit_handler, audit_context, get_settings, Settings, DEFAULT_MODEL_ID, DEFAULT_RETRIEVAL_SOURCE, respond, terraform/alb.tf, terraform/secrets.tf, terraform/iam.tf, terraform/monitoring.tf, terraform/backend.tf]
+app_artifact_out: [chat, chat_with_tools, public_retrieve, retrieve, get_index, set_index, _model_string, build_agent, run_agent, classify, load_classifier, audit_handler, audit_context, get_settings, Settings, DEFAULT_MODEL_ID, DEFAULT_RETRIEVAL_SOURCE, respond, bedrock_retrieve, classify_remote, bedrock_kb_id, classifier_endpoint, aws_region, terraform/alb.tf, terraform/secrets.tf, terraform/iam.tf, terraform/monitoring.tf, terraform/backend.tf, terraform/kms.tf, terraform/cloudtrail.tf, terraform/HIPAA_CHECKLIST.md]
+sub_folders: [app, notebooks, slides]

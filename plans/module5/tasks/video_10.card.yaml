@@ -1,0 +1,15 @@
+id: m5-v10
+title: "Video 10: When to Delegate and to Which Specialist"
+type: video
+module: 5
+video: 10
+slug: delegation-policy
+research_plan: plans/module5/video_10.md
+build_command: "/build-video 10"
+files_owned:
+  - module_5/video_10/before/
+  - module_5/video_10/after/
+  - plans/module5/video_10/diagrams/
+app_artifact_in: [build_medassist, run_medassist, specialist_tools, summarize, classify, route_source, LABELS, chat, run_eval, get_settings, respond]
+app_artifact_out: [delegation_policy, DelegationPlan, _is_trivial, _context_length, _SUMMARIZE_MIN_CHARS, _INLINE_CUES]
+sub_folders: [app, notebooks, slides]

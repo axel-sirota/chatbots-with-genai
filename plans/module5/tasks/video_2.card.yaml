@@ -1,0 +1,15 @@
+id: m5-v2
+title: "Video 2: When the Generalist Is the Wrong Tool"
+type: video
+module: 5
+video: 2
+slug: generalist-wrong-tool
+research_plan: plans/module5/video_2.md
+build_command: "/build-video 2"
+files_owned:
+  - module_5/video_2/before/
+  - module_5/video_2/after/
+  - plans/module5/video_2/diagrams/
+app_artifact_in: [medassist.agent.medassist.build_medassist, medassist.llm.client.chat, medassist.agent.budget, medassist.agent.routing.route_source, medassist.app.respond, config]
+app_artifact_out: [medassist.specialists, medassist.specialists.baseline.generalist_baseline, medassist.specialists.baseline.TaskResult]
+sub_folders: [app, notebooks, slides]

@@ -1,0 +1,15 @@
+id: m5-v7
+title: "Video 7: Fine-Tune the Classifier with LoRA"
+type: video
+module: 5
+video: 7
+slug: finetune-classifier
+research_plan: plans/module5/video_7.md
+build_command: "/build-video 7"
+files_owned:
+  - module_5/video_7/before/
+  - module_5/video_7/after/
+  - plans/module5/video_7/diagrams/
+app_artifact_in: [load_clf_data, LABELS]
+app_artifact_out: [train_classifier, ClassifierTrainConfig]
+sub_folders: [app, notebooks, slides]

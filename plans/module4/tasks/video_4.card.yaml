@@ -1,0 +1,15 @@
+id: m4-v4
+title: "Video 4: Fixing Tool Selection with Better Descriptions"
+type: video
+module: 4
+video: 4
+slug: tool-selection-descriptions
+research_plan: plans/module4/video_4.md
+build_command: "/build-video 4"
+files_owned:
+  - module_4/video_4/before/
+  - module_4/video_4/after/
+  - plans/module4/video_4/diagrams/
+app_artifact_in: [remote_retrieve, default_tools, build_medassist]
+app_artifact_out: [agent_tools, retrieve, remote_retrieve, retrieve_local, web_search, calculator, now, bmi, default_tools]
+sub_folders: [app, notebooks, slides]

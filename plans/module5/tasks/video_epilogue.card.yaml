@@ -1,0 +1,15 @@
+id: m5-epilogue
+title: "Epilogue: Serve the Specialists Inside AWS"
+type: video
+module: 5
+video: epilogue
+slug: specialists-aws
+research_plan: plans/module5/video_epilogue.md
+build_command: "/build-video epilogue"
+files_owned:
+  - module_5/epilogue/before/
+  - module_5/epilogue/after/
+  - plans/module5/epilogue/diagrams/
+app_artifact_in: [summarize, load_summarizer, classify, load_classifier, LABELS, train_summarizer, train_classifier, specialist_tools, build_medassist, run_medassist, default_tools, delegation_policy, route_source, compare_specialists, get_settings, DEFAULT_MODEL_ID, respond]
+app_artifact_out: [summarize, load_summarizer, classify, load_classifier, LABELS, train_summarizer, train_classifier, specialist_tools, build_medassist, run_medassist, default_tools, delegation_policy, route_source, compare_specialists, get_settings, DEFAULT_MODEL_ID, respond, merge_summarizer_for_bedrock, import_summarizer_to_bedrock, bedrock_summarize, deploy_classifier_to_sagemaker, sagemaker_classify, serving_backend, DEFAULT_SPECIALIST_BACKEND, MEDASSIST_SPECIALIST_BACKEND, bedrock_summarizer_arn, sagemaker_classifier_endpoint, aws_region]
+sub_folders: [app, notebooks, slides]

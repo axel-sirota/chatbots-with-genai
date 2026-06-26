@@ -1,0 +1,15 @@
+id: m6-v5
+title: "Video 5: Give the Chatbot a Delegate-to-Researcher Tool"
+type: video
+module: 6
+video: 5
+slug: delegate-to-researcher-tool
+research_plan: plans/module6/video_5.md
+build_command: "/build-video 5"
+files_owned:
+  - module_6/video_5/before/
+  - module_6/video_5/after/
+  - plans/module6/video_5/diagrams/
+app_artifact_in: [medassist.agents.researcher.research, medassist.agents.researcher.build_researcher, medassist.agents.contract.ResearchRequest, medassist.agents.contract.ResearchBrief, medassist.agent.medassist.build_medassist, medassist.agent.medassist.default_tools, medassist.tools.schemas.tool_spec, medassist.observability.trace, config]
+app_artifact_out: [medassist.agents.medassist.delegate_to_researcher, medassist.agents.medassist.delegate_to_researcher_tool, medassist.agents.medassist.delegate_to_researcher_spec, medassist.agents.medassist.build_chatbot]
+sub_folders: [app, notebooks, slides]

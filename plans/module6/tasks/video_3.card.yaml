@@ -1,0 +1,15 @@
+id: m6-v3
+title: "Video 3: Design the Two-Agent Split"
+type: video
+module: 6
+video: 3
+slug: design-two-agent-split
+research_plan: plans/module6/video_3.md
+build_command: "/build-video 3"
+files_owned:
+  - module_6/video_3/before/
+  - module_6/video_3/after/
+  - plans/module6/video_3/diagrams/
+app_artifact_in: [medassist.agents.struggle_probe.deep_probe, medassist.agents, medassist.agent.medassist.build_medassist, medassist.agent.graph.build_agent, medassist.tools.web_search.web_search, medassist.rag.remote.remote_retrieve, medassist.tools.schemas.tool_spec, medassist.observability.trace.trace, medassist.agent.budget.budget_guard, medassist.app.respond, config]
+app_artifact_out: [medassist.agents.contract.Citation, medassist.agents.contract.ResearchRequest, medassist.agents.contract.ResearchBrief, medassist.agents.contract.ResearchBrief.cited_sources]
+sub_folders: [app, notebooks, slides]

@@ -1,0 +1,15 @@
+id: m3-v9
+title: "Video 9: Tune RAG Hyperparameters with DeepEval"
+type: video
+module: 3
+video: 9
+slug: deepeval-tune
+research_plan: plans/module3/video_9.md
+build_command: "/build-video 9"
+files_owned:
+  - module_3/video_9/before/
+  - module_3/video_9/after/
+  - plans/module3/video_9/diagrams/
+app_artifact_in: [EvalCase, EvalReport, build_metrics, run_eval]
+app_artifact_out: [DEFAULT_GRID, DEFAULT_OBJECTIVE, CHOSEN_CONFIG, SweepResult, _grid_settings, sweep, set_chosen_config, get_chosen_config]
+sub_folders: [app, notebooks, slides]

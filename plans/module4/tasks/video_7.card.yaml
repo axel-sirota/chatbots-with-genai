@@ -1,0 +1,15 @@
+id: m4-v7
+title: "Video 7: Routing Retrieval: Local, Remote, or Web"
+type: video
+module: 4
+video: 7
+slug: routing-retrieval
+research_plan: plans/module4/video_7.md
+build_command: "/build-video 7"
+files_owned:
+  - module_4/video_7/before/
+  - module_4/video_7/after/
+  - plans/module4/video_7/diagrams/
+app_artifact_in: [build_medassist, run_medassist, grounding_policy, retrieve_local, public_retrieve, web_search, trace, request_trace]
+app_artifact_out: [route_source, dispatch_retrieval, VALID_SOURCES, _heuristic_route, _LOCAL_CUES, _WEB_CUES]
+sub_folders: [app, notebooks, slides]

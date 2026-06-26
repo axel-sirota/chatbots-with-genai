@@ -1,0 +1,15 @@
+id: m6-epilogue
+title: "Epilogue: Both Agents on Bedrock"
+type: video
+module: 6
+video: epilogue
+slug: both-agents-bedrock
+research_plan: plans/module6/video_epilogue.md
+build_command: "/build-video epilogue"
+files_owned:
+  - module_6/epilogue/before/
+  - module_6/epilogue/after/
+  - plans/module6/epilogue/diagrams/
+app_artifact_in: [build_chatbot, answer, delegate_to_researcher, delegate_to_researcher_tool, build_researcher, research, RESEARCHER_TOOLS, ResearchRequest, ResearchBrief, Citation, should_delegate, guarded_research, build_medassist, run_medassist, default_tools, remote_retrieve, build_agent, _model_string, web_search, budget_guard, BudgetReport, delegate_span, researcher_span, find_span, public_retrieve, retrieve, remote.remote_retrieve, get_settings, DEFAULT_MODEL_ID, DEFAULT_RETRIEVAL_SOURCE, TWO_AGENT_PROBES, score_two_agent, run_two_agent_scorecard]
+app_artifact_out: [build_chatbot, answer, delegate_to_researcher, delegate_to_researcher_tool, build_researcher, research, RESEARCHER_TOOLS, ResearchRequest, ResearchBrief, Citation, should_delegate, guarded_research, build_medassist, run_medassist, default_tools, remote_retrieve, build_agent, _model_string, web_search, budget_guard, BudgetReport, delegate_span, researcher_span, find_span, public_retrieve, retrieve, remote.remote_retrieve, get_settings, DEFAULT_MODEL_ID, DEFAULT_RETRIEVAL_SOURCE, TWO_AGENT_PROBES, score_two_agent, run_two_agent_scorecard, bedrock_retrieve]
+sub_folders: [app, notebooks, slides]

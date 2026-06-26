@@ -1,0 +1,15 @@
+id: m8-v2
+title: "Video 2: Containerize MedAssist with Docker"
+type: video
+module: 8
+video: 2
+slug: dockerize-medassist
+research_plan: plans/module8/video_2.md
+build_command: "/build-video 2"
+files_owned:
+  - module_8/video_2/before/
+  - module_8/video_2/after/
+  - plans/module8/video_2/diagrams/
+app_artifact_in: [build_medassist, answer, build_researcher, research, should_delegate, build_agent, retrieve, remote_retrieve, retrieve_local, index_upload, SYSTEM_PROMPT, mem0_store, check_input, check_output, trace, audit_handler, chat, PROBES, config, respond, demo]
+app_artifact_out: [Dockerfile, .dockerignore, health_status, mount_health, HEALTH_PATH, requirements.txt, build_medassist, build_researcher, research, build_agent, trace, respond, config]
+sub_folders: [app, notebooks, slides]

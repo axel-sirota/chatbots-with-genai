@@ -1,0 +1,15 @@
+id: m7-v8
+title: "Video 8: Go Live and Share, Scored"
+type: video
+module: 7
+video: 8
+slug: go_live_and_share_scored
+research_plan: plans/module7/video_8.md
+build_command: "/build-video 8"
+files_owned:
+  - module_7/video_8/before/
+  - module_7/video_8/after/
+  - plans/module7/video_8/diagrams/
+app_artifact_in: [app_py_space_entry, build_demo, respond, get_settings, require_secret, ensure_index_ready, new_session, SessionUploads, README_space_frontmatter, Dockerfile, PROBES]
+app_artifact_out: [run_probes_against, resolve_base_url, scoreboard_markdown, ProbeResult, CHAT_API_NAME, DEFAULT_SPACE_URL_ENV]
+sub_folders: [app, notebooks, slides]

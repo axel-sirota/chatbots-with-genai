@@ -1,0 +1,15 @@
+id: m8-v10
+title: "Video 10: Update, Roll Back, and Tear Down"
+type: video
+module: 8
+video: 10
+slug: update-rollback-teardown
+research_plan: plans/module8/video_10.md
+build_command: "/build-video 10"
+files_owned:
+  - module_8/video_10/before/
+  - module_8/video_10/after/
+  - plans/module8/video_10/diagrams/
+app_artifact_in: [aws_cloudwatch_log_group.app, aws_cloudwatch_metric_alarm.high_error_rate, aws_cloudwatch_metric_alarm.high_latency, aws_grafana_workspace.main, aws_iam_role.grafana, aws_iam_role_policy.grafana_cloudwatch]
+app_artifact_out: [runbook_ops_sections, test_ops_flow]
+sub_folders: [app, notebooks, slides]

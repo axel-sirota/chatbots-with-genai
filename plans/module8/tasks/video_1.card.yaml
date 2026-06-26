@@ -1,0 +1,15 @@
+id: m8-v1
+title: "Video 1: Production on AWS, the Moving Parts"
+type: video
+module: 8
+video: 1
+slug: production-moving-parts
+research_plan: plans/module8/video_1.md
+build_command: "/build-video 1"
+files_owned:
+  - module_8/video_1/before/
+  - module_8/video_1/after/
+  - plans/module8/video_1/diagrams/
+app_artifact_in: [build_medassist, answer, build_researcher, research, should_delegate, build_agent, retrieve, remote_retrieve, retrieve_local, index_upload, SYSTEM_PROMPT, mem0_store, check_input, check_output, trace, audit_handler, chat, PROBES, config, respond, demo]
+app_artifact_out: [build_medassist, answer, build_researcher, research, should_delegate, build_agent, retrieve, remote_retrieve, retrieve_local, index_upload, SYSTEM_PROMPT, mem0_store, check_input, check_output, trace, audit_handler, chat, PROBES, config, respond, demo]
+sub_folders: [slides]

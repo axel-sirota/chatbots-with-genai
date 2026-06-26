@@ -1,0 +1,15 @@
+id: m6-v4
+title: "Video 4: Build the Researcher Agent in Isolation"
+type: video
+module: 6
+video: 4
+slug: researcher-in-isolation
+research_plan: plans/module6/video_4.md
+build_command: "/build-video 4"
+files_owned:
+  - module_6/video_4/before/
+  - module_6/video_4/after/
+  - plans/module6/video_4/diagrams/
+app_artifact_in: [medassist.agents.contract.Citation, medassist.agents.contract.ResearchRequest, medassist.agents.contract.ResearchBrief, medassist.agents.contract.ResearchBrief.cited_sources]
+app_artifact_out: [medassist.agents.researcher.RESEARCHER_PROMPT, medassist.agents.researcher.RESEARCHER_TOOLS, medassist.agents.researcher.build_researcher, medassist.agents.researcher.research]
+sub_folders: [app, notebooks, slides]

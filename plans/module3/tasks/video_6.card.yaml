@@ -1,0 +1,15 @@
+id: m3-v6
+title: "Video 6: Attach Local Files from Gradio, Indexed Locally"
+type: video
+module: 3
+video: 6
+slug: local-file-upload
+research_plan: plans/module3/video_6.md
+build_command: "/build-video 6"
+files_owned:
+  - module_3/video_6/before/
+  - module_3/video_6/after/
+  - plans/module3/video_6/diagrams/
+app_artifact_in: [medassist.rag.retrieve.public_retrieve (config-routed local-vs-remote), medassist.agent.graph.retrieve in DEFAULT_TOOLS, medassist.rag.faiss_store.build_index, medassist.rag.faiss_store.search, medassist.rag.faiss_store._chunk, medassist.rag.embeddings.embed, medassist.agent.graph.DEFAULT_TOOLS, medassist.agent.graph.build_agent, medassist.app.demo, medassist.app.respond]
+app_artifact_out: [medassist.rag.local_upload (index_upload, retrieve_local, has_uploads, reset_uploads), medassist.agent.graph.retrieve_local registered in DEFAULT_TOOLS, medassist.app.handle_upload + the gr.File upload widget wired into the demo Blocks via upload.change]
+sub_folders: [app, notebooks, slides]

@@ -1,0 +1,15 @@
+id: m8-v7
+title: "Video 7: Wire Secrets and Least Privilege IAM"
+type: video
+module: 8
+video: 7
+slug: secrets-and-iam
+research_plan: plans/module8/video_7.md
+build_command: "/build-video 7"
+files_owned:
+  - module_8/video_7/before/
+  - module_8/video_7/after/
+  - plans/module8/video_7/diagrams/
+app_artifact_in: [aws_ecs_task_definition.app, aws_ecs_service.app, aws_lb.app, aws_lb_target_group.app, aws_lb_listener.http, alb_dns_name, ecs_cluster_name, ecs_service_name, task_definition_arn]
+app_artifact_out: [aws_ecs_task_definition.app, aws_ecs_service.app, aws_lb.app, aws_lb_target_group.app, aws_lb_listener.http, alb_dns_name, ecs_cluster_name, ecs_service_name, task_definition_arn, aws_secretsmanager_secret.openai, aws_secretsmanager_secret.serper, aws_secretsmanager_secret_version.openai, aws_secretsmanager_secret_version.serper, aws_iam_role.execution, aws_iam_role.task, aws_iam_role_policy.execution_secrets, aws_iam_role_policy.task_runtime, aws_iam_role_policy_attachment.execution_managed]
+sub_folders: [app, notebooks, slides]

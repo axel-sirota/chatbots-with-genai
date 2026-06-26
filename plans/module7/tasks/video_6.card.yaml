@@ -1,0 +1,15 @@
+id: m7-v6
+title: "Video 6: Handle Multiple Users and File Uploads"
+type: video
+module: 7
+video: 6
+slug: multiple-users-and-uploads
+research_plan: plans/module7/video_6.md
+build_command: "/build-video 6"
+files_owned:
+  - module_7/video_6/before/
+  - module_7/video_6/after/
+  - plans/module7/video_6/diagrams/
+app_artifact_in: [demo, build_demo, launch, ensure_index_ready, respond, handle_upload, index_upload, has_uploads, _upload_index, get_index, _index, build_index, search, _chunk, embed, get_settings]
+app_artifact_out: [demo, build_demo, launch, ensure_index_ready, respond, handle_upload, index_upload, has_uploads, _upload_index, get_index, _index, build_index, search, _chunk, embed, get_settings, SessionUploads, new_session, index_into_session, session_retrieve_local, DEFAULT_CONCURRENCY_LIMIT]
+sub_folders: [app, notebooks, slides]

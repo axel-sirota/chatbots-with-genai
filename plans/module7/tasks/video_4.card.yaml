@@ -1,0 +1,15 @@
+id: m7-v4
+title: "Video 4: Manage Secrets and API Keys"
+type: video
+module: 7
+video: 4
+slug: manage-secrets
+research_plan: plans/module7/video_4.md
+build_command: "/build-video 4"
+files_owned:
+  - module_7/video_4/before/
+  - module_7/video_4/after/
+  - plans/module7/video_4/diagrams/
+app_artifact_in: [app.py, demo, requirements.txt, README.md]
+app_artifact_out: [app.py, demo, requirements.txt, README.md, require_secret, REQUIRED_SECRET_ENV_VARS, OPTIONAL_SECRET_ENV_VARS, .env.example]
+sub_folders: [app, notebooks, slides]

@@ -1,0 +1,15 @@
+id: m4-v12
+title: "Video 12: The Finished MedAssist in Gradio, Scored"
+type: video
+module: 4
+video: 12
+slug: finished-medassist-scored
+research_plan: plans/module4/video_12.md
+build_command: "/build-video 12"
+files_owned:
+  - module_4/video_12/before/
+  - module_4/video_12/after/
+  - plans/module4/video_12/diagrams/
+app_artifact_in: [run_medassist, respond, chat, SYSTEM_PROMPT]
+app_artifact_out: [PROBES, score_probes, ScoreRow, baseline_answer, run_scorecard]
+sub_folders: [app, notebooks, slides]

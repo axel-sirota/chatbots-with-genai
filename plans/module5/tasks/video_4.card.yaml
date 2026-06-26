@@ -1,0 +1,15 @@
+id: m5-v4
+title: "Video 4: Fine-Tune the Summarizer with LoRA"
+type: video
+module: 5
+video: 4
+slug: finetune-summarizer
+research_plan: plans/module5/video_4.md
+build_command: "/build-video 4"
+files_owned:
+  - module_5/video_4/before/
+  - module_5/video_4/after/
+  - plans/module5/video_4/diagrams/
+app_artifact_in: [load_summ_data, SUMM_PREFIX, specialists, build_medassist, config]
+app_artifact_out: [train_summarizer, SummarizerTrainConfig, summarizer_adapter_artifact]
+sub_folders: [app, notebooks, slides]

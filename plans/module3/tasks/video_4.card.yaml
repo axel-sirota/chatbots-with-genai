@@ -1,0 +1,15 @@
+id: m3-v4
+title: "Video 4: Integrate Retrieval into the Agent as a Retrieve Tool"
+type: video
+module: 3
+video: 4
+slug: retrieve-tool
+research_plan: plans/module3/video_4.md
+build_command: "/build-video 4"
+files_owned:
+  - module_3/video_4/before/
+  - module_3/video_4/after/
+  - plans/module3/video_4/diagrams/
+app_artifact_in: [medassist.rag.faiss_store.build_index, medassist.rag.faiss_store.search, medassist.rag.faiss_store.Index, medassist.agent.graph.DEFAULT_TOOLS, medassist.agent.graph.build_agent, medassist.tools.file_search.file_search]
+app_artifact_out: [medassist.rag.retrieve.retrieve, medassist.rag.retrieve.get_index, medassist.rag.retrieve.set_index, medassist.agent.graph.retrieve, medassist.agent.graph.DEFAULT_TOOLS]
+sub_folders: [app, notebooks, slides]

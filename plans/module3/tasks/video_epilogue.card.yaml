@@ -1,0 +1,15 @@
+id: m3-epilogue
+title: "Epilogue: Secure Retrieval with Bedrock Knowledge Bases"
+type: video
+module: 3
+video: epilogue
+slug: bedrock-kb
+research_plan: plans/module3/video_epilogue.md
+build_command: "/build-video epilogue"
+files_owned:
+  - module_3/epilogue/before/
+  - module_3/epilogue/after/
+  - plans/module3/epilogue/diagrams/
+app_artifact_in: [retrieve, public_retrieve, get_index, set_index, remote_retrieve, build_index, search, Index, embed, get_settings, retrieval_source, DEFAULT_RETRIEVAL_SOURCE, graph.retrieve, retrieve_local, DEFAULT_TOOLS, build_agent, respond, app.demo]
+app_artifact_out: [retrieve, public_retrieve, get_index, set_index, remote_retrieve, build_index, search, Index, embed, get_settings, retrieval_source, DEFAULT_RETRIEVAL_SOURCE, graph.retrieve, retrieve_local, DEFAULT_TOOLS, build_agent, respond, app.demo, bedrock_retrieve, DEFAULT_KB_ID, MEDASSIST_BEDROCK_KB_ID]
+sub_folders: [app, notebooks, slides]

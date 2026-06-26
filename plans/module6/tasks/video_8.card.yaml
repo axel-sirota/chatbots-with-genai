@@ -1,0 +1,15 @@
+id: m6-v8
+title: "Video 8: Errors, Timeouts, and Cost Across Two Agents"
+type: video
+module: 6
+video: 8
+slug: errors-timeouts-cost-two-agents
+research_plan: plans/module6/video_8.md
+build_command: "/build-video 8"
+files_owned:
+  - module_6/video_8/before/
+  - module_6/video_8/after/
+  - plans/module6/video_8/diagrams/
+app_artifact_in: [research, ResearchRequest, ResearchBrief, Citation, delegate_to_researcher, budget_guard, BudgetConfig]
+app_artifact_out: [guarded_research, _fallback_brief, DEFAULT_TIMEOUT_S, DEFAULT_RESEARCH_BUDGET]
+sub_folders: [app, notebooks, slides]

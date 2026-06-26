@@ -1,0 +1,15 @@
+id: m6-v1
+title: "Video 1: When One Agent Is Not Enough"
+type: video
+module: 6
+video: 1
+slug: one-agent-not-enough
+research_plan: plans/module6/video_1.md
+build_command: "/build-video 1"
+files_owned:
+  - module_6/video_1/before/
+  - module_6/video_1/after/
+  - plans/module6/video_1/diagrams/
+app_artifact_in: [build_medassist, build_agent, web_search, remote_retrieve, tool_spec, trace, budget_guard, check_input, check_output, respond]
+app_artifact_out: [build_medassist, build_agent, web_search, remote_retrieve, tool_spec, trace, budget_guard, check_input, check_output, respond]
+sub_folders: [slides]

@@ -1,0 +1,15 @@
+id: m6-v2
+title: "Video 2: Watch the Single Agent Struggle on Deep Research"
+type: video
+module: 6
+video: 2
+slug: single-agent-struggles
+research_plan: plans/module6/video_2.md
+build_command: "/build-video 2"
+files_owned:
+  - module_6/video_2/before/
+  - module_6/video_2/after/
+  - plans/module6/video_2/diagrams/
+app_artifact_in: [build_medassist, build_agent, web_search, remote_retrieve, tool_spec, trace, budget_guard, check_input, check_output, respond]
+app_artifact_out: [build_medassist, build_agent, web_search, remote_retrieve, tool_spec, trace, budget_guard, check_input, check_output, respond, deep_probe, StruggleReport]
+sub_folders: [app, notebooks, slides]

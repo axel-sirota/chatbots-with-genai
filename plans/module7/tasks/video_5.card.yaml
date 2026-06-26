@@ -1,0 +1,15 @@
+id: m7-v5
+title: "Video 5: Choosing Hardware and Handling Persistence"
+type: video
+module: 7
+video: 5
+slug: hardware_and_persistence
+research_plan: plans/module7/video_5.md
+build_command: "/build-video 5"
+files_owned:
+  - module_7/video_5/before/
+  - module_7/video_5/after/
+  - plans/module7/video_5/diagrams/
+app_artifact_in: [medassist.config.get_settings, medassist.config.require_secret, medassist.rag.retrieve.get_index, medassist.rag.retrieve.set_index, medassist.rag.retrieve.retrieve, medassist.rag.faiss_store.build_index, medassist.deploy.space_app.build_demo, README.md frontmatter]
+app_artifact_out: [medassist.deploy.startup.ensure_index_ready, README.md suggested_hardware cpu-upgrade]
+sub_folders: [app, notebooks, slides]

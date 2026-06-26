@@ -1,0 +1,15 @@
+id: m8-v11
+title: "Video 11: The Production MedAssist, Scored and Observed"
+type: video
+module: 8
+video: 11
+slug: production-scored-observed
+research_plan: plans/module8/video_11.md
+build_command: "/build-video 11"
+files_owned:
+  - module_8/video_11/before/
+  - module_8/video_11/after/
+  - plans/module8/video_11/diagrams/
+app_artifact_in: [run_probes_against, scoreboard_markdown, PROBES, alb_dns_name]
+app_artifact_out: [run_production_probes, production_scoreboard_markdown, resolve_prod_url, PROD_URL_ENV]
+sub_folders: [app, notebooks, slides]

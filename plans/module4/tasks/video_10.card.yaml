@@ -1,0 +1,15 @@
+id: m4-v10
+title: "Video 10: One End to End Trace, Observability"
+type: video
+module: 4
+video: 10
+slug: end-to-end-trace
+research_plan: plans/module4/video_10.md
+build_command: "/build-video 10"
+files_owned:
+  - module_4/video_10/before/
+  - module_4/video_10/after/
+  - plans/module4/video_10/diagrams/
+app_artifact_in: [check_input, check_output, Verdict, REFUSAL_MESSAGE, build_medassist, run_medassist, safe_to_remember, safe_remember, trace, _TRACES, reset_traces, get_traces]
+app_artifact_out: [check_input, check_output, Verdict, REFUSAL_MESSAGE, build_medassist, run_medassist, safe_to_remember, safe_remember, trace, _TRACES, reset_traces, get_traces, Span, _ROOTS, _STACK, request_trace, get_trace_tree]
+sub_folders: [app, notebooks, slides]

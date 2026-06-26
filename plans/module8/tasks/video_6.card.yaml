@@ -1,0 +1,15 @@
+id: m8-v6
+title: "Video 6: Define the Service, Task, and Load Balancer"
+type: video
+module: 8
+video: 6
+slug: service-task-alb
+research_plan: plans/module8/video_6.md
+build_command: "/build-video 6"
+files_owned:
+  - module_8/video_6/before/
+  - module_8/video_6/after/
+  - plans/module8/video_6/diagrams/
+app_artifact_in: [aws_vpc.main, aws_subnet.private, aws_subnet.public, aws_security_group.task, aws_security_group.alb, aws_ecs_cluster.main, var.image_uri, var.container_port, var.task_cpu, var.task_memory, var.desired_count, medassist/health.py]
+app_artifact_out: [aws_ecs_task_definition.app, aws_ecs_service.app, aws_lb.app, aws_lb_target_group.app, aws_lb_listener.http, alb_dns_name, ecs_cluster_name, ecs_service_name, task_definition_arn]
+sub_folders: [app, notebooks, slides]

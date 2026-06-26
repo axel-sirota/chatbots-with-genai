@@ -1,0 +1,15 @@
+id: m6_5-v2
+title: "Video 2: Wire Langfuse for Full Reasoning Traces"
+type: video
+module: 6.5
+video: 2
+slug: wire-langfuse
+research_plan: plans/module6_5/video_2.md
+build_command: "/build-video 2"
+files_owned:
+  - module_6_5/video_2/before/
+  - module_6_5/video_2/after/
+  - plans/module6_5/video_2/diagrams/
+app_artifact_in: [answer, should_delegate, delegate_to_researcher, build_chatbot, build_researcher, research, ResearchBrief, BudgetReport.cost_usd, trace, request_trace, delegate_span, researcher_span, get_trace_tree, chat, respond]
+app_artifact_out: [answer, should_delegate, delegate_to_researcher, build_chatbot, build_researcher, research, ResearchBrief, BudgetReport.cost_usd, trace, request_trace, delegate_span, researcher_span, get_trace_tree, chat, respond, audit_handler, audit_client, audit_metadata, audit_context, observe, audit]
+sub_folders: [app, notebooks, slides]

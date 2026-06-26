@@ -1,0 +1,15 @@
+id: m4-v6
+title: "Video 6: A Grounding First, Cited Answer Policy"
+type: video
+module: 4
+video: 6
+slug: grounding-citation-policy
+research_plan: plans/module4/video_6.md
+build_command: "/build-video 6"
+files_owned:
+  - module_4/video_6/before/
+  - module_4/video_6/after/
+  - plans/module4/video_6/diagrams/
+app_artifact_in: [build_medassist, run_medassist, SYSTEM_PROMPT, agent_tools, public_retrieve, web_search]
+app_artifact_out: [grounding_policy, GroundedAnswer, UNGROUNDED_REFUSAL, _format_passages]
+sub_folders: [app, notebooks, slides]

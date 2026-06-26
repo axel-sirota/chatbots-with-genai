@@ -1,0 +1,15 @@
+id: m7-v3
+title: "Video 3: Create the Space and Push the Code"
+type: video
+module: 7
+video: 3
+slug: create-and-push
+research_plan: plans/module7/video_3.md
+build_command: "/build-video 3"
+files_owned:
+  - module_7/video_3/before/
+  - module_7/video_3/after/
+  - plans/module7/video_3/diagrams/
+app_artifact_in: [app.py, demo, requirements.txt]
+app_artifact_out: [app.py, demo, requirements.txt, README.md]
+sub_folders: [app, notebooks, slides]

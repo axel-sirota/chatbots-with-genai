@@ -1,0 +1,15 @@
+id: m8-v4
+title: "Video 4: Terraform Basics for This Stack"
+type: video
+module: 8
+video: 4
+slug: terraform-basics
+research_plan: plans/module8/video_4.md
+build_command: "/build-video 4"
+files_owned:
+  - module_8/video_4/before/
+  - module_8/video_4/after/
+  - plans/module8/video_4/diagrams/
+app_artifact_in: [Dockerfile, .dockerignore, health_status, mount_health, HEALTH_PATH, requirements.txt, build_medassist, build_researcher, research, build_agent, trace, respond, config, build_and_push.sh]
+app_artifact_out: [Dockerfile, .dockerignore, health_status, mount_health, HEALTH_PATH, requirements.txt, build_medassist, build_researcher, research, build_agent, trace, respond, config, build_and_push.sh, provider.tf, backend.tf, variables.tf]
+sub_folders: [app, notebooks, slides]
