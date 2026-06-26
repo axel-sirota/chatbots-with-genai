@@ -1,269 +1,247 @@
 export const meta = {
   name: 'build-module4',
-  description: 'BUILD Module 4 of the MedAssist course SEQUENTIALLY (video by video, continuity order) inside the git worktree wf/module_4/. PER VIDEO, INLINE: (1) a BUILD agent runs /build-video <K> in blanket-go, slicing before/after STRICTLY from the card diff (app_artifact_in -> app_artifact_out, read from the card on disk) carved from reference_app/module4/, delegating to /build-slides 4 <K> when slides is in sub_folders, then commits build(m4 K): <slug> on wf/module_4; (2) a separate AUDIT agent re-checks THAT video deterministically with slice_gate.py (drift-vs-card, declared-symbols derived from the card diff) AND with a teaching-layer review vs the card + DoD V-rows. Build vK -> audit vK -> build v(K+1) -> audit v(K+1) ... Videos run STRICTLY sequentially (one await at a time) because before/app[K] == after/app[K-1] byte-for-byte. Both agent calls are wrapped in .catch(() => null) so a skipped StructuredOutput cannot abort the run; git (the commit advancing) plus the audit verdict drive continue/stop, not a fragile agent return.',
-  phases: [
-    { title: 'Build', detail: 'per video K: build vK -> commit -> audit vK (slice_gate + teaching) -> next' },
-  ],
+  description: 'Build all Module 4 MedAssist course videos SEQUENTIALLY in the wf/module_4 worktree: per video build -> commit -> audit-vs-card (slice_gate.py drift gate + teaching review) -> advance. before/app[K] carried from after/app[K-1] byte-for-byte (continuity), sliced from the built reference_app/module4. Module 4 folds Modules 2-3 into one coherent agent (one entry point, full tool set, reliable tool selection, one system prompt, grounding+citation policy, source routing, PII-safe memory, whole-flow guardrails, end-to-end trace, cost/latency budget, scored in Gradio) plus a Bedrock epilogue. Strictly sequential; module-level parallelism only (this runs in its own worktree). STOP at the first video that drifts from its card.',
+  phases: [{ title: 'Build' }],
 }
 
-// Exact paths (per the module-4 build brief plans/module4/TRANSITION.md).
-const REPO = '/Users/axelsirota/repos/chatbots-with-genai'
-const MODULE = '4'
-const REFDIR = 'module4'
 const WT = '/Users/axelsirota/repos/chatbots-with-genai/wf/module_4'
 const PY = '/Users/axelsirota/.venv/ai-global/bin/python3'
 const GATE = '/Users/axelsirota/repos/chatbots-with-genai/wf/module_4/.claude/skills/workflow-execute/scripts/slice_gate.py'
-const BRANCH = 'wf/module_4'
+const REFDIR = 'module4' // the reference-app / DoD dir name (no underscore)
 
-// Continuity-chain order (== build order). The EXACT app_artifact_in/out diff lives in each card on
-// disk (plans/module4/tasks/video_<K>.card.yaml). The AUDIT agent reads the card and derives the
-// slice_gate declared-symbols from (app_artifact_out MINUS app_artifact_in) so the contract is
-// single-sourced from the card, never transcribed here. dodFiles/dodSymbols below are SEEDS (from the
-// DoD per-video delta) the audit agent uses + reconciles against the card; slug/sub are for labeling.
-// v1 is slides-only (prev=0, no before/app). v9 wraps existing symbols (out==in, no new-symbol delta).
 const VIDEOS = [
-  { v: '1',  slug: 'parts-to-system',             sub: '[slides]',                  prev: '0',
-    dodFiles: '', dodSymbols: '' },
-  { v: '2',  slug: 'one-project-one-agent',        sub: '[app, notebooks, slides]', prev: '1',
-    dodFiles: 'medassist/agent/medassist.py,medassist/app.py',
-    dodSymbols: 'build_medassist,run_medassist' },
-  { v: '3',  slug: 'register-all-tools',           sub: '[app, notebooks, slides]', prev: '2',
-    dodFiles: 'medassist/agent/medassist.py',
-    dodSymbols: 'default_tools,build_medassist' },
-  { v: '4',  slug: 'tool-selection-descriptions',  sub: '[app, notebooks, slides]', prev: '3',
-    dodFiles: 'medassist/tools/agent_tools.py',
-    dodSymbols: 'agent_tools,retrieve,retrieve_local,web_search,calculator,now,bmi,default_tools' },
-  { v: '5',  slug: 'coherent-system-prompt',       sub: '[app, notebooks, slides]', prev: '4',
-    dodFiles: 'medassist/agent/system_prompt.py,medassist/agent/medassist.py',
-    dodSymbols: 'PERSONA,SCOPE,TOOL_POLICY,REFUSALS,SYSTEM_PROMPT' },
-  { v: '6',  slug: 'grounding-citation-policy',     sub: '[app, notebooks, slides]', prev: '5',
-    dodFiles: 'medassist/agent/policy.py',
-    dodSymbols: 'grounding_policy,GroundedAnswer,UNGROUNDED_REFUSAL,_format_passages' },
-  { v: '7',  slug: 'routing-retrieval',            sub: '[app, notebooks, slides]', prev: '6',
-    dodFiles: 'medassist/agent/routing.py',
-    dodSymbols: 'route_source,dispatch_retrieval,VALID_SOURCES,_heuristic_route,_LOCAL_CUES,_WEB_CUES' },
-  { v: '8',  slug: 'memory-rag-pii',               sub: '[app, notebooks, slides]', prev: '7',
-    dodFiles: 'medassist/memory/pii_filter.py',
-    dodSymbols: 'safe_to_remember,safe_remember,_SSN,_PHONE,_EMAIL,_DOB,_MRN,_PII_PHRASES' },
-  { v: '9',  slug: 'guardrails-whole-flow',         sub: '[app, notebooks, slides]', prev: '8',
-    dodFiles: 'medassist/agent/medassist.py',
-    dodSymbols: '' },  // out == in: behavioral wrap of build_medassist/run_medassist, no new symbol
-  { v: '10', slug: 'end-to-end-trace',             sub: '[app, notebooks, slides]', prev: '9',
-    dodFiles: 'medassist/observability/trace.py',
-    dodSymbols: 'Span,_ROOTS,_STACK,request_trace,get_trace_tree' },
-  { v: '11', slug: 'cost-latency-budget',          sub: '[app, notebooks, slides]', prev: '10',
-    dodFiles: 'medassist/agent/budget.py',
-    dodSymbols: 'BudgetConfig,BudgetReport,budget_guard,_cost_from_response,_usage_from_response' },
-  { v: '12', slug: 'finished-medassist-scored',     sub: '[app, notebooks, slides]', prev: '11',
-    dodFiles: 'medassist/eval/probes.py,medassist/app.py',
-    dodSymbols: 'PROBES,score_probes,ScoreRow,baseline_answer,run_scorecard' },
-  { v: 'epilogue', slug: 'bedrock-whole',          sub: '[app, notebooks, slides]', prev: '12',
-    dodFiles: 'medassist/config.py,medassist/rag/bedrock_retrieve.py',
-    dodSymbols: 'bedrock_retrieve,DEFAULT_KB_ID' },
+  {
+    v: '1', slug: 'parts-to-system', sub: ['slides'], prev: '0',
+    dodFiles: '', dodSymbols: '',
+  },
+  {
+    v: '2', slug: 'one-project-one-agent', sub: ['app', 'notebooks', 'slides'], prev: '1',
+    dodFiles: 'medassist/agent/medassist.py,medassist/app.py,tests/unit/test_medassist.py',
+    dodSymbols: 'build_medassist,run_medassist,respond',
+  },
+  {
+    v: '3', slug: 'register-all-tools', sub: ['app', 'notebooks', 'slides'], prev: '2',
+    dodFiles: 'medassist/agent/medassist.py,tests/unit/test_medassist.py',
+    dodSymbols: 'remote_retrieve,default_tools,build_medassist',
+  },
+  {
+    v: '4', slug: 'tool-selection-descriptions', sub: ['app', 'notebooks', 'slides'], prev: '3',
+    dodFiles: 'medassist/tools/agent_tools.py,tests/unit/test_agent_tools.py',
+    dodSymbols: 'agent_tools,retrieve,remote_retrieve,retrieve_local,web_search,calculator,now,bmi,default_tools',
+  },
+  {
+    v: '5', slug: 'coherent-system-prompt', sub: ['app', 'notebooks', 'slides'], prev: '4',
+    dodFiles: 'medassist/agent/system_prompt.py,tests/unit/test_system_prompt.py',
+    dodSymbols: 'PERSONA,SCOPE,TOOL_POLICY,REFUSALS,SYSTEM_PROMPT,build_medassist',
+  },
+  {
+    v: '6', slug: 'grounding-citation-policy', sub: ['app', 'notebooks', 'slides'], prev: '5',
+    dodFiles: 'medassist/agent/policy.py,tests/unit/test_policy.py',
+    dodSymbols: 'grounding_policy,GroundedAnswer,UNGROUNDED_REFUSAL,_format_passages',
+  },
+  {
+    v: '7', slug: 'routing-retrieval', sub: ['app', 'notebooks', 'slides'], prev: '6',
+    dodFiles: 'medassist/agent/routing.py,tests/unit/test_routing.py',
+    dodSymbols: 'route_source,dispatch_retrieval,VALID_SOURCES,_heuristic_route,_LOCAL_CUES,_WEB_CUES',
+  },
+  {
+    v: '8', slug: 'memory-rag-pii', sub: ['app', 'notebooks', 'slides'], prev: '7',
+    dodFiles: 'medassist/memory/pii_filter.py,tests/unit/test_pii_filter.py',
+    dodSymbols: 'safe_to_remember,safe_remember,_SSN,_PHONE,_EMAIL,_DOB,_MRN,_PII_PHRASES',
+  },
+  {
+    v: '9', slug: 'guardrails-whole-flow', sub: ['app', 'notebooks', 'slides'], prev: '8',
+    dodFiles: 'medassist/agent/medassist.py,tests/unit/test_medassist.py',
+    dodSymbols: 'check_input,check_output,Verdict,REFUSAL_MESSAGE,build_medassist,run_medassist,safe_to_remember,safe_remember',
+  },
+  {
+    v: '10', slug: 'end-to-end-trace', sub: ['app', 'notebooks', 'slides'], prev: '9',
+    dodFiles: 'medassist/observability/trace.py,tests/unit/test_trace.py',
+    dodSymbols: 'Span,_ROOTS,_STACK,request_trace,get_trace_tree',
+  },
+  {
+    v: '11', slug: 'cost-latency-budget', sub: ['app', 'notebooks', 'slides'], prev: '10',
+    dodFiles: 'medassist/agent/budget.py,tests/unit/test_budget.py',
+    dodSymbols: 'BudgetConfig,BudgetReport,budget_guard,_cost_from_response,_usage_from_response',
+  },
+  {
+    v: '12', slug: 'finished-medassist-scored', sub: ['app', 'notebooks', 'slides'], prev: '11',
+    dodFiles: 'medassist/eval/probes.py,medassist/app.py,tests/unit/test_probes.py',
+    dodSymbols: 'PROBES,score_probes,ScoreRow,baseline_answer,run_scorecard',
+  },
+  {
+    v: 'epilogue', slug: 'bedrock-whole', sub: ['app', 'notebooks', 'slides'], prev: '12',
+    dodFiles: 'medassist/config.py,medassist/rag/bedrock_retrieve.py,tests/unit/test_bedrock_whole.py',
+    dodSymbols: 'bedrock_retrieve,DEFAULT_KB_ID',
+  },
 ]
+
+function dirName(k) { return k === 'epilogue' ? 'epilogue' : `video_${k}` }
 
 const BUILD_SCHEMA = {
   type: 'object', additionalProperties: false,
-  required: ['module', 'video', 'built', 'committed', 'commit_sha', 'sub_folders_built', 'summary'],
+  required: ['video', 'built_subfolders', 'committed', 'commit_sha', 'summary'],
   properties: {
-    module: { type: 'string' }, video: { type: 'string' },
-    built: { type: 'boolean' },
-    committed: { type: 'boolean' }, commit_sha: { type: 'string' },
-    sub_folders_built: { type: 'string' },
+    video: { type: 'string' },
+    built_subfolders: { type: 'string' },
+    committed: { type: 'boolean' },
+    commit_sha: { type: 'string' },
     summary: { type: 'string' },
   },
 }
 
 const AUDIT_SCHEMA = {
   type: 'object', additionalProperties: false,
-  required: ['module', 'video', 'drift_pass', 'codex_pass', 'problems', 'summary'],
+  required: ['video', 'drift_pass', 'codex_pass', 'problems', 'findings'],
   properties: {
-    module: { type: 'string' }, video: { type: 'string' },
+    video: { type: 'string' },
     drift_pass: { type: 'boolean' },
     codex_pass: { type: 'boolean' },
     problems: { type: 'string' },
-    summary: { type: 'string' },
+    findings: { type: 'string' },
   },
 }
 
-function vdir(v) { return v === 'epilogue' ? 'epilogue' : `video_${v}` }
-function planFile(v) { return v === 'epilogue' ? 'video_epilogue.md' : `video_${v}.md` }
-function cardFile(v) { return v === 'epilogue' ? 'video_epilogue.card.yaml' : `video_${v}.card.yaml` }
-function prevAfterRel(prev) {
-  if (prev === '0') return null
-  return `module_${MODULE}/${vdir(prev)}/after/app/`
-}
+function buildPrompt(v) {
+  const dir = dirName(v.v)
+  const slidesOnly = v.sub.length === 1 && v.sub[0] === 'slides'
+  const slidesIn = v.sub.includes('slides')
 
-function buildPrompt(it) {
-  const { v, slug, sub, prev } = it
-  const dir = vdir(v)
-  const card = `plans/module${MODULE}/tasks/${cardFile(v)}`
-  const plan = `plans/module${MODULE}/${planFile(v)}`
-  const prevRel = prevAfterRel(prev)
-  const continuity = prevRel
-    ? `before/app == the prior video's after/app BYTE-FOR-BYTE. Copy it first: cp -R ${WT}/${prevRel} ${WT}/module_${MODULE}/${dir}/before/app  (then carve THIS video's delta into after/app from the reference app).`
-    : `this is the FIRST video of the module (slides-only "From Parts to a System"). Per its card sub_folders=[slides] with app_artifact_in == app_artifact_out (the inherited finished Module 3 app): NO APP DELTA. Build ONLY before/slides; do NOT create before/app or after/app for this video.`
-
-  return `You are the BUILD agent for ONE MedAssist course video: MODULE ${MODULE}, video "${v}" (slug: ${slug}).
-You work INSIDE the pre-created git worktree ${WT} (branch ${BRANCH}). Operate ONLY with absolute paths
-under ${WT} and \`git -C ${WT}\`. Do NOT touch ${REPO} directly. Do NOT push. Do NOT merge. Do NOT create
-worktrees (the worktree already exists). NEVER delete anything outside this video's own folders.
-
-STRICT-CARDS CONTRACT (the whole point): build EXACTLY this video's diff, nothing more, nothing less.
-READ THE CARD ON DISK - it is the authoritative contract:
-  card:          ${WT}/${card}      <- read app_artifact_in, app_artifact_out, sub_folders FROM HERE
-  research plan: ${WT}/${plan}
-  sub_folders (label): ${sub}
-The DIFF between the card's app_artifact_in and app_artifact_out IS the contract. The reference app
-${WT}/reference_app/${REFDIR}/medassist/ is the SOURCE OF TRUTH for the code - you SLICE from it, never
-re-invent. after/app of this video == the reference app at the checkpoint AFTER videos 1..${v} (exactly
-the symbols in the card's app_artifact_out, NO symbol introduced by a LATER video). before/app == the
-reference app after the previous video == the card's app_artifact_in.
-
-CONTINUITY: ${continuity}
-
-STEPS:
-1. Read the card (for the exact in/out diff + sub_folders) + the research plan +
-   reference_app/${REFDIR}/plans/DEFINITION_OF_DONE_${REFDIR}.md (this video's V-rows). Confirm exactly
-   which of {app, notebooks, slides} this video builds from the CARD's sub_folders.
-2. Build ONLY those sub_folders by running /build-video ${v} in BLANKET-GO mode from inside ${WT}
-   (autonomous: straight through, no human checkpoints), running the AI-tells scan. /build-video slices
-   before/after app from the reference app and builds the concept notebook (before = bare # None teaching
-   cells with runnable setup; after = every # None filled + runnable, cell-for-cell parity). SLIDES ARE
-   MANDATORY-DELEGATED: if slides is in sub_folders you MUST build before/slides by invoking the
-   /build-slides ${MODULE} ${v} skill from inside /build-video - NEVER hand-author deck HTML. before/slides
-   only - there is never an after/slides.
-   Build into ${WT}/module_${MODULE}/${dir}/ and ${WT}/plans/module${MODULE}/${dir}/diagrams/ ONLY.
-3. Clean runtime junk before committing: remove any __pycache__, .pytest_cache, .deepeval,
-   .ipynb_checkpoints, .DS_Store under module_${MODULE}/${dir}/ (find ... -prune). Do NOT commit those.
-4. COMMIT on the ${BRANCH} branch ONLY (commit-per-video, the durable checkpoint):
-     git -C ${WT} add -A module_${MODULE}/${dir}/ plans/module${MODULE}/${dir}/
-     git -C ${WT} commit -m "build(m${MODULE} ${v}): ${slug}"
-   Then capture the sha: git -C ${WT} rev-parse HEAD
-
-You are NOT the auditor - a separate audit agent drift-gates + teaching-reviews this video next. Just
-build EXACTLY the card's delta from the reference app and commit it.
-
-ALWAYS end by calling the StructuredOutput tool: module="${MODULE}", video="${v}", built (bool),
-committed (bool), commit_sha (the sha you captured, or "" if you could not commit), sub_folders_built
-(e.g. "app, notebooks, slides"), one-line summary (note any card-vs-reference discrepancy you repaired).`
-}
-
-function auditPrompt(it) {
-  const { v, slug, sub, prev, dodFiles, dodSymbols } = it
-  const dir = vdir(v)
-  const card = `plans/module${MODULE}/tasks/${cardFile(v)}`
-  const isLast = v === 'epilogue'
-  const lastFlag = isLast ? ' --last' : ''
-  const filesArg = dodFiles ? ` --declared-files ${dodFiles}` : ''
-  // The audit agent re-derives declared-symbols from the card diff (out - in). dodSymbols below is the
-  // DoD seed it reconciles against; if empty (v1 slides-only, v9 behavioral wrap), omit the flag.
-  const seedSymbols = dodSymbols ? dodSymbols : '(none - out == in for this video)'
-
-  return `You are the AUDIT agent for ONE MedAssist course video that was JUST built + committed:
-MODULE ${MODULE}, video "${v}" (slug: ${slug}). Work READ-MOSTLY inside the worktree ${WT}
-(branch ${BRANCH}). Do NOT rebuild. Do NOT push or merge. You run TWO gates on THIS video, in order.
-
-DERIVE THE DECLARED SET FROM THE CARD (single source of truth):
-  card: ${WT}/${card}
-Read app_artifact_in and app_artifact_out. The DECLARED NEW SYMBOLS for this video are
-(app_artifact_out MINUS app_artifact_in) - the bare symbol names this video adds. The DoD seed for this
-video is: files=[${dodFiles || '(none)'}], symbols=[${seedSymbols}]. Reconcile the card diff with the DoD
-seed; if they disagree, trust the card diff and note it. If out == in (slides-only v1, or the v9
-behavioral guardrails-wrap), there are NO declared symbols and NO new-symbol delta to score.
-
-GATE 1 - DETERMINISTIC drift-vs-card (run FIRST; equality/scope are NEVER judged by an LLM, only here).
-Build the declared-symbols list from the card diff above (comma-separated, bare names), then run the
-slice gate exactly (omit --declared-symbols entirely if the diff is empty):
-  ${PY} ${GATE} ${WT} ${MODULE} ${v} ${prev}${filesArg} --declared-symbols <OUT_MINUS_IN> --venv ${PY}${lastFlag} 2>&1 | cat ; echo "GATE_EXIT=\${PIPESTATUS[0]}"
-It emits JSON {checkpoint_ok, delta_scope_ok, continuity_ok, tests_ok, problems, soft_notes} and
-GATE_EXIT. GATE_EXIT 0 AND problems == [] == PASS. (soft_notes are NOT failures - e.g. a slides-only
-predecessor genesis-continuity note for v2, or "no per-video ref snapshot".) The gate checks: after/app
-delta == the card-declared symbols with NO leakage and NO omission; before/app[K] == after/app[K-1]
-byte-for-byte (or genesis if the prior video is slides-only); tests green under the venv.
-If GATE 1 FAILS: report it precisely in problems and set drift_pass=false. Do NOT fix it yourself and do
-NOT run Gate 2 - the main loop decides whether to re-run /build-video ${v}.
-${v === '1' ? 'NOTE: video 1 is slides-only (no app, out==in, prev=0). The gate has no app delta to score; treat checkpoint/continuity as vacuous and focus Gate 2 on the slides deck.' : ''}${v === '9' ? 'NOTE: video 9 wraps existing symbols (out==in: guardrails applied inside build_medassist/run_medassist). Run the gate with NO --declared-symbols; it scores file-change + continuity + tests only, and Gate 2 carries the teaching weight.' : ''}
-
-GATE 2 - TEACHING-LAYER review (ONLY if Gate 1 passed). Adversarially review THIS video vs its card +
-the DoD V-rows (use /codex-consult or /codex-adversarial if available; else read carefully):
-  card: ${WT}/${card}
-  built: ${WT}/module_${MODULE}/${dir}/{before,after}/
-- ${sub.includes('notebooks') ? 'before notebook: bare # None teaching cells + runnable setup cells + 4-beat arc + a diagram placeholder + markdown lead-in + on-camera cue + Beat-4 references app_artifact_in by EXACT name; after notebook: every # None filled + runnable, cell-for-cell parity with before.' : 'no notebooks this video (not in sub_folders) - skip the notebook checks.'}
-- ${sub.includes('slides') ? 'before/slides is the offline Dometrain Reveal deck built by /build-slides (vendored Reveal, embedded diagram PNGs, no CDN); diagram-first; AI-tells clean.' : 'no slides this video.'}
-- ${sub.includes('app') ? 'after/app runs / imports cleanly; the delta matches the DoD V-rows for this video; shared corpus referenced from assets/, never copied into after/app.' : 'no app delta this video (slides-only).'}
-- AI-tells clean across everything this video authored: plain ASCII, no em/en dash, no Unicode multiply, no bare --- separators.
-Set codex_pass=false and list specifics in problems if anything fails; else codex_pass=true.
-
-ALWAYS end by calling the StructuredOutput tool: module="${MODULE}", video="${v}", drift_pass (bool),
-codex_pass (bool), problems (precise list or "none"), one-line summary.`
-}
-
-phase('Build')
-log(`module ${MODULE}: build->audit per video, inline, in worktree ${WT} (branch ${BRANCH})`)
-
-const results = []
-let prevTip = null  // sha of the previous committed video, to detect a NEW commit landed
-
-for (let i = 0; i < VIDEOS.length; i++) {
-  const it = VIDEOS[i]
-
-  // --- BUILD vK (sequential: one await at a time; never parallel within a module) ---
-  log(`m${MODULE} BUILD video ${it.v} (${it.slug})`)
-  const b = await agent(buildPrompt(it), {
-    label: `build:m${MODULE}-${it.v}`,
-    phase: 'Build',
-    schema: BUILD_SCHEMA,
-  }).catch(() => null)  // a skipped StructuredOutput must not abort the run; git is the source of truth
-
-  const reportedSha = b && b.commit_sha ? b.commit_sha : null
-  const committed = !!(b && b.committed && reportedSha && reportedSha !== prevTip)
-  if (!b) {
-    log(`m${MODULE} v${it.v}: BUILD agent returned null (likely skipped StructuredOutput) - auditing on-disk state anyway`)
-  } else if (!committed) {
-    log(`m${MODULE} v${it.v}: build reported committed=${b.committed} sha=${reportedSha} (prev=${prevTip}) - audit will verify on disk`)
+  let carry
+  if (v.prev === '0') {
+    carry = `This is the GENESIS unit of the module (prev=0). It is SLIDES-ONLY (NO APP DELTA): build
+ONLY before/slides; create NO before/app, NO after/app, NO notebooks, NO after/ side.
+before/app == after/app == the finished Module 3 app (conceptually); no app folder is authored here.`
+  } else if (v.v === '2') {
+    carry = `before/app[2] is the GENESIS app of the module: video 1 is slides-only so there is no
+prior after/app in THIS module to carry. Module 4's app dir starts as a copy of the FINISHED Module 3
+app, so before/app[2] is that finished Module 3 app. Slice every app file from the BUILT reference
+app ${WT}/reference_app/${REFDIR}/ at video 2's state (do not hand-write app code); prior Module 3
+symbols are referenced by exact name, not reimplemented.`
   } else {
-    log(`m${MODULE} v${it.v}: built + committed ${reportedSha}`)
+    const pdir = dirName(v.prev)
+    carry = `before/app[${v.v}] = after/app of the prior video, carried forward BYTE-FOR-BYTE:
+  cp -R ${WT}/module_4/${pdir}/after/app/.  ${WT}/module_4/${dir}/before/app/
+(the prior after/app already exists this run; do NOT reconstruct; remove any __pycache__ after.)`
   }
 
-  // --- AUDIT vK (slice_gate drift-vs-card  +  teaching-layer review) ---
-  log(`m${MODULE} AUDIT video ${it.v}: slice_gate drift-vs-card + teaching review`)
-  const a = await agent(auditPrompt(it), {
-    label: `audit:m${MODULE}-${it.v}`,
-    phase: 'Build',
-    schema: AUDIT_SCHEMA,
-  }).catch(() => null)  // audit return is advisory; a null does not abort - but we cannot confirm pass
+  const appBuild = slidesOnly ? '' : `
+APP (slice from the reference app, the source of truth):
+- ${carry}
+- after/app[${v.v}] = before/app[${v.v}] PLUS exactly this video's DoD delta. Slice the delta files
+  verbatim from ${WT}/reference_app/${REFDIR}/medassist/ at this video's state; if a file is the later
+  form, slice it back to THIS video's form per the DoD video-${v.v} delta. Apply ONLY that delta:
+    cp -R ${WT}/module_4/${dir}/before/app/.  ${WT}/module_4/${dir}/after/app/   then add/modify delta files.
+- DoD video-${v.v} declared files: ${v.dodFiles || '(none)'}
+- DoD video-${v.v} declared symbols: ${v.dodSymbols || '(none)'}
+- after/app imports clean under ${PY}; NO live API calls (OpenAI/LiteLLM/serper/Pinecone/Bedrock
+  mocked in tests); shared corpus referenced from assets/, never copied into the app.`
 
-  const driftPass = !!(a && a.drift_pass)
-  const codexPass = !!(a && a.codex_pass)
-  results.push({
-    video: it.v, slug: it.slug,
-    committed, reportedSha,
+  const nbBuild = v.sub.includes('notebooks') ? `
+NOTEBOOKS (from the per-video research plan cell-by-cell, plans/module4/video_${v.v}.md):
+- before/notebooks/${v.slug.replace(/-/g, '_')}.ipynb: teaching cells bare # None; setup fully runnable;
+  markdown lead-in + HTML on-camera cue per # None; 4-beat arc per concept; diagram placeholder per concept.
+- after/notebooks/<same>.ipynb: every # None filled + runnable; cell-for-cell identical to before.` : ''
+
+  const slidesBuild = slidesIn ? `
+SLIDES: build module_4/${dir}/before/slides/ by DELEGATING to /build-slides 4 ${v.v} (Dometrain OFFLINE
+Reveal deck: vendored reveal + embedded diagram PNGs, NO CDN, NO live mermaid). before/slides only -
+there is NEVER an after/slides.` : ''
+
+  return `You are the BUILD step for ONE MedAssist course video in a SEQUENTIAL build that runs in ITS
+OWN worktree (module-level parallelism). Module 4, video ${v.v} (slug: ${v.slug}).
+WORK ONLY inside ${WT} on branch module_4. Use git -C ${WT} for git. Absolute paths under ${WT}.
+SAFETY: create + edit this video's files only; commit; never delete outside module_4/${dir}; no push/merge.
+
+GROUNDING INPUTS (read first, all under ${WT}):
+1. CARD:     plans/module4/tasks/video_${v.v}.card.yaml
+2. DoD:      reference_app/${REFDIR}/plans/DEFINITION_OF_DONE_${REFDIR}.md (video ${v.v} section + V-rows)
+3. RESEARCH: plans/module4/video_${v.v}.md (cell-by-cell notebook, slides outline, App Delta, diagrams)
+4. REFERENCE APP: reference_app/${REFDIR}/ (the BUILT app = app-code source of truth)
+
+RUN /build-video ${v.v} in BLANKET-GO mode (autonomous, no human 5-cell checkpoints; validation +
+AI-tells scan still run at every batch boundary). sub_folders: [${v.sub.join(', ')}]. Build ONLY these.
+Course dir: module_4/${dir}/
+${appBuild}${nbBuild}${slidesBuild}
+DIAGRAMS: fill the research plan's <!-- DIAGRAM --> placeholders as .mmd under plans/module4/video_${v.v}/diagrams/.
+
+RULES: plain ASCII, zero AI-tells (no em/en dash, no Unicode multiply, no bare --- in prose). Use ${PY}
+for import smoke; NO live API calls. Never commit __pycache__:
+  find ${WT}/module_4/${dir} -name __pycache__ -type d -exec rm -rf {} + 2>/dev/null
+
+COMMIT on module_4 (the durable checkpoint):
+  find ${WT}/module_4/${dir} -name __pycache__ -type d -exec rm -rf {} + 2>/dev/null
+  git -C ${WT} add module_4/${dir} plans/module4/video_${v.v}/diagrams 2>/dev/null
+  git -C ${WT} commit -m "build(m4 ${v.v}): ${v.slug}"
+  git -C ${WT} rev-parse HEAD
+
+ALWAYS call StructuredOutput at the end: video, built_subfolders, committed (bool), commit_sha
+(from rev-parse, or ""), one-line summary.`
+}
+
+function auditPrompt(v) {
+  const dir = dirName(v.v)
+  const prevDir = dirName(v.prev)
+  const slidesOnly = v.sub.length === 1 && v.sub[0] === 'slides'
+  const lastFlag = v.v === 'epilogue' ? ' --last' : ''
+  const declared = (v.dodFiles || v.dodSymbols)
+    ? `--declared-files "${v.dodFiles}" --declared-symbols "${v.dodSymbols}"`
+    : '--declared-files "" --declared-symbols ""'
+
+  return `You are the AUDIT step (audit video AGAINST ITS CARD) for Module 4 video ${v.v} (${v.slug}),
+built in ${WT} on branch module_4. Judge the COMMITTED tree, do not fix. Two checks, deterministic first.
+
+DRIFT GATE (deterministic - run slice_gate.py, report exactly what it prints):
+  ${PY} ${GATE} ${WT} 4 ${v.v} ${v.prev} --course-dir ${WT} --venv ${PY} ${declared}${lastFlag}
+It prints JSON {checkpoint_ok, delta_scope_ok, continuity_ok, tests_ok, problems:[...], soft_notes:[...]}
+and exits 0 (pass) or 2 (fail). Capture the full JSON.
+PASS iff exit 0 AND the printed "problems" array is EMPTY. Soft notes are NOT failures (the slides-only
+genesis-continuity note${v.v === '2' ? ' for this genesis video (before/app[2] is the finished Module 3 app)' : ''}, the no-per-video-snapshot
+checkpoint note). Set drift_pass accordingly; put the joined problems array in "problems" (or "").
+
+TEACHING-LAYER CHECK (vs the card + DoD V-rows; judge git-tracked files only, ignore __pycache__/
+.pytest_cache/.ipynb_checkpoints):
+- Only the card's sub_folders were built (${v.sub.join(', ')}); no invented sub-folder; never after/slides.
+${slidesOnly
+  ? '- This is SLIDES-ONLY: ONLY before/slides exists; no app, no notebooks, no after/ side.'
+  : `- after/app = before/app + exactly the DoD video-${v.v} delta; imports clean under ${PY}.
+- Continuity: ${v.prev === '0' ? 'genesis (no prior after/app), continuity vacuous.' : v.v === '2' ? 'genesis app (before/app[2] is the finished Module 3 app copied in); continuity vs a prior in-module after/app is vacuous, content pinned by delta-scope.' : `diff -rq --exclude=__pycache__ ${WT}/module_4/${prevDir}/after/app ${WT}/module_4/${dir}/before/app must be empty.`}
+${v.sub.includes('notebooks') ? '- before notebook teaching cells are bare # None (committed source == "# None"); after every # None filled + cell-for-cell parity; 4-beat + diagram per concept.' : ''}
+${v.sub.includes('slides') ? '- before/slides present, offline Dometrain Reveal deck (vendored reveal, embedded PNGs, no CDN/live-mermaid).' : ''}`}
+- AI-tells clean across module_4/${dir} (no em/en dash, no Unicode multiply, no bare --- in prose).
+You MAY use codex if available (codex exec --model gpt-5.5 -C ${WT} ...); else do the audit yourself.
+Set codex_pass = true iff the teaching-layer check is clean; put real findings in "findings" (or "").
+
+ALWAYS call StructuredOutput at the end: video, drift_pass (bool), codex_pass (bool), problems, findings.`
+}
+
+const summary = []
+for (const v of VIDEOS) {
+  phase('Build')
+
+  const build = await agent(buildPrompt(v), {
+    label: `build:m4-${v.v}`, phase: 'Build', schema: BUILD_SCHEMA,
+  }).catch(() => null)
+
+  const audit = await agent(auditPrompt(v), {
+    label: `audit:m4-${v.v}`, phase: 'Build', schema: AUDIT_SCHEMA,
+  }).catch(() => null)
+
+  const built = !!(build && build.committed)
+  const driftPass = !!(audit && audit.drift_pass)
+  const codexPass = !!(audit && audit.codex_pass)
+  const ok = driftPass && codexPass
+  summary.push({
+    video: v.v, slug: v.slug, built,
+    commit_sha: build ? (build.commit_sha || '') : '',
     drift_pass: driftPass, codex_pass: codexPass,
-    problems: a ? a.problems : 'audit agent returned null',
   })
+  log(`m4 v${v.v} (${v.slug}): built=${built} drift_pass=${driftPass} codex_pass=${codexPass}`)
 
-  if (!driftPass) {
-    log(`m${MODULE} v${it.v}: DRIFT GATE FAILED (or audit null) - ${a ? a.problems : 'no audit result'}. STOPPING the chain (continuity would propagate the drift). Fix /build-video ${it.v} and resume from git.`)
-    break
+  if (!ok) {
+    log(`STOPPING at v${v.v}: ${audit ? (audit.problems || audit.findings || 'audit failed') : 'no audit result'}.`)
+    return { stoppedAt: v.v, summary }
   }
-  if (!codexPass) {
-    log(`m${MODULE} v${it.v}: drift gate PASSED but teaching review flagged issues: ${a.problems}. STOPPING for review (teaching layer not clean). Fix and resume.`)
-    break
-  }
-  log(`m${MODULE} v${it.v}: AUDIT PASS (drift-gate + teaching). advancing.`)
-  if (reportedSha) prevTip = reportedSha
 }
 
-const passed = results.filter((r) => r.drift_pass && r.codex_pass)
-log(`m${MODULE} done: ${passed.length}/${VIDEOS.length} videos built + audited clean on ${BRANCH}`)
-
-return {
-  module: MODULE,
-  worktree: WT,
-  branch: BRANCH,
-  total: VIDEOS.length,
-  passed: passed.length,
-  all_clean: passed.length === VIDEOS.length,
-  videos: results,
-}
+return { done: true, total: VIDEOS.length, summary }
