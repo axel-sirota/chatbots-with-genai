@@ -9,17 +9,18 @@ You are a build agent in your OWN git worktree. Build ONLY this video. Touch ONL
 - research plan (read it first, it is the cell-by-cell skeleton): plans/module2/video_6.md
 
 ## Continuity (app artifacts)
-- app_artifact_in:  [run_loop, TOOLS, _run_tool, tool_spec, chat_with_tools, SYSTEM_PROMPT, web_search, file_search, build_agent, run_agent, DEFAULT_TOOLS]
+- app_artifact_in:  [run_loop, web_search, file_search, _run_tool, tool_spec, build_agent, run_agent, DEFAULT_TOOLS, _model_string]
   (== Video 5 app_artifact_out, byte-for-byte: the hand-loop symbols plus the LangGraph react agent.
   At this point medassist.llm.client.chat still calls OpenAI DIRECTLY, and config.DEFAULT_MODEL_ID is
   the bare "gpt-4o-mini" form. The carried set keeps the prior-video spelling exactly so the chain
   app_artifact_in[6] == app_artifact_out[5] holds.)
-- app_artifact_out: [run_loop, TOOLS, _run_tool, tool_spec, chat_with_tools, SYSTEM_PROMPT, web_search, file_search, build_agent, run_agent, DEFAULT_TOOLS, DEFAULT_MODEL_ID]
+- app_artifact_out: [run_loop, web_search, file_search, _run_tool, tool_spec, build_agent, run_agent, DEFAULT_TOOLS, _model_string, chat, DEFAULT_MODEL_ID]
   (same carried set, with chat() now UPGRADED to route through litellm.completion using the model id
-  from config, and DEFAULT_MODEL_ID added as the LiteLLM provider-prefixed string "openai/gpt-4o-mini".
-  The chat(messages) -> str contract is identical to Module 1, so the loop, the graph, and the tools
-  keep working untouched. agent/graph.py _model_string() already normalizes the prefixed string for
-  init_chat_model, so the LangGraph path is unchanged.)
+  from config (so chat is re-exposed as the LiteLLM call layer), and DEFAULT_MODEL_ID added as the
+  LiteLLM provider-prefixed string "openai/gpt-4o-mini". The chat(messages) -> str contract is identical
+  to Module 1, so the loop, the graph, and the tools keep working untouched. agent/graph.py
+  _model_string() already normalizes the prefixed string for init_chat_model, so the LangGraph path is
+  unchanged.)
 
 ## Sub-folders to build
 - sub_folders: [app, notebooks, slides]

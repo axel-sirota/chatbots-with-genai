@@ -10,6 +10,6 @@ files_owned:
   - module_2/video_11/before/
   - module_2/video_11/after/
   - plans/module2/video_11/diagrams/
-app_artifact_in: [run_agent, build_agent, graph.py, chat, safe_tool, with_retries]
-app_artifact_out: [run_agent, trace, Span, reset_traces, get_traces]
+app_artifact_in: [run_agent, build_agent, DEFAULT_TOOLS, web_search, file_search, calculator, now, bmi, SYSTEM_PROMPT, respond, check_input, check_output, Verdict, REFUSAL_MESSAGE, safe_tool, with_retries, DEFAULT_RETRIES, DEFAULT_BASE_DELAY]
+app_artifact_out: [run_agent, build_agent, DEFAULT_TOOLS, web_search, file_search, calculator, now, bmi, SYSTEM_PROMPT, respond, check_input, check_output, Verdict, REFUSAL_MESSAGE, safe_tool, with_retries, DEFAULT_RETRIES, DEFAULT_BASE_DELAY, trace, Span, reset_traces, get_traces]
 sub_folders: [app, notebooks, slides]

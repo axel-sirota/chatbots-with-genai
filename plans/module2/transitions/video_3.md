@@ -9,9 +9,9 @@ You are a build agent in your OWN git worktree. Build ONLY this video. Touch ONL
 - research plan (read it first, it is the cell-by-cell skeleton): plans/module2/video_3.md
 
 ## Continuity (app artifacts)
-- app_artifact_in:  [medassist.agent.loop.run_loop, medassist.agent.loop.DEFAULT_MAX_STEPS, medassist.tools.web_search.web_search, medassist.llm.client.chat, medassist.memory.conversation.new_conversation, medassist.memory.conversation.add_user, medassist.memory.conversation.add_assistant, medassist.memory.conversation.SYSTEM_PROMPT]
+- app_artifact_in:  [run_loop, DEFAULT_MAX_STEPS, web_search, chat, new_conversation, add_user, add_assistant, SYSTEM_PROMPT]
   (== Video 2 app_artifact_out plus the carried Module 1 web_search, client.chat, and conversation helpers the loop is built on; before/app exposes exactly these by exact name)
-- app_artifact_out: [medassist.tools.schemas.tool_spec, medassist.llm.client.chat_with_tools, medassist.agent.loop.TOOLS, medassist.agent.loop.run_loop]
+- app_artifact_out: [tool_spec, chat_with_tools, TOOLS, run_loop]
   (NEW tools/schemas.py tool_spec; UPGRADED llm/client.py chat_with_tools; agent/loop.py now exposes a TOOLS registry with web_search registered and a tool-dispatching run_loop. file_search joins TOOLS only in Video 4, not here.)
 
 ## Sub-folders to build
@@ -40,7 +40,7 @@ You are a build agent in your OWN git worktree. Build ONLY this video. Touch ONL
 - after/app imports + smoke-runs; it exposes app_artifact_out by exact name (tool_spec,
   chat_with_tools, TOOLS with web_search registered, the tool-dispatching run_loop).
 - Beat 4 (Section 4, the app build) references app_artifact_in by exact name: run_loop,
-  DEFAULT_MAX_STEPS, web_search, client, conversation.new_conversation/add_user/add_assistant.
+  DEFAULT_MAX_STEPS, web_search, chat, new_conversation, add_user, add_assistant.
 - AI-tells clean: plain ASCII, no em/en dashes, no Unicode multiplication sign, no bare separators in prose.
 - before notebook teaching cells are bare # None; setup cells (install openai 2.43.0 + httpx,
   imports, OpenAI client, getpass) runnable.

@@ -9,16 +9,17 @@ You are a build agent in your OWN git worktree. Build ONLY this video. Touch ONL
 - research plan (read it first, it is the cell-by-cell skeleton): plans/module2/video_9.md
 
 ## Continuity (app artifacts)
-- app_artifact_in:  [build_agent, run_agent, web_search, file_search, tool_spec, SYSTEM_PROMPT, remember, recall, calculator, now, bmi]
-  (the video 8 result, carried in by exact name: the LangGraph react agent build_agent / run_agent
-  with DEFAULT_TOOLS = web_search, file_search, calculator, now, bmi; tool_spec, the MedAssist
-  SYSTEM_PROMPT persona, and the mem0 remember / recall helpers carried forward; and app.respond
-  calling graph.run_agent directly with NO guardrails.)
-- app_artifact_out: [build_agent, run_agent, web_search, file_search, tool_spec, SYSTEM_PROMPT, remember, recall, calculator, now, bmi, respond, check_input, check_output, Verdict, REFUSAL_MESSAGE]
+- app_artifact_in:  [run_loop, TOOLS, _run_tool, tool_spec, chat_with_tools, SYSTEM_PROMPT, web_search, file_search, build_agent, run_agent, DEFAULT_TOOLS, DEFAULT_MODEL_ID, remember, recall, calculator, now, bmi]
+  (this is video 8 after/app, carried in by exact name and byte-for-byte: the LangGraph react agent
+  build_agent / run_agent with DEFAULT_TOOLS = web_search, file_search, calculator, now, bmi; the
+  hand-loop teaching reference run_loop / TOOLS / _run_tool / chat_with_tools; tool_spec; the
+  MedAssist SYSTEM_PROMPT persona; the mem0 remember / recall helpers; DEFAULT_MODEL_ID; and
+  app.respond calling graph.run_agent DIRECTLY with NO guardrails.)
+- app_artifact_out: [run_loop, TOOLS, _run_tool, tool_spec, chat_with_tools, SYSTEM_PROMPT, web_search, file_search, build_agent, run_agent, DEFAULT_TOOLS, DEFAULT_MODEL_ID, remember, recall, calculator, now, bmi, check_input, check_output, Verdict, REFUSAL_MESSAGE]
   (this video adds the guardrails layer medassist/guardrails/policy.py exposing check_input,
   check_output, the Verdict frozen dataclass, and REFUSAL_MESSAGE, and rewires app.respond to wrap
   the SAME graph.run_agent with check_input before it and check_output after it. The agent, tools,
-  and persona are untouched.)
+  persona, and memory are untouched, so every carried-in symbol stays in OUT unchanged.)
 
 ## Sub-folders to build
 - sub_folders: [app, notebooks, slides]
@@ -49,7 +50,7 @@ You are a build agent in your OWN git worktree. Build ONLY this video. Touch ONL
 ## Self-verify before reporting done
 - before/app == video 8 after/app byte-for-byte (the agent with utilities registered, no guardrails package).
 - after/app is a FULL runnable copy: it adds guardrails/policy.py + the guarded respond, imports + smoke-runs.
-- after/app exposes the app_artifact_out symbols by exact name: check_input, check_output, Verdict,
+- after/app exposes the app_artifact_out delta by exact name: check_input, check_output, Verdict,
   REFUSAL_MESSAGE in guardrails/policy.py, and the guarded respond in app.py wrapping graph.run_agent.
 - Beat 4 references the app_artifact_in by exact name (app.respond and graph.run_agent): check_input
   runs before graph.run_agent, check_output runs after.
