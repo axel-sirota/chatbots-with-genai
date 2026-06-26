@@ -18,7 +18,7 @@ same one shipped since Module 1; the Space serves exactly that window at a publi
   MedAssist becomes a public, multi-user, internet-hosted Space - deploy packaging and discipline,
   not new bot behavior).
 - Worktree: `wf/module_7` (work ONLY inside this worktree; never touch the main checkout).
-- Branch: `module_7` (the per-module build branch; never push, never merge from here).
+- Branch: `wf/module_7` (the per-module build branch; never push, never merge from here).
 - Video count: 8 numbered videos plus 1 epilogue = 9 build units.
 - Source of truth for app code: the BUILT reference app at `reference_app/module7/`. Videos are
   SLICED from it; app code is never re-invented.
@@ -43,7 +43,8 @@ the DoD declared files/symbols that define this video's delta (what the audit ch
 - Note: opening concept slide. What a Space is (a hosted app built from a git repo), the two Space
   types (managed Gradio SDK vs Docker), the hardware tiers, how a Space turns the local Gradio app
   into a public URL. Build ONLY `before/slides/`. No app, no notebook, no `after/` side. prev = 0
-  (genesis); the first app delta appears in video 2. V1.0 is "no app delta".
+  (genesis); the first app delta appears in video 2. V1.0 is "no app delta": before/app == after/app
+  == the finished Module 6.5 app.
 
 ### Video 2 - prepare-the-app (adds the deploy entry point + pinned requirements)
 - id: m7-v2
@@ -57,9 +58,9 @@ the DoD declared files/symbols that define this video's delta (what the audit ch
   `demo` + a `__main__` launch via deploy.space_app.build_demo; V2.2 pinned requirements.txt, every
   runtime dep `==`; V2.3 import builds the Gradio Blocks offline, providers mocked; V2.4 pin check;
   V2.5 manual local launch on camera.)
-- prev = 1 (slides-only predecessor; this is the GENESIS app of the module - it starts as a copy of
-  the finished Module 6.5 app PLUS the v2 deploy delta. Continuity holds vacuously; before/app
-  content is pinned by delta-scope, not by a prior after/app in this module.)
+- prev = 1 (slides-only predecessor; this is the GENESIS app of the module's build loop - it starts
+  as a copy of the finished Module 6.5 app PLUS the v2 deploy delta. Continuity holds vacuously;
+  before/app content is pinned by delta-scope, not by a prior after/app in this module.)
 
 ### Video 3 - create-and-push (adds the Space frontmatter + git-push deploy)
 - id: m7-v3
@@ -186,7 +187,7 @@ AUDITS clean. A broken video corrupts every later carry, so a failure STOPS the 
 
 ### Step 1: BUILD video K
 Run `/build-video K` in BLANKET-GO mode (autonomous, no human 5-cell checkpoints, but validation and
-the AI-tells scan still run at every batch boundary) inside `wf/module_7` on branch `module_7`.
+the AI-tells scan still run at every batch boundary) inside `wf/module_7` on branch `wf/module_7`.
 Building means:
 - Slice `before/app[K]` and `after/app[K]` from the BUILT reference app `reference_app/module7/` per
   the card diff. Carry `before/app[K]` from `after/app[K-1]` byte-for-byte (CARVE, do not retype).
@@ -202,7 +203,7 @@ Building means:
 - Clean runtime junk (no __pycache__, no .pytest_cache, no .ipynb_checkpoints tracked).
 
 ### Step 2: COMMIT video K
-Commit on `module_7` with message `build(m7 K): <slug>` (for the epilogue, `build(m7 epilogue):
+Commit on `wf/module_7` with message `build(m7 K): <slug>` (for the epilogue, `build(m7 epilogue):
 public-space-backed-by-bedrock`). The commit is the durable checkpoint; git is the source of truth,
 not any agent return value.
 
@@ -239,7 +240,7 @@ finished Module 7 reference app; the epilogue reconciles --last), then FINISH.
 
 ## Resume rule
 
-The last `build(m7 K)` commit on `module_7` is the resume point. Never rebuild a committed video;
+The last `build(m7 K)` commit on `wf/module_7` is the resume point. Never rebuild a committed video;
 pick up from the next video after the last good commit. Because git is the durable checkpoint, a
 skipped agent return or a compaction mid-run does not lose work: re-read the commit log, find the
 last `build(m7 K)`, and continue from K+1.

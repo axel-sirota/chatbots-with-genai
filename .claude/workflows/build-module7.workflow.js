@@ -129,7 +129,7 @@ there is NEVER an after/slides.` : ''
 
   return `You are the BUILD step for ONE MedAssist course video in a SEQUENTIAL build that runs in ITS
 OWN worktree (module-level parallelism). Module 7, video ${v.v} (slug: ${v.slug}).
-WORK ONLY inside ${WT} on branch module_7. Use git -C ${WT} for git. Absolute paths under ${WT}.
+WORK ONLY inside ${WT} on branch wf/module_7. Use git -C ${WT} for git. Absolute paths under ${WT}.
 SAFETY: create + edit this video's files only; commit; never delete outside module_7/${dir}; no push/merge.
 
 Module 7 DEPLOYS the existing app (Hugging Face Space packaging + discipline). It adds DEPLOY
@@ -172,7 +172,7 @@ function auditPrompt(v) {
     : '--declared-files "" --declared-symbols ""'
 
   return `You are the AUDIT step (audit video AGAINST ITS CARD) for Module 7 video ${v.v} (${v.slug}),
-built in ${WT} on branch module_7. Judge the COMMITTED tree, do not fix. Two checks, deterministic first.
+built in ${WT} on branch wf/module_7. Judge the COMMITTED tree, do not fix. Two checks, deterministic first.
 
 DRIFT GATE (deterministic - run slice_gate.py, report exactly what it prints):
   ${PY} ${GATE} ${WT} 7 ${v.v} ${v.prev} --course-dir ${WT} --venv ${PY} ${declared}${lastFlag}
