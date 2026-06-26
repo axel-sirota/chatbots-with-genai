@@ -152,7 +152,7 @@ RULES: plain ASCII, zero AI-tells (no em/en dash, no Unicode multiply, no bare -
 for import smoke; NO live API calls. Never commit __pycache__:
   find ${WT}/module_7/${dir} -name __pycache__ -type d -exec rm -rf {} + 2>/dev/null
 
-COMMIT on module_7 (the durable checkpoint):
+COMMIT on wf/module_7 (the durable checkpoint):
   find ${WT}/module_7/${dir} -name __pycache__ -type d -exec rm -rf {} + 2>/dev/null
   git -C ${WT} add module_7/${dir} plans/module7/video_${v.v}/diagrams 2>/dev/null
   git -C ${WT} commit -m "build(m7 ${v.v}): ${v.slug}"
