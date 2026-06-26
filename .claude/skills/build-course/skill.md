@@ -72,6 +72,16 @@ here up front so the whole batch is vetted before any build starts):
    ~/.venv/ai-global/bin/python3 .claude/skills/workflow-execute/scripts/load_wave.py plans/module<N> --json
    ```
 4. **Worktree** - `wf/module_<N>` is registered (`git worktree list`) at a clean base.
+5. **Clean base (anti-pollution guard)** - `main` carries ZERO real `module_<N>/` code files (the
+   base is a bare `.gitkeep` scaffold like `module_1/`). A prior drifted build committed into `main`
+   poisons every slice. Check deterministically:
+   ```bash
+   git ls-tree -r --name-only main -- module_<N>/ | grep -cE '\.(py|ipynb|html)$'   # MUST be 0
+   ```
+   Non-zero -> NOT dispatchable: the base is polluted; scrub `module_<N>/` on `main` back to scaffold
+   (mirror `module_1/`), recreate `wf/module_<N>`, then re-check. (This is the exact failure that made
+   an earlier M2 build unbuildable: 629 drifted files sat committed in `main` and every worktree
+   inherited them.)
 
 Also compute each module's RESUME POINT from git (so the matrix shows real remaining work):
 ```bash
@@ -80,13 +90,14 @@ git -C wf/module_<N> log --oneline main..HEAD --grep '^build(m<N> ' | head -1   
 
 Render the matrix in chat:
 ```
-Module | DoD | RefApp green | Cards (load_wave) | Worktree | Last built | Action
-  1    |  ok |    ok        |  ok (problems [])  |   ok     |  v3        | resume at v4
-  2    |  ok |    ok        |  ok                |   ok     |  v1        | resume at v2
-  3    |  ok |    ok        |  ok                | MISSING  |  -         | run /workflow-plan 3 first
+Module | DoD | RefApp green | Cards (load_wave) | Worktree | Base | Last built | Action
+  1    |  ok |    ok        |  ok (problems [])  |   ok     | clean|  v3        | resume at v4
+  2    |  ok |    ok        |  ok                |   ok     | clean|  v1        | resume at v2
+  3    |  ok |    ok        |  ok                | MISSING  |  -   |  -         | run /workflow-plan 3 first
 ```
-Any module with a missing prerequisite is NOT dispatchable - name the exact command that fixes it
-(`/iterative-app-building N`, `/build-reference-app N`, `/workflow-plan N`). If `--check-only`, STOP here.
+Any module with a missing prerequisite (including a POLLUTED base) is NOT dispatchable - name the
+exact command that fixes it (`/iterative-app-building N`, `/build-reference-app N`,
+`/workflow-plan N`, or scrub `module_<N>/` on main). If `--check-only`, STOP here.
 
 ## Step 3 - DISPATCH PLAN (show, get go, then hand off)
 

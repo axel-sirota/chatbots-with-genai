@@ -66,8 +66,24 @@ worktree; it NEVER creates worktrees itself.
    refuse: run `/workflow-plan <N>` first (it lays the worktree down). As a recovery, you MAY create
    it with `bash .claude/skills/workflow-execute/scripts/worktree.sh up module_<N>`, but the
    canonical owner of worktree creation is `/workflow-plan`.
+5. **CLEAN BASE (the anti-pollution guard) - the base must be a bare scaffold.** Before building,
+   the worktree's `module_<N>/` must contain ONLY `.gitkeep` scaffold files (zero real
+   `.py`/`.ipynb`/`.html`), EXCEPT the legitimate per-video build commits this run already made. A
+   prior drifted build that was committed into `main` (or baked into the worktree base) poisons every
+   slice: the build layers onto stale content and the audit keeps catching drift that resets cannot
+   clear. Check it deterministically:
+   ```bash
+   # real (non-scaffold) files present in the worktree base that are NOT from this run's build commits
+   git -C wf/module_<N> ls-tree -r --name-only main -- module_<N>/ | grep -E '\.(py|ipynb|html)$' | head
+   ```
+   If `main` (the base) carries ANY real `module_<N>/` code files, STOP and refuse:
+   > Module <N> base is POLLUTED: `main` carries <count> real files under `module_<N>/` (a prior
+   > drifted build committed into main). Scrub it back to a bare `.gitkeep` scaffold first (mirror
+   > `module_1/`), recreate `wf/module_<N>`, then rebuild. Do NOT build onto a polluted base.
+   Module 1 is the reference for a clean base: `module_1/` on `main` is pure `.gitkeep` scaffold (0
+   real files). Every module's base must look like that before its build begins.
 
-All four are REFUSALS, not warnings.
+All five are REFUSALS, not warnings.
 
 ## Command Arguments
 
