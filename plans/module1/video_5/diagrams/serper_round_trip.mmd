@@ -1,0 +1,12 @@
+sequenceDiagram
+    autonumber
+    participant N as Notebook
+    participant S as serper.dev
+    participant G as Google
+
+    N->>S: POST /search, header X-API-KEY, body {"q": query}
+    S->>G: run the query
+    G-->>S: ranked result pages
+    S-->>N: JSON with an organic[] array (title, link, snippet, position)
+
+    Note over N: An empty organic[] is a valid "no results" response, not an error.
