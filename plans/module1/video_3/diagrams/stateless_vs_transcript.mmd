@@ -1,0 +1,21 @@
+flowchart TB
+    subgraph BROWSER["What the browser shows"]
+        direction LR
+        B1["user: What is hypertension?"]:::turn
+        B2["assistant: answer 1"]:::turn
+        B3["user: What are its common causes?"]:::turn
+        B1 --> B2 --> B3
+    end
+
+    subgraph SENT["What the API call sends"]
+        direction LR
+        S1["user: What are its common causes?"]:::sent
+    end
+
+    SENT --> MODEL["OpenAI model<br/>stateless: sees only what we send"]:::model
+
+    BROWSER -.->|"respond() ignores history"| SENT
+
+    classDef turn fill:#ede9fe,stroke:#6d28d9,color:#2e1065;
+    classDef sent fill:#fef3c7,stroke:#d97706,color:#78350f,font-weight:bold;
+    classDef model fill:#16a34a,stroke:#0b6b2f,color:#ffffff,font-weight:bold;
