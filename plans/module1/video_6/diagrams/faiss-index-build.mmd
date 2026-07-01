@@ -1,0 +1,14 @@
+flowchart LR
+    CORPUS["MedQA textbook<br/>passages"]:::step
+    EMB["MiniLM encode<br/>-> 384d float32"]:::step
+    NORM["faiss.normalize_L2"]:::step
+    IDX["FAISS IndexFlatIP(384)<br/>.add"]:::result
+
+    CORPUS --> EMB --> NORM --> IDX
+
+    NOTE[/"Build once: this whole pipeline<br/>runs a single time, not per query"/]:::note
+    NOTE -.-> IDX
+
+    classDef step fill:#ede9fe,stroke:#6d28d9,color:#2e1065;
+    classDef result fill:#16a34a,stroke:#0b6b2f,color:#ffffff,font-weight:bold;
+    classDef note fill:#ecfdf5,stroke:#16a34a,color:#065f46,font-style:italic;

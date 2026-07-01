@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build a File Search Function over the Medical Files - MedAssist Module 1 Video 6</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 1 - FILE SEARCH OVER YOUR OWN FILES</p>
+      <h1 class="dt-title">MedAssist can search the web. It still cannot read your own medical files</h1>
+    </div>
+    <p class="dt-subhead">This video gives the chatbot eyes on its own documents.</p>
+    <div class="dt-bignum">06</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Keyword search <span class="accent">misses meaning</span></h1>
+    <p class="dt-body">Search for what causes a heart attack against a textbook line that only ever says myocardial infarction, and a keyword scan returns nothing. Zero shared words, even though the meaning is identical.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT</p>
+    <h1 class="dt-title">Meaning becomes <span class="accent">geometry</span></h1>
+    <p class="dt-subhead">Embeddings turn text into vectors so similar meanings sit close together.</p>
+    <div class="dt-figure"><img src="assets/keyword-miss-vs-embedding.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE MECHANISM - BUILD</p>
+    <h1 class="dt-title">Index once, <span class="accent">search many times</span></h1>
+    <p class="dt-subhead">Embed the corpus into a FAISS index, then embed each query and pull the nearest passages.</p>
+    <div class="dt-figure"><img src="assets/faiss-index-build.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE MECHANISM - QUERY</p>
+    <h1 class="dt-title">Same model, <span class="accent">same space</span></h1>
+    <p class="dt-subhead">A query is embedded the same way, then FAISS finds the closest passages by score.</p>
+    <div class="dt-figure"><img src="assets/file-search-query-flow.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHERE WE GO NEXT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Your second tool, <span class="accent">beside web_search</span></h1>
+    <p class="dt-body">We write file_search as a plain function now, called directly. Later an agent chooses when to call it, and Module 3 makes the retrieval production grade. The corpus is OCR-derived textbook text, so minor scanning artifacts are expected; MedAssist stays informational, not diagnostic.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

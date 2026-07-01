@@ -1,0 +1,16 @@
+flowchart LR
+    UQ["user query"]:::io
+    QE["same MiniLM encode(query)<br/>as the build step -> (1, 384)"]:::step
+    QN["faiss.normalize_L2"]:::step
+    SCH["index.search(k)<br/>higher score = closer"]:::step
+    MAP["map result ids -><br/>source + text + score"]:::step
+    OUT["return list[dict]"]:::io
+
+    UQ --> QE --> QN --> SCH --> MAP --> OUT
+
+    NOTE[/"file_search returns structured results only -<br/>it is called directly this module, not yet fed<br/>into an LLM call. RAG (grounding an answer<br/>with these results) arrives in Module 3."/]:::note
+    NOTE -.-> OUT
+
+    classDef io fill:#ede9fe,stroke:#6d28d9,color:#2e1065;
+    classDef step fill:#f5f3ff,stroke:#a78bfa,color:#3b0764;
+    classDef note fill:#ecfdf5,stroke:#16a34a,color:#065f46,font-style:italic;

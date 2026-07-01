@@ -1,0 +1,46 @@
+{
+  "title": "Build a File Search Function over the Medical Files - MedAssist Module 1 Video 6",
+  "module": "1",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 1 - FILE SEARCH OVER YOUR OWN FILES",
+      "title": "MedAssist can search the web. It still cannot read your own medical files",
+      "subhead": "This video gives the chatbot eyes on its own documents.",
+      "number": "06"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM FELT",
+      "title": ["Keyword search ", "misses meaning"],
+      "body": "Search for what causes a heart attack against a textbook line that only ever says myocardial infarction, and a keyword scan returns nothing. Zero shared words, even though the meaning is identical."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT",
+      "title": ["Meaning becomes ", "geometry"],
+      "subhead": "Embeddings turn text into vectors so similar meanings sit close together.",
+      "diagram": "keyword-miss-vs-embedding.mmd"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE MECHANISM - BUILD",
+      "title": ["Index once, ", "search many times"],
+      "subhead": "Embed the corpus into a FAISS index, then embed each query and pull the nearest passages.",
+      "diagram": "faiss-index-build.mmd"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE MECHANISM - QUERY",
+      "title": ["Same model, ", "same space"],
+      "subhead": "A query is embedded the same way, then FAISS finds the closest passages by score.",
+      "diagram": "file-search-query-flow.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "WHERE WE GO NEXT",
+      "title": ["Your second tool, ", "beside web_search"],
+      "body": "We write file_search as a plain function now, called directly. Later an agent chooses when to call it, and Module 3 makes the retrieval production grade. The corpus is OCR-derived textbook text, so minor scanning artifacts are expected; MedAssist stays informational, not diagnostic."
+    }
+  ]
+}
