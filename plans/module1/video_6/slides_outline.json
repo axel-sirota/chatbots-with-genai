@@ -6,7 +6,7 @@
       "layout": "opener",
       "eyebrow": "MODULE 1 - FILE SEARCH OVER YOUR OWN FILES",
       "title": "MedAssist can search the web. It still cannot read your own medical files",
-      "subhead": "This video gives the chatbot eyes on its own documents.",
+      "subhead": "This video adds a standalone search tool over its own documents - called directly, not wired into the chat yet.",
       "number": "06"
     },
     {
