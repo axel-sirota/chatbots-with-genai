@@ -203,14 +203,18 @@ def main() -> int:
     tests = run_tests(after_app, venv) if os.path.isdir(after_app) else ["TESTS: no after/app dir"]
 
     # Soft notes (informational, NOT failures): missing per-video ref snapshot, missing declared set,
-    # and the GENESIS continuity note (slides-only predecessor has no after/app to carry forward).
+    # the GENESIS continuity note (slides-only predecessor has no after/app to carry forward), and
+    # "no after/app dir" - a slides-only video legitimately has NO after/app (CLAUDE.md: a slide-only
+    # video has only before/slides). If a video SHOULD add app code, the delta-scope OMISSION check
+    # already hard-fails on the missing declared files, so "no after/app" alone is never a real fail.
     def _is_soft(p: str) -> bool:
         return (p.startswith("CHECKPOINT: no per-video")
                 or p.startswith("DELTA-SCOPE: declared")
-                or p.startswith("CONTINUITY: no prior after/app"))
+                or p.startswith("CONTINUITY: no prior after/app")
+                or p.startswith("TESTS: no after/app dir"))
 
     problems = [p for p in (cont + scope + chk + tests) if not _is_soft(p)]
-    soft = [p for p in (cont + chk + scope) if _is_soft(p)]
+    soft = [p for p in (cont + chk + scope + tests) if _is_soft(p)]
 
     genesis_continuity = any(p.startswith("CONTINUITY: no prior after/app") for p in cont)
 
@@ -219,7 +223,7 @@ def main() -> int:
         "checkpoint_ok": not any(p.startswith("CHECKPOINT:") and "no per-video" not in p for p in chk),
         "delta_scope_ok": not any(p.startswith(("LEAKAGE", "OMISSION")) for p in scope),
         "continuity_ok": genesis_continuity or not cont,
-        "tests_ok": not tests,
+        "tests_ok": not [p for p in tests if not _is_soft(p)],
         "problems": problems,
         "soft_notes": soft,
     }
