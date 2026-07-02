@@ -1,0 +1,20 @@
+flowchart LR
+    LAPTOP["Your laptop /<br/>Colab notebook"]:::io
+
+    subgraph AWS["your AWS account"]
+        direction LR
+        BEDROCK["Bedrock<br/>Claude (Converse)"]:::good
+    end
+
+    OPENAI["OpenAI API<br/>(outside your account)"]:::outside
+
+    LAPTOP -->|"prompts stay in-account"| BEDROCK
+    LAPTOP -.->|"X leaves the account"| OPENAI
+
+    NOTE[/"Bedrock: prompts and completions never<br/>leave your AWS account. Not used to train<br/>base models. HIPAA eligible (SOC, ISO, GDPR)."/]:::note
+    NOTE -.-> BEDROCK
+
+    classDef io fill:#ede9fe,stroke:#6d28d9,color:#2e1065;
+    classDef good fill:#16a34a,stroke:#0b6b2f,color:#ffffff,font-weight:bold;
+    classDef outside fill:#dc2626,stroke:#7f1d1d,color:#ffffff,font-weight:bold;
+    classDef note fill:#ecfdf5,stroke:#16a34a,color:#065f46,font-style:italic;
