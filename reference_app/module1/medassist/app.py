@@ -9,8 +9,20 @@ from __future__ import annotations
 
 import gradio as gr
 
-from medassist.llm import client
+from medassist.config import get_settings
+from medassist.llm import bedrock_client, client
 from medassist.memory import conversation
+
+
+def call_model(messages: list[dict]) -> str:
+    """Dispatch to the configured LLM provider, same messages list either way.
+
+    Epilogue (bedrock-same-calls): MEDASSIST_LLM_PROVIDER selects "openai" (default) or "bedrock" -
+    a config-only switch, no other change to the chat loop (DoD VE.2).
+    """
+    if get_settings().llm_provider == "bedrock":
+        return bedrock_client.chat(messages)
+    return client.chat(messages)
 
 
 def respond(message: str, history: list) -> str:
@@ -36,7 +48,7 @@ def respond(message: str, history: list) -> str:
         elif role == "assistant":
             conversation.add_assistant(messages, content)
     conversation.add_user(messages, message)
-    return client.chat(messages)
+    return call_model(messages)
 
 
 # The MedAssist chat UI. Gradio 6 ChatInterface uses the OpenAI-style {role, content} message
