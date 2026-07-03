@@ -10,7 +10,7 @@ in each plan is taken from that built code, not re-derived.
 |-------------|-----------------------|-----------------------------------|----------|----------|-------|-------|
 | m2-v1       | what-makes-an-agent   | plans/module2/video_1.md          | [x]      | [x]      | [x]   | [x]   |
 | m2-v2       | pure-python-loop      | plans/module2/video_2.md          | [x]      | [x]      | [x]   | [x]   |
-| m2-v3       | web-search-tool       | plans/module2/video_3.md          | [x]      | [x]      | [x]   | [ ]   |
+| m2-v3       | web-search-tool       | plans/module2/video_3.md          | [x]      | [x]      | [x]   | [x]   |
 | m2-v4       | multi-tool-routing    | plans/module2/video_4.md          | [x]      | [x]      | [x]   | [ ]   |
 | m2-v5       | langgraph-react-agent | plans/module2/video_5.md          | [x]      | [x]      | [x]   | [ ]   |
 | m2-v6       | litellm-provider-swap | plans/module2/video_6.md          | [x]      | [x]      | [x]   | [ ]   |
