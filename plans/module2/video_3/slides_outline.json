@@ -1,0 +1,39 @@
+{
+  "title": "Give the Agent Hands: the Web Search Tool - MedAssist Module 2 Video 3",
+  "module": "2",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 2 - WEB SEARCH TOOL",
+      "title": "Give the Agent Hands, the Web Search Tool",
+      "subhead": "The model decides, your code does.",
+      "number": "03"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["Our looping agent ", "is smart but blind"],
+      "body": "Ask it for the latest treatment guidance and it answers from stale training data or admits it cannot know. It already has a real web_search function sitting right there, but nothing lets the model ASK for it."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT",
+      "title": ["A tool is a function, ", "plus a description"],
+      "subhead": "The model never sees your function body - it sees a small JSON schema: a name, a description, and the parameters it takes.",
+      "diagram": "tool-schema-anatomy.mmd"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE MECHANIC",
+      "title": ["The model does not run the function. ", "It REQUESTS a call"],
+      "subhead": "Our code parses the arguments, runs web_search, and feeds the result back into the loop, under the same max_steps guard.",
+      "diagram": "tool-call-loop.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE RISK AND THE BRIDGE",
+      "title": ["Web results are ", "untrusted input"],
+      "body": "Indirect prompt injection is the OWASP number-one risk for agents, so later we add guardrails. For now the agent can reach the web: we add tools/schemas.py tool_spec, upgrade the model call to chat_with_tools, and dispatch web_search inside run_loop. Next video adds a second tool and lets the model choose."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Give the Agent Hands: the Web Search Tool - MedAssist Module 2 Video 3</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 2 - WEB SEARCH TOOL</p>
+      <h1 class="dt-title">Give the Agent Hands, the Web Search Tool</h1>
+    </div>
+    <p class="dt-subhead">The model decides, your code does.</p>
+    <div class="dt-bignum">03</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Our looping agent <span class="accent">is smart but blind</span></h1>
+    <p class="dt-body">Ask it for the latest treatment guidance and it answers from stale training data or admits it cannot know. It already has a real web_search function sitting right there, but nothing lets the model ASK for it.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT</p>
+    <h1 class="dt-title">A tool is a function, <span class="accent">plus a description</span></h1>
+    <p class="dt-subhead">The model never sees your function body - it sees a small JSON schema: a name, a description, and the parameters it takes.</p>
+    <div class="dt-figure"><img src="assets/tool-schema-anatomy.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE MECHANIC</p>
+    <h1 class="dt-title">The model does not run the function. <span class="accent">It REQUESTS a call</span></h1>
+    <p class="dt-subhead">Our code parses the arguments, runs web_search, and feeds the result back into the loop, under the same max_steps guard.</p>
+    <div class="dt-figure"><img src="assets/tool-call-loop.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE RISK AND THE BRIDGE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Web results are <span class="accent">untrusted input</span></h1>
+    <p class="dt-body">Indirect prompt injection is the OWASP number-one risk for agents, so later we add guardrails. For now the agent can reach the web: we add tools/schemas.py tool_spec, upgrade the model call to chat_with_tools, and dispatch web_search inside run_loop. Next video adds a second tool and lets the model choose.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>
