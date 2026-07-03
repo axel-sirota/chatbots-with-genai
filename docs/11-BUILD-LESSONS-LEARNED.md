@@ -236,6 +236,29 @@ that is the source of truth this build carves from; (c) check it against this re
 rules (CLAUDE.md) before assuming a "violation." Only findings that survive this check are real -
 apply fixes only to those, and record why the others were dismissed if the reasoning is non-obvious.
 
+## 15. A research plan's own code can be wrong against the currently-installed library versions
+
+Symptom: video 5's plan specified a hand-rolled `FakeModel` class (with just `.invoke` and
+`.bind_tools` methods) passed directly to `create_react_agent`, to demo the LangGraph react agent
+without a live API key. Running it raised `TypeError: Expected a Runnable, callable or dict` -
+`create_react_agent` requires a real `Runnable`/`BaseChatModel` subclass, not a duck-typed object.
+Swapping in LangChain's own built-in fakes (`FakeListChatModel`, `GenericFakeChatModel`) failed too,
+both raising `NotImplementedError` from `bind_tools()` - neither actually implements tool binding.
+
+Root cause: the plan's "RESEARCH VALIDATED" section cited `create_react_agent`'s call shape from
+docs, but never actually ran the isolated-demo code against a live install before writing it into
+the plan. A pattern can look right by reading the API reference and still fail against a specific
+installed version's stricter type coercion.
+
+Fix (enforced): when a plan's isolated-demo code involves any kind of model/client mocking (not just
+`unittest.mock.patch`, but a hand-rolled duck-typed stand-in object passed INTO a real library
+function), actually execute it in the target venv before trusting it, the same way app-code and
+tests get executed and verified. If it fails, do not keep guessing at fixes indefinitely - after one
+or two targeted attempts, either find the library's own documented test-double (and verify THAT
+against the real function too, not just import it) or fall back to a real API call matching the
+pattern other videos already use for felt-pain demos, and flag the plan's own code as having a
+real bug (not just a version-pin drift) in the build commit message.
+
 ## The meta-lesson
 
 These were almost all process failures, not content failures - the app code, notebook, and slides
