@@ -11,5 +11,5 @@ files_owned:
   - module_1/video_5/after/
   - plans/module1/video_5/diagrams/
 app_artifact_in: [medassist_app, messages, SYSTEM_PROMPT]
-app_artifact_out: [medassist_app, web_search]
+app_artifact_out: [medassist_app, messages, SYSTEM_PROMPT, web_search]
 sub_folders: [app, notebooks, slides]

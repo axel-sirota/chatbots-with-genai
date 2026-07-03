@@ -10,6 +10,6 @@ files_owned:
   - module_1/epilogue/before/
   - module_1/epilogue/after/
   - plans/module1/video_epilogue/diagrams/
-app_artifact_in: [medassist_app, messages, SYSTEM_PROMPT, call_model, web_search, file_search]
-app_artifact_out: [medassist_app, messages, SYSTEM_PROMPT, call_model, web_search, file_search]
+app_artifact_in: [medassist_app, messages, SYSTEM_PROMPT, web_search, file_search]
+app_artifact_out: [medassist_app, messages, SYSTEM_PROMPT, web_search, file_search]
 sub_folders: [app, notebooks, slides]
