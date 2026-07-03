@@ -1,0 +1,46 @@
+{
+  "title": "Make It Not Break - MedAssist Module 2 Video 10",
+  "module": "2",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 2 - ERRORS, RETRIES, AND LIMITS",
+      "title": "Make It Not Break",
+      "subhead": "A demo agent assumes the happy path. A real one assumes failure.",
+      "number": "10"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["Three ways an agent ", "dies in production"],
+      "body": "A tool raises. The API times out or rate-limits. The loop never stops and burns money. A working demo hides all three until something actually breaks."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "CONCEPT 1 - BROKEN TOOLS",
+      "title": ["An exception, ", "not a crash"],
+      "subhead": "Wrap every tool so an exception becomes a clean message the model can read and recover from, instead of one that ends the run.",
+      "diagram": "failure_paths.mmd"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "CONCEPT 2 - TRANSIENT FAILURES AND RETRIES",
+      "title": ["Backoff, ", "then give up gracefully"],
+      "subhead": "Exponential backoff retries a flaky call, doubling the wait each time. After the cap, re-raise so the caller can degrade gracefully instead of retrying forever.",
+      "diagram": "retry_backoff.mmd"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "CONCEPT 3 - THE ITERATION CAP",
+      "title": ["The safety valve ", "against silent spend"],
+      "subhead": "max_steps for the hand loop, recursion_limit for the graph: a runaway halts with a clear message instead of looping forever.",
+      "diagram": "iteration_cap.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "BRIDGE INTO THE BUILD",
+      "title": ["hardening.py: ", "safe, standing, capped"],
+      "body": "We add medassist/agent/hardening.py (safe_tool, with_retries), wire safe_tool into the loop's tool dispatch, and surface the cap. Guardrails kept us safe; this keeps us standing."
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Make It Not Break - MedAssist Module 2 Video 10</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 2 - ERRORS, RETRIES, AND LIMITS</p>
+      <h1 class="dt-title">Make It Not Break</h1>
+    </div>
+    <p class="dt-subhead">A demo agent assumes the happy path. A real one assumes failure.</p>
+    <div class="dt-bignum">10</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Three ways an agent <span class="accent">dies in production</span></h1>
+    <p class="dt-body">A tool raises. The API times out or rate-limits. The loop never stops and burns money. A working demo hides all three until something actually breaks.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">CONCEPT 1 - BROKEN TOOLS</p>
+    <h1 class="dt-title">An exception, <span class="accent">not a crash</span></h1>
+    <p class="dt-subhead">Wrap every tool so an exception becomes a clean message the model can read and recover from, instead of one that ends the run.</p>
+    <div class="dt-figure"><img src="assets/failure_paths.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">CONCEPT 2 - TRANSIENT FAILURES AND RETRIES</p>
+    <h1 class="dt-title">Backoff, <span class="accent">then give up gracefully</span></h1>
+    <p class="dt-subhead">Exponential backoff retries a flaky call, doubling the wait each time. After the cap, re-raise so the caller can degrade gracefully instead of retrying forever.</p>
+    <div class="dt-figure"><img src="assets/retry_backoff.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">CONCEPT 3 - THE ITERATION CAP</p>
+    <h1 class="dt-title">The safety valve <span class="accent">against silent spend</span></h1>
+    <p class="dt-subhead">max_steps for the hand loop, recursion_limit for the graph: a runaway halts with a clear message instead of looping forever.</p>
+    <div class="dt-figure"><img src="assets/iteration_cap.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">BRIDGE INTO THE BUILD</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">hardening.py: <span class="accent">safe, standing, capped</span></h1>
+    <p class="dt-body">We add medassist/agent/hardening.py (safe_tool, with_retries), wire safe_tool into the loop's tool dispatch, and surface the cap. Guardrails kept us safe; this keeps us standing.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>
