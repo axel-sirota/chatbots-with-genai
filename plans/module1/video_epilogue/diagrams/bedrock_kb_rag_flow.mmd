@@ -1,0 +1,29 @@
+flowchart TB
+    subgraph OFFLINE["offline lane: built once"]
+        direction LR
+        S3["S3 corpus<br/>(medical textbooks)"]:::io
+        CHUNK["Bedrock chunks<br/>the documents"]:::proc
+        EMBED["Titan Text<br/>Embeddings V2"]:::proc
+        STORE["vector store<br/>(S3 Vectors)"]:::store
+        S3 --> CHUNK --> EMBED --> STORE
+    end
+
+    subgraph ONLINE["online lane: every query"]
+        direction LR
+        Q["user question"]:::io
+        RETRIEVE["retrieve top<br/>matching passages"]:::proc
+        CLAUDE["Claude on Bedrock"]:::good
+        ANSWER["grounded answer"]:::io
+        Q --> RETRIEVE --> CLAUDE --> ANSWER
+    end
+
+    STORE -.->|"searched at query time"| RETRIEVE
+
+    NOTE[/"The model does not memorize the corpus.<br/>Passages are retrieved fresh for every question."/]:::note
+    NOTE -.-> RETRIEVE
+
+    classDef io fill:#ede9fe,stroke:#6d28d9,color:#2e1065;
+    classDef proc fill:#dbeafe,stroke:#1d4ed8,color:#1e3a8a;
+    classDef store fill:#fef3c7,stroke:#b45309,color:#78350f;
+    classDef good fill:#16a34a,stroke:#0b6b2f,color:#ffffff,font-weight:bold;
+    classDef note fill:#ecfdf5,stroke:#16a34a,color:#065f46,font-style:italic;
