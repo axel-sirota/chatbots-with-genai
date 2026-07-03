@@ -1,7 +1,8 @@
 """Light smoke test for the hand-rolled agent loop (video 2: pure-python-loop).
 
-Educational app: real proof is running the agent. These confirm the loop terminates - both on a
-normal answer and at the max_steps cap. The model (llm.client.chat) is mocked; no live calls.
+Educational app: real proof is running the agent. These confirm the loop terminates - on a normal
+answer, across a scripted multi-step run, and at the max_steps cap. The model (llm.client.chat) is
+mocked; no live calls.
 """
 
 from __future__ import annotations
@@ -17,6 +18,19 @@ def test_loop_returns_answer_and_stops():
         out = loop.run_loop("normal heart rate?", max_steps=5)
     assert out == "Resting heart rate is 60-100 bpm."
     assert m.call_count == 1
+
+
+def test_loop_runs_multiple_steps_then_stops():
+    """V2.3: a scripted multi-step model output runs N steps then stops.
+
+    Two empty replies (not yet done) followed by a real answer: the loop must call the model
+    three times, not stop early and not loop past the real answer.
+    """
+    scripted = ["", "", "Resting heart rate is 60-100 bpm."]
+    with patch.object(loop.client, "chat", side_effect=scripted) as m:
+        out = loop.run_loop("normal heart rate?", max_steps=5)
+    assert out == "Resting heart rate is 60-100 bpm."
+    assert m.call_count == 3
 
 
 def test_loop_respects_max_steps_cap():
