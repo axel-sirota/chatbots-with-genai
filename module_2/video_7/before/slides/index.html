@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Real Memory with mem0 - MedAssist Module 2 Video 7</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 2 - REAL MEMORY WITH MEM0</p>
+      <h1 class="dt-title">Our Agent Forgets You the Moment You Leave</h1>
+    </div>
+    <p class="dt-subhead">The messages list remembers this chat and nothing else.</p>
+    <div class="dt-bignum">07</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">A new session <span class="accent">knows nothing</span></h1>
+    <p class="dt-body">Ask MedAssist to recall "I am allergic to penicillin" in a new session; it cannot. And a very long chat means resending a huge transcript every single turn just to keep the context alive.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT - TWO KINDS OF MEMORY</p>
+    <h1 class="dt-title">Short-term list, <span class="accent">long-term facts</span></h1>
+    <p class="dt-subhead">The messages list handles this turn, resent each call, gone at session end. mem0 handles what should outlive the turn: a small set of salient facts, stored per user. We keep both.</p>
+    <div class="dt-figure"><img src="assets/two-memories.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">BRIDGE INTO THE BUILD</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">mem0, <span class="accent">alongside the messages list</span></h1>
+    <p class="dt-body">We add mem0 alongside the existing messages list to hold the long-term facts. The list is unchanged; mem0 is a new module that lives next to it.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Remembering is <span class="accent">not logging</span></h1>
+    <p class="dt-body">We do not want to store the whole transcript. Dumping every "um, hello, are you there" is noise. We want the facts worth keeping, like "allergic to penicillin", found later by relevance, not by scrolling.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT - ADD AND SEARCH</p>
+    <h1 class="dt-title">Extract, dedupe, <span class="accent">store, recall</span></h1>
+    <p class="dt-subhead">add() runs an LLM to extract candidate facts, dedupes them against what it already knows, and stores them per user. search() embeds a query and returns the top relevant facts. user_id scopes both.</p>
+    <div class="dt-figure"><img src="assets/mem0-add-search.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-table">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <h1 class="dt-title">Production notes <span class="accent">worth keeping</span></h1>
+    <table>
+      <thead><tr><th>Practice</th><th>Why it matters</th></tr></thead>
+      <tbody><tr><td>Pin the extraction model to gpt-4o-mini</td><td>The default model rejects mem0's temperature and silently extracts nothing</td></tr><tr><td>Always scope by user_id</td><td>Store and recall both need it, or users see each other's memories</td></tr><tr><td>Remember facts, not transcripts</td><td>add() distills; dumping raw messages defeats the point</td></tr></tbody>
+    </table>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHERE WE GO NEXT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">mem0_store.py is built. <span class="accent">Next: small tools.</span></h1>
+    <p class="dt-body">We wrote remember() and recall(), thin wrappers over mem0 add and search, and proved a fact stored in one turn is recalled in a later one. Full wiring into the agent's response path lands in Video 12. Next video, we add a few small utility tools, a calculator, the current date, a BMI helper, to show how cheaply the tool pattern extends.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">8</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>
