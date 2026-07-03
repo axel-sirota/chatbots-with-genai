@@ -1,0 +1,18 @@
+flowchart LR
+    Q["questions list"]:::data
+    LOOP{"for each<br/>question"}:::loop
+    ASK["ask(question)<br/>one API call"]:::apicall
+    ANS["answers list"]:::data
+
+    Q --> LOOP
+    LOOP -->|"next question"| ASK
+    ASK -->|"append answer"| ANS
+    ANS -.->|"loop again"| LOOP
+
+    NOTE[/"each call is independent:<br/>the model remembers<br/>nothing between calls"/]:::note
+    NOTE -.-> ASK
+
+    classDef data fill:#ede9fe,stroke:#6d28d9,color:#2e1065;
+    classDef loop fill:#f5f3ff,stroke:#a78bfa,color:#3b0764,font-weight:bold;
+    classDef apicall fill:#16a34a,stroke:#0b6b2f,color:#ffffff,font-weight:bold;
+    classDef note fill:#ecfdf5,stroke:#16a34a,color:#065f46,font-style:italic;
