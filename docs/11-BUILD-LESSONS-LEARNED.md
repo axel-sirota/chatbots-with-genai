@@ -196,6 +196,46 @@ is actually exercised, not just nominally covered by a same-titled test. This is
 is for - deterministic Gate 1 cannot catch it, so do not skip Gate 2 as a formality once Gate 1 is
 green.
 
+## 13. Shell `find`/`ls -la` in this environment can silently omit dotfiles like `.gitkeep`
+
+Symptom: `slice_gate.py` reported a `LEAKAGE` on a stray `.gitkeep` file, but both `find
+module_2/video_3/after/app -iname ".gitkeep"` and `ls -la module_2/video_3/after/app/` reported
+nothing - the file appeared not to exist. Chased this as a phantom bug for several steps before a
+direct `python3 -c "os.path.exists(...)"` / `os.listdir(...)` call proved the file was genuinely
+there.
+
+Root cause: unclear (likely a quirk of this session's rtk-wrapped `find`/`ls` shell tools with
+dotfile handling), but the practical effect is that the shell tools cannot always be trusted for
+dotfile presence/absence in this environment.
+
+Fix (enforced): when a script-driven check (slice_gate, git status, a test failure) disagrees with
+what `find`/`ls -la` shows for a file's existence, verify with a direct Python check
+(`python3 -c "import os; print(os.path.exists(path)); print(os.listdir(dirname))"`) before trusting
+the shell tool's listing, and remove/inspect the file with Python (`os.remove`) rather than `rm` if
+`rm -f` appeared to silently no-op.
+
+## 14. Codex Gate 2 findings must be individually verified, not applied wholesale
+
+Symptom: on video 3, codex Gate 2 raised 4 FAIL findings. On inspection: one (three consecutive
+`# None` cells under one Beat-4 lead-in) was exactly the research plan's own specified structure,
+not a defect; one (test mocking style) was byte-identical to the reference app's own accepted test
+at that commit, carved faithfully; one (emoji in the notebook title) directly contradicts this
+repo's own AI-tells rule, which explicitly allows emoji in headers; only the underlying
+"chat_with_tools notebook fill omits get_settings()" observation had any substance, and even that
+matched the established notebook-simplification pattern from video 2's own accepted fill.
+
+Root cause: an adversarial reviewer with no access to this repo's specific conventions (the
+plan's own cell structure, the reference app's actual accepted test style, this repo's AI-tells
+rule) will flag deviations from a generic "best practice" that are not actually deviations from
+THIS repo's rules.
+
+Fix (enforced): treat every Gate 2 FAIL as a claim to verify, not an instruction to obey. For each
+finding: (a) check it against the actual research plan / card / DoD text, not general best
+practice; (b) check it against what the reference app itself does at the relevant commit, since
+that is the source of truth this build carves from; (c) check it against this repo's own house
+rules (CLAUDE.md) before assuming a "violation." Only findings that survive this check are real -
+apply fixes only to those, and record why the others were dismissed if the reasoning is non-obvious.
+
 ## The meta-lesson
 
 These were almost all process failures, not content failures - the app code, notebook, and slides
