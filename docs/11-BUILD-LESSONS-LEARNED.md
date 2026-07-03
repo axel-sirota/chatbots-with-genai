@@ -259,6 +259,25 @@ against the real function too, not just import it) or fall back to a real API ca
 pattern other videos already use for felt-pain demos, and flag the plan's own code as having a
 real bug (not just a version-pin drift) in the build commit message.
 
+## 16. A fix landed on `main` does not automatically reach an already-branched worktree
+
+Symptom: a systemic card-continuity fix (11 of 13 Module 2 cards) was committed to `main` mid-
+session, but a later drift audit found the SAME broken, non-cumulative cards still active on
+`wf/module_2` - as if the fix had never happened. Five videos (v1-v5) had already been built
+against the stale cards.
+
+Root cause: `wf/module_2` was created as a worktree branched from `main` BEFORE the fix commit
+landed. A worktree branch is a snapshot at branch-creation time; commits added to `main` afterward
+do not propagate into it automatically. The fix was real and correct on `main` the whole time - it
+simply never reached the branch the actual build was running on.
+
+Fix (enforced): after making any fix to shared planning artifacts (cards, DoDs, INDEX files) on
+`main` mid-build, explicitly check whether the artifact also needs to be copied/merged into every
+worktree branch already in flight (`git merge-base --is-ancestor <fix-commit> <worktree-HEAD>`
+returns non-zero if the worktree is missing it). Do not assume a `main` fix is "done" until it is
+confirmed present on every branch that actually consumes the file. When resuming a long build
+across multiple sessions, treat this as a standing check, not a one-time fix.
+
 ## The meta-lesson
 
 These were almost all process failures, not content failures - the app code, notebook, and slides
