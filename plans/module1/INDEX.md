@@ -6,13 +6,13 @@ Continuity chain verified end to end.
 
 | id        | slug                  | research plan                       | research | verified | card  | build |
 |-----------|-----------------------|-------------------------------------|----------|----------|-------|-------|
-| m1-v1     | finished-demo         | plans/module1/video_1.md            | [x]      | [x]      | [x]   | [ ]   |
-| m1-v2     | first-call-automation | plans/module1/video_2.md            | [x]      | [x]      | [x]   | [ ]   |
-| m1-v3     | gradio-chat           | plans/module1/video_3.md            | [x]      | [x]      | [x]   | [ ]   |
-| m1-v4     | simple-memory         | plans/module1/video_4.md            | [x]      | [x]      | [x]   | [ ]   |
-| m1-v5     | web-search-serper     | plans/module1/video_5.md            | [x]      | [x]      | [x]   | [ ]   |
-| m1-v6     | file-search           | plans/module1/video_6.md            | [x]      | [x]      | [x]   | [ ]   |
-| m1-epilogue | bedrock-same-calls  | plans/module1/video_epilogue.md     | [x]      | [x]      | [x]   | [ ]   |
+| m1-v1     | finished-demo         | plans/module1/video_1.md            | [x]      | [x]      | [x]   | [x]   |
+| m1-v2     | first-call-automation | plans/module1/video_2.md            | [x]      | [x]      | [x]   | [x]   |
+| m1-v3     | gradio-chat           | plans/module1/video_3.md            | [x]      | [x]      | [x]   | [x]   |
+| m1-v4     | simple-memory         | plans/module1/video_4.md            | [x]      | [x]      | [x]   | [x]   |
+| m1-v5     | web-search-serper     | plans/module1/video_5.md            | [x]      | [x]      | [x]   | [x]   |
+| m1-v6     | file-search           | plans/module1/video_6.md            | [x]      | [x]      | [x]   | [x]   |
+| m1-epilogue | bedrock-same-calls  | plans/module1/video_epilogue.md     | [x]      | [x]      | [x]   | [x]   |
 
 Cards + transitions emitted by /workflow-plan (GATE 2): see plans/module1/WORKFLOW.md,
 plans/module1/tasks/, and plans/module1/transitions/. Build run command: /workflow-execute plans/module1.
