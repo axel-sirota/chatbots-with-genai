@@ -1,0 +1,57 @@
+{
+  "title": "A Second Tool and Letting the Agent Choose - MedAssist Module 2 Video 4",
+  "module": "2",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 2 - MULTI-TOOL ROUTING",
+      "title": "A Second Tool, and Letting the Agent Choose",
+      "subhead": "One tool is no choice.",
+      "number": "04"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["Our agent can search the web, ", "but not its own library"],
+      "body": "Ask a textbook question like how insulin lowers blood glucose, and the web-only agent either guesses from memory or runs a web search for something we already own. We need a second tool AND a way to pick."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT",
+      "title": ["Register file_search next to web_search. ", "The model routes"],
+      "subhead": "The model reads BOTH descriptions and picks. The routing lives entirely in the tool names and descriptions, not in code we write.",
+      "diagram": "tool-routing-decision.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "BRIDGE INTO THE BUILD",
+      "title": ["One wrapper, ", "dropped into the same TOOLS dict"],
+      "body": "We add a file_search wrapper to the loop, drop it into the same TOOLS dict, and watch the agent choose differently per question."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE HOOK",
+      "title": ["What if the model names ", "a tool that does not exist"],
+      "body": "The model can hallucinate a tool name, and a naive dispatcher would crash the whole run."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["Two tools means ", "the dispatcher must look names up"],
+      "body": "An unknown name, or bad JSON arguments, must not kill the loop mid-answer."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT",
+      "title": ["Look the name up. ", "Never index and crash"],
+      "subhead": "_run_tool looks the name up in TOOLS, runs the function on parsed arguments, and returns a clean error string for an unknown name.",
+      "diagram": "dispatch-by-name.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "BRIDGE INTO THE BUILD",
+      "title": ["Wire the dispatcher. ", "Prove it never crashes"],
+      "body": "We wire the dispatcher to route by name and prove an unknown tool yields a clean message instead of a crash. Next video: the hand loop gets clunky, so we re-express this as a LangGraph react agent."
+    }
+  ]
+}
