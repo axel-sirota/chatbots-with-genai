@@ -37,9 +37,9 @@ def calculator(expr: str) -> str:
     """Evaluate a simple arithmetic expression (e.g. '2 + 2 * 3') and return the result as a string."""
     try:
         value = _eval_node(ast.parse(expr, mode="eval").body)
-    except (ValueError, SyntaxError, ZeroDivisionError, TypeError):
+        return str(value)
+    except (ValueError, SyntaxError, ZeroDivisionError, TypeError, RecursionError):
         return f"Error: could not evaluate '{expr}'."
-    return str(value)
 
 
 def now() -> str:
