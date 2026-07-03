@@ -1,0 +1,205 @@
+# 11 - Build Lessons Learned
+
+The scar tissue from running `/build-module` end to end (Module 1 including a resumed session that
+finished the epilogue video, and Module 2's start including a systemic card-continuity repair before
+the first video could build). Each entry is Symptom -> Root cause -> Fix (now enforced). Read this
+before running `/build-module` or `/build-video`. Companion to
+[08-LESSONS-LEARNED.md](08-LESSONS-LEARNED.md), which covers the research phase; this doc covers the
+build phase.
+
+## 1. Parallel tool calls and parallel agents are different rules
+
+Symptom: it is easy to conflate the house rule "never batch 2+ tool calls in one response block"
+with the module build model's "modules build in parallel, videos within a module build
+sequentially."
+
+Root cause: both rules use the word "parallel" but govern different layers. One is about batching
+raw tool calls in a single response block; the other is about workflow/worktree concurrency across
+whole modules.
+
+Fix (enforced): tool calls are always sequential, one per response block, full stop. Cross-module
+parallelism is achieved via the Workflow tool, separate worktrees, or `run_in_background` agents -
+never via batching raw tool calls in one block. See
+[10-REFERENCE-APP-MODEL.md](10-REFERENCE-APP-MODEL.md) for the build-order rule and
+[07-ENFORCED-RULES.md](07-ENFORCED-RULES.md) rule 18 (build parallelism is module-level only).
+
+## 2. Build order within a video: app, then notebooks, then slides - never reordered
+
+Symptom: it is tempting to build slides early since the outline is known upfront.
+
+Root cause: slides quote diagrams and narrative that depend on what the app delta actually ended up
+being, and that scope can change mid-build (it did, on the epilogue's Knowledge Base question - see
+lesson 6). Slides built against a not-yet-settled app delta teach something that didn't ship.
+
+Fix (enforced): finish and commit the app delta first, then the notebook (which documents what was
+actually built), then slides last. `/build-slides` has no context-reading step of its own - it
+trusts the outline you hand it - so the outline must be written after the notebook, not before. See
+`.claude/commands/build-video.md` Workflow Summary for the app -> notebooks -> slides order.
+
+## 3. `slice_gate.py`'s module argument is a bare number, not `module<N>`
+
+Symptom: running `slice_gate.py . module1 epilogue 6` silently reports `"TESTS: no after/app dir"`
+instead of a clear path error, even though the app exists on disk.
+
+Root cause: the script hardcodes `f"module_{module}"` when building the checkpoint path. Passing
+`module1` builds a nonexistent path, so it can't find `after/app` and degrades to a soft note
+instead of failing loud.
+
+Fix (enforced): always pass the bare module number: `slice_gate.py . 1 epilogue 6 ...`. When a soft
+note says "no after/app dir" for a video you know has a built app, suspect the module-arg format
+first, before suspecting the app.
+
+## 4. `--declared-files`/`--declared-symbols` are required for a real Gate 1, not optional
+
+Symptom: running `slice_gate.py` without these flags makes every touched file look like "LEAKAGE" (a
+false positive), because the scope check has nothing to compare against.
+
+Root cause: `check_delta_scope` only activates strict leakage detection when declared sets are
+passed. Omitting them either skips the check (soft note) or, if only one of the two flags is passed,
+produces misleading leakage noise.
+
+Fix (enforced): always pass both flags together, sourced from the card's `app_artifact_in`/
+`app_artifact_out` plus the DoD's video-K file list. Never eyeball scope from the raw diff alone.
+
+## 5. `NotebookEdit` can silently double-escape `new_source` content
+
+Symptom: after inserting several code cells with `NotebookEdit`, `ast.parse()` on the resulting
+`.ipynb` failed with "unexpected character after line continuation" - the on-disk `source` field
+contained literal `\n` and `\"` text instead of real newlines/quotes, even though
+`nbformat.validate()` passed cleanly.
+
+Root cause: `nbformat.validate()` only checks JSON shape, not that code cells are meaningfully
+parseable Python. A double-escaped string is still valid JSON, so schema validation gives false
+confidence.
+
+Fix (enforced): after any notebook build or fill pass, run `ast.parse()` over every code cell's
+source (skipping `!pip`-prefixed magic lines) as a mandatory post-check, not just
+`nbformat.validate()`. If corruption is found, scope the repair narrowly to the specific escape
+pattern found (e.g. `\\n`, `\\"`) rather than a blanket replace, and re-run `ast.parse()` after the
+repair to confirm it's actually fixed.
+
+## 6. A research plan and the reference-app DoD can genuinely disagree on scope
+
+Symptom: the Module 1 epilogue's video research plan (`plans/module1/video_epilogue.md`) explicitly
+scoped in a Bedrock Knowledge Base rewrite of `file_search`, but the module DoD
+(`reference_app/module1/plans/DEFINITION_OF_DONE_module1.md`, VE.1-VE.3) only required the
+`call_model`/`chat()` swap.
+
+Root cause: the DoD and the per-video research plan are authored at different times by different
+passes and can drift apart. `/build-video`'s own guard text says "the DoD is authoritative... if
+they disagree, follow the DoD and flag it," but doesn't say how to record the flag.
+
+Fix (enforced): (a) follow the DoD for anything touching committed app code; (b) the richer
+research-plan scope can still be taught in the notebook as an explicit "reference pattern, not
+applied to the app this video" (see the epilogue's Concept 2 reframing); (c) write the disagreement
+into the build's `progress.txt` and the commit message so it is discoverable later, instead of
+silently resolving it one way and losing the trail.
+
+## 7. `AskUserQuestion` can time out with no response mid-build; don't block indefinitely
+
+Symptom: twice in one session, `AskUserQuestion` calls about the epilogue's scope got no response
+after 60 seconds (user away from keyboard).
+
+Root cause: none - this is expected async behavior, not a bug.
+
+Fix (enforced): when this happens, proceed with the clearly-labeled "Recommended" option (the
+lower-risk, reversible choice), and write the open question plus how to revisit it into
+`progress.txt` so the decision stays visible and reversible, rather than stalling the whole build
+waiting for a response.
+
+## 8. `INDEX.md`'s `build` column goes stale as soon as videos are built out of band
+
+Symptom: `plans/module1/INDEX.md` still showed `[ ]` in the build column for videos 1-6 despite all
+of them being built, tested, and committed - only caught by manually diffing `git log` against the
+index.
+
+Root cause: `/build-module`'s Step 4 ("Update INDEX + report") owns this column, but a build resumed
+mid-session (as this one was, after an interruption) can finish real work without that step ever
+re-running.
+
+Fix (enforced): on any `/build-module` resume, treat the INDEX build column as untrusted. Verify
+actual state via `git log` and on-disk `after/app` existence + passing tests for every video before
+trusting `[ ]`/`[x]`, and always run Step 4 explicitly before declaring the module done, even
+mid-resume.
+
+## 9. Card fields name the interface, not the implementation
+
+Symptom: the epilogue's card lists `file_search` in both `app_artifact_in` and `app_artifact_out` -
+which could be read as "unchanged" or as "same name, swapped implementation," and both readings look
+identical in the YAML.
+
+Root cause: the card schema doesn't distinguish "this symbol name passed through untouched" from
+"this symbol name persists but its body changed."
+
+Fix (enforced): when a symbol appears unchanged in a card's in/out lists, verify against the actual
+before/after diff of that file, not just the card. The card only promises the *name* survives, never
+the *behavior*.
+
+## 10. A module's cards can be non-cumulative EVERYWHERE, not just at one video
+
+Symptom: on Module 2, 11 of 13 cards had non-cumulative `app_artifact_in`/`app_artifact_out` (only
+listing symbols narrowly relevant to that video's own narrative, not the full carried state) -
+caught only because `/build-module`'s Step 0 explicitly requires a manual continuity check
+(`load_wave.py` itself does not implement it; see its own docstring).
+
+Root cause: cards for a whole module can be authored in a batch, straight from each video's research
+plan's own `app_artifact_out:` line - and if the research plans themselves were written with a
+narrower "what's new" convention instead of Module 1's cumulative "everything carried plus what's
+new" convention, the drift is systemic across the module, not a one-off typo.
+
+Fix (enforced): before trusting `load_wave.py`'s `problems: []`, run a separate manual check that
+`app_artifact_in[K] == app_artifact_out[K-1]` for every adjacent pair (a short Python script over the
+`load_wave.py --json` output). If it fails on more than one video, treat it as systemic: read every
+video's "Coordination with Video N" prose (which usually states the correct cumulative intent even
+when the `app_artifact_out:` line contradicts it) and the DoD's per-video V-rows, then rebuild every
+card's in/out as a true cumulative set in one pass, not video-by-video patches.
+
+## 11. A video that inherits an ENTIRE finished module needs its full inherited state declared
+
+Symptom: Module 2's video 2 (the first video with an app, since video 1 was slides-only) inherits
+the WHOLE finished Module 1 app as `before/app`. Running `slice_gate.py` with only video 2's own new
+files/symbols declared produced a flood of `LEAKAGE` errors for every inherited Module 1 file
+(`medassist/app.py`, `medassist/config.py`, etc.) - the delta-scope check has no prior `after/app` to
+diff against (video 1 has none at all), so every file in `after/app` reads as "changed" relative to
+nothing.
+
+Root cause: `check_delta_scope`'s `_walk_files(prev_after_app)` on a nonexistent directory correctly
+returns an empty set, but that means the WHOLE inherited baseline (not just this video's genuine
+delta) shows up as an apparent change with nothing declared to explain it. This is different from the
+"no after/app dir" soft-note fix (that was about a slides-only PREDECESSOR being absent); this is
+about THIS video's own delta-scope check having no baseline to diff the inherited files against.
+
+Fix (enforced): for a video in this exact shape (first app-video of a module, following a slides-only
+genesis video, inheriting a full prior module), declare the COMPLETE file and symbol list of
+`after/app` in `--declared-files`/`--declared-symbols` - not just the video's own new additions. This
+is still an honest, correct declaration (it genuinely documents everything present in the checkpoint,
+inherited plus new); it is just broader than a normal video's declared set. `find module_<N>/video_<K>/after/app
+-type f | grep -v __pycache__` gives the file list; the symbol list is every exported name across
+those files (both inherited and new).
+
+## 12. A test file copied from the reference app can itself be missing DoD coverage
+
+Symptom: Gate 2 (codex) caught that `test_agent_loop.py`, carved verbatim from the reference app's
+own commit for video 2, satisfied V2.1 and V2.2 but not V2.3 ("a scripted multi-step model output
+runs N steps then stops") - the existing tests covered one-step-done and always-empty-to-cap, never
+a genuine multi-step run via `side_effect`.
+
+Root cause: carving the checkpoint from the built reference app (the correct, drift-proof approach
+per the CARVE-do-not-rebuild rule) also carves forward any gap that was already present in the
+reference app's own test suite at that commit. Gate 1 (`slice_gate.py`) only checks that declared
+files/symbols exist and tests pass - it does not check each DoD V-row's `test=` description against
+what the test actually exercises.
+
+Fix (enforced): after carving a video's tests from the reference app, read the DoD's V-row `test=`
+descriptions for that video literally (not just "a test with this name exists") and confirm each one
+is actually exercised, not just nominally covered by a same-titled test. This is exactly what Gate 2
+is for - deterministic Gate 1 cannot catch it, so do not skip Gate 2 as a formality once Gate 1 is
+green.
+
+## The meta-lesson
+
+These were almost all process failures, not content failures - the app code, notebook, and slides
+all came out correct in the end, but each issue cost a detour to catch. The common thread: validate
+mechanically before trusting a summary signal. `nbformat.validate()` isn't enough, `INDEX.md` isn't
+enough, a card's name lists aren't enough - always drop one level to the actual diff, the actual
+`ast.parse()`, the actual test run.
