@@ -51,41 +51,40 @@
 
   <section class="dt-statement">
     <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
-    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <p class="dt-eyebrow">THE HOOK</p>
     <div class="dt-accentbar"></div>
     <h1 class="dt-title">Remembering is <span class="accent">not logging</span></h1>
-    <p class="dt-body">We do not want to store the whole transcript. Dumping every "um, hello, are you there" is noise. We want the facts worth keeping, like "allergic to penicillin", found later by relevance, not by scrolling.</p>
+    <p class="dt-body">We do not store the whole transcript. We store the facts worth keeping.</p>
     <div class="dt-copyright">Copyright (c) MedAssist course</div>
     <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">A raw dump <span class="accent">is noise</span></h1>
+    <p class="dt-body">Dumping every message would be noise: "hello are you there", "ok so", "thanks bye". We want "allergic to penicillin", not a transcript of small talk.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
   </section>
 
   <section class="dt-diagram">
     <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
     <p class="dt-eyebrow">THE CONCEPT - ADD AND SEARCH</p>
     <h1 class="dt-title">Extract, dedupe, <span class="accent">store, recall</span></h1>
-    <p class="dt-subhead">add() runs an LLM to extract candidate facts, dedupes them against what it already knows, and stores them per user. search() embeds a query and returns the top relevant facts. user_id scopes both.</p>
+    <p class="dt-subhead">add() extracts facts, dedupes them, and stores them per user. search() recalls the relevant ones. user_id scopes everything.</p>
     <div class="dt-figure"><img src="assets/mem0-add-search.png" alt=""></div>
-    <div class="dt-copyright">Copyright (c) MedAssist course</div>
-    <div class="dt-pagenum">6</div>
-  </section>
-
-  <section class="dt-table">
-    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
-    <h1 class="dt-title">Production notes <span class="accent">worth keeping</span></h1>
-    <table>
-      <thead><tr><th>Practice</th><th>Why it matters</th></tr></thead>
-      <tbody><tr><td>Pin the extraction model to gpt-4o-mini</td><td>The default model rejects mem0's temperature and silently extracts nothing</td></tr><tr><td>Always scope by user_id</td><td>Store and recall both need it, or users see each other's memories</td></tr><tr><td>Remember facts, not transcripts</td><td>add() distills; dumping raw messages defeats the point</td></tr></tbody>
-    </table>
     <div class="dt-copyright">Copyright (c) MedAssist course</div>
     <div class="dt-pagenum">7</div>
   </section>
 
   <section class="dt-statement">
     <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
-    <p class="dt-eyebrow">WHERE WE GO NEXT</p>
+    <p class="dt-eyebrow">BRIDGE INTO THE BUILD</p>
     <div class="dt-accentbar"></div>
-    <h1 class="dt-title">mem0_store.py is built. <span class="accent">Next: small tools.</span></h1>
-    <p class="dt-body">We wrote remember() and recall(), thin wrappers over mem0 add and search, and proved a fact stored in one turn is recalled in a later one. Full wiring into the agent's response path lands in Video 12. Next video, we add a few small utility tools, a calculator, the current date, a BMI helper, to show how cheaply the tool pattern extends.</p>
+    <h1 class="dt-title">mem0_store.py: <span class="accent">remember and recall</span></h1>
+    <p class="dt-body">We write mem0_store.py with remember() and recall(), and prove a fact stored once is recalled later. Full wiring into the agent's response path lands in Video 12; next video we add a few small utility tools to show how cheaply the tool pattern extends.</p>
     <div class="dt-copyright">Copyright (c) MedAssist course</div>
     <div class="dt-pagenum">8</div>
   </section>

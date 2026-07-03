@@ -30,32 +30,28 @@
     },
     {
       "layout": "statement",
-      "eyebrow": "THE PROBLEM, FELT",
+      "eyebrow": "THE HOOK",
       "title": ["Remembering is ", "not logging"],
-      "body": "We do not want to store the whole transcript. Dumping every \"um, hello, are you there\" is noise. We want the facts worth keeping, like \"allergic to penicillin\", found later by relevance, not by scrolling."
+      "body": "We do not store the whole transcript. We store the facts worth keeping."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["A raw dump ", "is noise"],
+      "body": "Dumping every message would be noise: \"hello are you there\", \"ok so\", \"thanks bye\". We want \"allergic to penicillin\", not a transcript of small talk."
     },
     {
       "layout": "diagram",
       "eyebrow": "THE CONCEPT - ADD AND SEARCH",
       "title": ["Extract, dedupe, ", "store, recall"],
-      "subhead": "add() runs an LLM to extract candidate facts, dedupes them against what it already knows, and stores them per user. search() embeds a query and returns the top relevant facts. user_id scopes both.",
+      "subhead": "add() extracts facts, dedupes them, and stores them per user. search() recalls the relevant ones. user_id scopes everything.",
       "diagram": "mem0-add-search.mmd"
     },
     {
-      "layout": "table",
-      "title": ["Production notes ", "worth keeping"],
-      "headers": ["Practice", "Why it matters"],
-      "rows": [
-        ["Pin the extraction model to gpt-4o-mini", "The default model rejects mem0's temperature and silently extracts nothing"],
-        ["Always scope by user_id", "Store and recall both need it, or users see each other's memories"],
-        ["Remember facts, not transcripts", "add() distills; dumping raw messages defeats the point"]
-      ]
-    },
-    {
       "layout": "statement",
-      "eyebrow": "WHERE WE GO NEXT",
-      "title": ["mem0_store.py is built. ", "Next: small tools."],
-      "body": "We wrote remember() and recall(), thin wrappers over mem0 add and search, and proved a fact stored in one turn is recalled in a later one. Full wiring into the agent's response path lands in Video 12. Next video, we add a few small utility tools, a calculator, the current date, a BMI helper, to show how cheaply the tool pattern extends."
+      "eyebrow": "BRIDGE INTO THE BUILD",
+      "title": ["mem0_store.py: ", "remember and recall"],
+      "body": "We write mem0_store.py with remember() and recall(), and prove a fact stored once is recalled later. Full wiring into the agent's response path lands in Video 12; next video we add a few small utility tools to show how cheaply the tool pattern extends."
     }
   ]
 }
