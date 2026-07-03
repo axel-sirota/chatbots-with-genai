@@ -106,8 +106,13 @@ always Google Colab / local laptop; the per-module epilogue migrates to AWS Bedr
    `problems` MUST be `[]` and `overlaps` MUST be `{}`; the continuity chain
    (`app_artifact_in[K] == app_artifact_out[K-1]`) MUST hold. Else STOP.
 4. **plans/module<N>/INDEX.md** - the per-module status index (this skill OWNS its `build` column).
+   On a RESUME, treat this column as untrusted until verified against `git log` + on-disk
+   `after/app` + passing tests (see docs/11 lesson 8) - do not skip straight to trusting `[x]`.
 5. Confirm the worktree exists (prereq 4). Use `~/.venv/ai-global/bin/python3` throughout (this repo
    has NO per-module `.venv`; the worktree's `.venv` symlink points at the global venv).
+6. **docs/11-BUILD-LESSONS-LEARNED.md** - the build-phase scar tissue (slice_gate CLI usage,
+   notebook-corruption checks, card-vs-DoD scope conflicts). Read it before building; it is updated
+   whenever a new build-phase issue is found.
 
 ## Step 1 - RESUME DETECTION (git is the source of truth)
 

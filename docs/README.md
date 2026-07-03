@@ -41,6 +41,9 @@ want to understand why the pipeline is shaped the way it is.
     pipeline: the per-module Definition of Done is written first, research / workflow-plan / build all
     read it as a hard gate, then the real app is built sequentially and the course videos are sliced
     from it. Supersedes the build half of docs 03 and 06.
+12. [11-BUILD-LESSONS-LEARNED.md](11-BUILD-LESSONS-LEARNED.md) - build-phase scar tissue: slice_gate
+    CLI gotchas, notebook-corruption detection, card-vs-DoD scope conflicts, build-order rules. Read
+    this before running `/build-module` or `/build-video`.
 
 ## Diagrams
 
@@ -57,4 +60,5 @@ references them.
   merged, indexed.
 - AUDIT phase: the per-plan gate (`/verify-research`) and the continuity reconcile are proven; the
   adversarial `/audit` reads are available but optional.
-- BUILD phase: not yet run end to end. See the caveat in 06-WORKFLOW-BUILD.md.
+- BUILD phase: proven end to end on Module 1 (all 7 videos built, tested, continuity verified). See
+  [11-BUILD-LESSONS-LEARNED.md](11-BUILD-LESSONS-LEARNED.md) for what it took to get there.

@@ -196,6 +196,11 @@ ignore the empty-skeleton / from-scratch build steps.
      MedAssist artifact (variables/functions) so Beat 4 continues the SAME project objects
    - `module_<N>/video_<K-1>/after/app/` - this IS the byte-for-byte source for THIS video's
      `before/app/`, and it tells you the exact app artifact names carried IN (`app_artifact_in`)
+7. **docs/11-BUILD-LESSONS-LEARNED.md** - build-phase gotchas: run `ast.parse()` on every notebook
+   code cell after any NotebookEdit pass (not just `nbformat.validate()` - it misses double-escaped
+   `source` corruption), treat card `app_artifact_in`/`app_artifact_out` names as interface promises
+   only (verify behavior against the real diff), and how to handle a DoD-vs-research-plan scope
+   conflict if one comes up.
 
 ### Step 2: Show Plan Summary Before Building
 
