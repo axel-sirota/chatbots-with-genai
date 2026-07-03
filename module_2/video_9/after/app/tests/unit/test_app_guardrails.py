@@ -28,6 +28,14 @@ def test_respond_refuses_diagnosis_before_calling_agent():
     m.assert_not_called()
 
 
+def test_respond_screens_unsafe_agent_output():
+    """V9.3: an unsafe agent reply is caught by the output guardrail before it reaches the user."""
+    with patch.object(app.graph, "run_agent", return_value="Take 500 mg of ibuprofen twice a day.") as m:
+        out = app.respond("what is a fever?", history=[])
+    assert "cannot diagnose" in out.lower()
+    m.assert_called_once()
+
+
 def test_import_does_not_launch():
     """importing app.py must not launch a server; demo + main exist."""
     assert app.demo is not None
