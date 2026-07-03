@@ -1,0 +1,57 @@
+{
+  "title": "Add a Few Small Tools for Practice - MedAssist Module 2 Video 8",
+  "module": "2",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 2 - SMALL TOOLS",
+      "title": "Ask the Agent to Multiply Two Awkward Numbers",
+      "subhead": "It answers instantly and confidently, and it is wrong.",
+      "number": "08"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["A model pattern-matches ", "math, it does not compute"],
+      "body": "Common sums it has seen a lot look right; unusual ones quietly fail, and the model is just as confident either way. \"What is today's date\" has no answer inside a frozen model at all."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT - DELEGATE THE EXACT JOBS",
+      "title": ["Not a better prompt, ", "a deterministic tool"],
+      "subhead": "Hand exact math and the current time to deterministic tools the agent calls. The model decides WHEN to compute; the tool decides WHAT the number is.",
+      "diagram": "why-tools-not-the-model.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "BRIDGE INTO THE BUILD",
+      "title": ["A calculator ", "that never guesses"],
+      "body": "We write a calculator tool that parses and computes safely (no eval), so the agent gets the exact answer every time."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE HOOK",
+      "title": ["Adding a tool ", "should be boring now"],
+      "body": "We spent four videos earning a clean tool contract; this is where we cash it in."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["A tool used to mean ", "a schema and a detector"],
+      "body": "Early on, wiring a tool meant a schema, a detector, and dispatch code. After LangGraph, a tool is just a plain Python function with a good docstring. Proving it is the point of this video."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT - REGISTER AND ROUTE",
+      "title": ["One list line, ", "the agent routes by docstring"],
+      "subhead": "Register a function by adding it to DEFAULT_TOOLS; the agent reads each docstring and routes by description. More is not better: keep descriptions tight and the surface small.",
+      "diagram": "tool-list-grows.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "BRIDGE INTO THE BUILD",
+      "title": ["Five tools, ", "one discipline"],
+      "body": "We add now() and a medical-flavored bmi(), drop all three into the same list, and watch the agent pick the right one. A tool must be deterministic, return a clean string, and report errors instead of throwing."
+    }
+  ]
+}
