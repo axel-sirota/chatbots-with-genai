@@ -10,6 +10,6 @@ files_owned:
   - module_2/video_6/before/
   - module_2/video_6/after/
   - plans/module2/video_6/diagrams/
-app_artifact_in: [run_loop, web_search, file_search, _run_tool, tool_spec, build_agent, run_agent, DEFAULT_TOOLS, _model_string]
-app_artifact_out: [run_loop, web_search, file_search, _run_tool, tool_spec, build_agent, run_agent, DEFAULT_TOOLS, _model_string, chat, DEFAULT_MODEL_ID]
+app_artifact_in: [chat, web_search, file_search, SYSTEM_PROMPT, new_conversation, add_user, add_assistant, respond, run_loop, DEFAULT_MAX_STEPS, tool_spec, chat_with_tools, TOOLS, _run_tool, build_agent, run_agent, DEFAULT_TOOLS, _model_string]
+app_artifact_out: [chat, web_search, file_search, SYSTEM_PROMPT, new_conversation, add_user, add_assistant, respond, run_loop, DEFAULT_MAX_STEPS, tool_spec, chat_with_tools, TOOLS, _run_tool, build_agent, run_agent, DEFAULT_TOOLS, _model_string, DEFAULT_MODEL_ID]
 sub_folders: [app, notebooks, slides]
