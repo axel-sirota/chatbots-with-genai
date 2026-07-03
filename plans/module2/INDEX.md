@@ -8,19 +8,19 @@ in each plan is taken from that built code, not re-derived.
 
 | id          | slug                  | research plan                     | research | verified | card  | build |
 |-------------|-----------------------|-----------------------------------|----------|----------|-------|-------|
-| m2-v1       | what-makes-an-agent   | plans/module2/video_1.md          | [x]      | [x]      | [ ]   | [ ]   |
-| m2-v2       | pure-python-loop      | plans/module2/video_2.md          | [x]      | [x]      | [ ]   | [ ]   |
-| m2-v3       | web-search-tool       | plans/module2/video_3.md          | [x]      | [x]      | [ ]   | [ ]   |
-| m2-v4       | multi-tool-routing    | plans/module2/video_4.md          | [x]      | [x]      | [ ]   | [ ]   |
-| m2-v5       | langgraph-react-agent | plans/module2/video_5.md          | [x]      | [x]      | [ ]   | [ ]   |
-| m2-v6       | litellm-provider-swap | plans/module2/video_6.md          | [x]      | [x]      | [ ]   | [ ]   |
-| m2-v7       | mem0-memory           | plans/module2/video_7.md          | [x]      | [x]      | [ ]   | [ ]   |
-| m2-v8       | small-tools           | plans/module2/video_8.md          | [x]      | [x]      | [ ]   | [ ]   |
-| m2-v9       | guardrails            | plans/module2/video_9.md          | [x]      | [x]      | [ ]   | [ ]   |
-| m2-v10      | error-handling        | plans/module2/video_10.md         | [x]      | [x]      | [ ]   | [ ]   |
-| m2-v11      | observability         | plans/module2/video_11.md         | [x]      | [x]      | [ ]   | [ ]   |
-| m2-v12      | gradio-scorecard      | plans/module2/video_12.md         | [x]      | [x]      | [ ]   | [ ]   |
-| m2-epilogue | bedrock-agent         | plans/module2/video_epilogue.md   | [x]      | [x]      | [ ]   | [ ]   |
+| m2-v1       | what-makes-an-agent   | plans/module2/video_1.md          | [x]      | [x]      | [x]   | [x]   |
+| m2-v2       | pure-python-loop      | plans/module2/video_2.md          | [x]      | [x]      | [x]   | [ ]   |
+| m2-v3       | web-search-tool       | plans/module2/video_3.md          | [x]      | [x]      | [x]   | [ ]   |
+| m2-v4       | multi-tool-routing    | plans/module2/video_4.md          | [x]      | [x]      | [x]   | [ ]   |
+| m2-v5       | langgraph-react-agent | plans/module2/video_5.md          | [x]      | [x]      | [x]   | [ ]   |
+| m2-v6       | litellm-provider-swap | plans/module2/video_6.md          | [x]      | [x]      | [x]   | [ ]   |
+| m2-v7       | mem0-memory           | plans/module2/video_7.md          | [x]      | [x]      | [x]   | [ ]   |
+| m2-v8       | small-tools           | plans/module2/video_8.md          | [x]      | [x]      | [x]   | [ ]   |
+| m2-v9       | guardrails            | plans/module2/video_9.md          | [x]      | [x]      | [x]   | [ ]   |
+| m2-v10      | error-handling        | plans/module2/video_10.md         | [x]      | [x]      | [x]   | [ ]   |
+| m2-v11      | observability         | plans/module2/video_11.md         | [x]      | [x]      | [x]   | [ ]   |
+| m2-v12      | gradio-scorecard      | plans/module2/video_12.md         | [x]      | [x]      | [x]   | [ ]   |
+| m2-epilogue | bedrock-agent         | plans/module2/video_epilogue.md   | [x]      | [x]      | [x]   | [ ]   |
 
 ## Continuity chain (from the DoD + the built app)
 
