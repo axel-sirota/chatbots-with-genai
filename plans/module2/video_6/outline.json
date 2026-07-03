@@ -1,0 +1,51 @@
+{
+  "title": "Swapping the Model Provider with LiteLLM - MedAssist Module 2 Video 6",
+  "module": "2",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 2 - LITELLM PROVIDER SWAP",
+      "title": "Your Agent Works. Now Your Boss Wants Claude Sonnet.",
+      "subhead": "A great agent welded to one vendor is one request away from a rewrite.",
+      "number": "06"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["Provider lock-in: ", "welded to OpenAI"],
+      "subhead": "chat() imports OpenAI(), calls .chat.completions.create, and parses an OpenAI response. Switching providers means a new import, a new client, and new response parsing.",
+      "diagram": "provider_lockin_pain.mmd"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE FIX - ONE CALL, ANY PROVIDER",
+      "title": ["The LiteLLM hub: ", "one call, any provider"],
+      "subhead": "litellm.completion(model=string, messages=...) speaks OpenAI format in and out for openai/, anthropic/, and bedrock/ models alike. The provider is just the prefix.",
+      "diagram": "litellm_hub.mmd"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE FIX - CONFIG-DRIVEN SWAP",
+      "title": ["Put the provider ", "in config"],
+      "subhead": "The model string moves into config.get_settings().model_id. chat(messages) -> str never changes shape, so the graph and every tool built on top of it keep working untouched.",
+      "diagram": "config_string_swap.mmd"
+    },
+    {
+      "layout": "table",
+      "title": ["Production take-homes ", "for a swappable model layer"],
+      "headers": ["Practice", "Why it matters"],
+      "rows": [
+        ["Fallback model list", "A rate limit or outage on one provider does not take the assistant down"],
+        ["completion_cost(response)", "Compare and budget spend per model across providers"],
+        ["Provider as a residency decision", "Bedrock in-region keeps PHI inside your AWS account"],
+        ["Pin litellm >=1.89", "Avoid the compromised 1.82.7 / 1.82.8 supply-chain builds"]
+      ]
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "WHERE WE GO NEXT",
+      "title": ["The model sits behind LiteLLM. ", "Next: real memory."],
+      "body": "The Bedrock epilogue for this module is now just a model-string change, not a rewrite. Next video, we give MedAssist real memory with mem0, so it remembers salient facts across turns and sessions instead of only replaying the message list."
+    }
+  ]
+}
