@@ -1,0 +1,39 @@
+{
+  "title": "Build the Agent as a Pure Python Loop - MedAssist Module 2 Video 2",
+  "module": "2",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 2 - PURE PYTHON LOOP",
+      "title": "Build the Agent as a Pure Python Loop",
+      "subhead": "Chatbots talk, agents act, and the difference is one while loop.",
+      "number": "02"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["Our chatbot answers once, ", "then stops"],
+      "body": "MedAssist sends one message and gets one reply back. It cannot take a step, look at the result, and decide to keep going. There is no mechanism for it to act further - it just answers with whatever it has and stops."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT",
+      "title": ["An agent is the same model, ", "placed in a loop"],
+      "subhead": "The ReAct pattern (Yao et al. 2022): reason, act, observe, repeat. The only structural difference from a chatbot is the loop arrow.",
+      "diagram": "single-call-vs-loop.mmd"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE DANGER",
+      "title": ["A loop with no brakes ", "runs forever"],
+      "subhead": "There are real stories of runaway agent loops burning tens of thousands of dollars over days before anyone noticed. The cure is a hard step cap enforced in code, not in the prompt.",
+      "diagram": "reason-act-observe-loop.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "WHERE WE GO NEXT",
+      "title": ["Same model, ", "no hands yet"],
+      "body": "We add medassist/agent/loop.py with run_loop, reusing the Module 1 chat() call and the conversation helpers by exact name. With no tools yet it can only talk to itself - that gap is exactly what video 3 fixes by giving it hands."
+    }
+  ]
+}
