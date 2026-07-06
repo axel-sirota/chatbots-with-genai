@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Run the Whole Agent in Gradio and Score It - MedAssist Module 2 Video 12</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 2 - GRADIO SCORECARD</p>
+      <h1 class="dt-title">Same Window. A Whole New Brain.</h1>
+    </div>
+    <p class="dt-subhead">The chat window we have used since Module 1 has been running the finished agent since the guardrails video.</p>
+    <div class="dt-bignum">12</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">RECAP - THE AGENT IS ALREADY BEHIND THE WINDOW</p>
+    <h1 class="dt-title">No swap <span class="accent">to do here</span></h1>
+    <p class="dt-subhead">respond() has run check_input -&gt; graph.run_agent -&gt; check_output since video 9. This is the path exactly as it stands today.</p>
+    <div class="dt-figure"><img src="assets/agent-behind-gradio.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Is it actually better, <span class="accent">or does it just feel better?</span></h1>
+    <p class="dt-body">We grew a lot of machinery across this module. We owe a measurement, not a vibe. That is what this video adds.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT - SCORE ON A FIXED PROBE SET</p>
+    <h1 class="dt-title">Same probes, <span class="accent">both systems</span></h1>
+    <p class="dt-subhead">Run the same probes through the Module 1 chatbot (chat) and the Module 2 agent (run_agent) and read the before/after board, surfaced in the same Gradio window.</p>
+    <div class="dt-figure"><img src="assets/scoreboard-m1-vs-m2.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHAT IS STILL WEAK</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">A checked box, <span class="accent">not a verdict</span></h1>
+    <p class="dt-body">The simple scorer only checks that an answer arrived and that the probe favored tools, not that the answer is correct; real evaluation (DeepEval, an LLM-as-judge) is next. And file_search is still keyword only, so it misses medical synonyms - exactly what real RAG in Module 3 fixes.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

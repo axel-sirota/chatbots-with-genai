@@ -1,0 +1,39 @@
+{
+  "title": "Run the Whole Agent in Gradio and Score It - MedAssist Module 2 Video 12",
+  "module": "2",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 2 - GRADIO SCORECARD",
+      "title": "Same Window. A Whole New Brain.",
+      "subhead": "The chat window we have used since Module 1 has been running the finished agent since the guardrails video.",
+      "number": "12"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "RECAP - THE AGENT IS ALREADY BEHIND THE WINDOW",
+      "title": ["No swap ", "to do here"],
+      "subhead": "respond() has run check_input -> graph.run_agent -> check_output since video 9. This is the path exactly as it stands today.",
+      "diagram": "agent-behind-gradio.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["Is it actually better, ", "or does it just feel better?"],
+      "body": "We grew a lot of machinery across this module. We owe a measurement, not a vibe. That is what this video adds."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT - SCORE ON A FIXED PROBE SET",
+      "title": ["Same probes, ", "both systems"],
+      "subhead": "Run the same probes through the Module 1 chatbot (chat) and the Module 2 agent (run_agent) and read the before/after board, surfaced in the same Gradio window.",
+      "diagram": "scoreboard-m1-vs-m2.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "WHAT IS STILL WEAK",
+      "title": ["A checked box, ", "not a verdict"],
+      "body": "The simple scorer only checks that an answer arrived and that the probe favored tools, not that the answer is correct; real evaluation (DeepEval, an LLM-as-judge) is next. And file_search is still keyword only, so it misses medical synonyms - exactly what real RAG in Module 3 fixes."
+    }
+  ]
+}
