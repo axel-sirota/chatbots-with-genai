@@ -45,6 +45,11 @@ def _chat_one(question: str) -> str:
     return client.chat([{"role": "user", "content": question}])
 
 
+def _table_cell(text: str) -> str:
+    """Flatten a raw answer into a single Markdown table cell (newlines and pipes break a row)."""
+    return text.replace("\n", " ").replace("|", "/")
+
+
 def run_scorecard() -> str:
     """Run the fixed probe set through the Module 1 baseline and the Module 2 agent.
 
@@ -56,7 +61,9 @@ def run_scorecard() -> str:
     lines = ["| Probe | Module 1 (chat) | Module 2 (agent) | Added value |", "|---|---|---|---|"]
     for r in results:
         added = "yes" if r.agent_added_value else "no"
-        lines.append(f"| {r.question} | {r.module1_answer} | {r.module2_answer} | {added} |")
+        m1 = _table_cell(r.module1_answer)
+        m2 = _table_cell(r.module2_answer)
+        lines.append(f"| {r.question} | {m1} | {m2} | {added} |")
     return "\n".join(lines)
 
 
