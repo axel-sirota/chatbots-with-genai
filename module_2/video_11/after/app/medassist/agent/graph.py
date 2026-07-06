@@ -10,9 +10,11 @@ instead of prompt=); create_react_agent still works and is the clearest name for
 Tools are plain Python functions; the model is selected by an init-chat-model string ("openai:...").
 
 Video 11: each tool function is decorated with @trace(...) so every tool call leaves a span, and
-run_agent calls reset_traces() at the start of a turn. Together with the model_call span in
-llm/client.py, one turn now records one span per model call and per tool call (read with
-get_traces()). Behavior is unchanged; we only observe it.
+run_agent calls reset_traces() at the start of a turn. LangGraph's create_react_agent resolves its
+own model internally rather than calling llm/client.py's chat(), so a run_agent turn today records
+one span per tool call but not yet a model_call span; the call layer's own model_call span (see
+llm/client.py) fires wherever chat()/chat_with_tools() is used directly, such as the hand loop.
+Behavior is unchanged; we only observe it.
 """
 
 from __future__ import annotations

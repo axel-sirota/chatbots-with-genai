@@ -53,7 +53,7 @@
     <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
     <p class="dt-eyebrow">WHERE THE HOOKS SIT</p>
     <h1 class="dt-title">A span around <span class="accent">every step</span></h1>
-    <p class="dt-subhead">The trace points in the LangGraph agent path: a span around each model call and each tool call, all flowing into one _TRACES list.</p>
+    <p class="dt-subhead">A decorator span wraps every tool call on the real agent path. A context-manager span wraps the model call wherever the call layer is used directly. All spans flow into one _TRACES list.</p>
     <div class="dt-figure"><img src="assets/trace_hooks_in_graph.png" alt=""></div>
     <div class="dt-copyright">Copyright (c) MedAssist course</div>
     <div class="dt-pagenum">5</div>
@@ -75,7 +75,7 @@
     <p class="dt-eyebrow">WHERE WE GO NEXT</p>
     <div class="dt-accentbar"></div>
     <h1 class="dt-title">The agent is instrumented. <span class="accent">Next: score it.</span></h1>
-    <p class="dt-body">Next we run the whole agent in Gradio and score it against the Module 1 baseline (Video 12); the traces here are what let you inspect latency and cost behind that scored run. Module 6.5 later upgrades this tracer to Langfuse without changing the trace surface.</p>
+    <p class="dt-body">Next we run the whole agent in Gradio and score it against the Module 1 baseline (Video 12); the tool-call traces we added here are what let you inspect part of the latency and cost behind that scored run. Module 6.5 later upgrades this tracer to Langfuse without changing the trace surface.</p>
     <div class="dt-copyright">Copyright (c) MedAssist course</div>
     <div class="dt-pagenum">7</div>
   </section>
