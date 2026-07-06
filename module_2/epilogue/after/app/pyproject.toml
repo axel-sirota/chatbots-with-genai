@@ -1,0 +1,44 @@
+[project]
+name = "medassist"
+version = "0.1.0"
+description = "MedAssist reference application - the canonical finished app the course teaches toward."
+requires-python = ">=3.11"
+
+# Module 1 slice dependencies (pins confirmed against current stable at 2026-06-22).
+# Later modules add their own deps (langgraph, mem0, peft, langfuse, boto3, etc.) as they land.
+dependencies = [
+    "openai>=2.0",
+    "gradio>=4.44",
+    "sentence-transformers>=3.0",
+    "faiss-cpu>=1.8",
+    "httpx>=0.27",
+    "python-dotenv>=1.0",
+    "langgraph>=1.2",
+    "langchain>=1.3",
+    "langchain-openai>=1.3",
+    "litellm>=1.89",
+    "mem0ai>=2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+# Epilogue (bedrock-agent): running MedAssist on AWS Bedrock instead of OpenAI. Neither package is
+# imported directly by medassist/ - LiteLLM and LangGraph resolve them at runtime once
+# MEDASSIST_MODEL_ID is set to a bedrock/... or bedrock:... string. Optional; the main course track
+# never needs this group.
+bedrock = [
+    "boto3>=1.40",
+    "langchain-aws>=0.2",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["medassist*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

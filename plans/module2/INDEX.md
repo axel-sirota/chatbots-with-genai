@@ -20,7 +20,7 @@ in each plan is taken from that built code, not re-derived.
 | m2-v10      | error-handling        | plans/module2/video_10.md         | [x]      | [x]      | [x]   | [x]   |
 | m2-v11      | observability         | plans/module2/video_11.md         | [x]      | [x]      | [x]   | [x]   |
 | m2-v12      | gradio-scorecard      | plans/module2/video_12.md         | [x]      | [x]      | [x]   | [x]   |
-| m2-epilogue | bedrock-agent         | plans/module2/video_epilogue.md   | [x]      | [x]      | [x]   | [ ]   |
+| m2-epilogue | bedrock-agent         | plans/module2/video_epilogue.md   | [x]      | [x]      | [x]   | [x]   |
 
 ## Continuity chain (from the DoD + the built app)
 
