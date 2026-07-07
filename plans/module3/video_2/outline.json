@@ -1,0 +1,39 @@
+{
+  "title": "Embeddings and Similarity with Sentence Transformers - MedAssist Module 3 Video 2",
+  "module": "3",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 3 - EMBEDDINGS AND SIMILARITY",
+      "title": "Embeddings and Similarity with Sentence Transformers",
+      "subhead": "Make the meaning idea from the last video something you can run.",
+      "number": "02"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["We can SEE meaning differs, ", "but we cannot measure it"],
+      "body": "Video 1 SHOWED that keyword search misses meaning ('heart attack' vs 'myocardial infarction'). But it was a picture. We could not compute it. We need a concrete number that says how close two meanings are, for any two pieces of text."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT",
+      "title": ["Text becomes ", "a point in meaning space"],
+      "subhead": "An embedding is text turned into a fixed-length vector by an encoder. The SAME encoder runs on the question and on every passage so they share one space. The model: sentence-transformers all-MiniLM-L6-v2, 384 dimensions, small and fast.",
+      "diagram": "text-to-embedding.mmd"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE MECHANIC",
+      "title": ["Cosine similarity ", "is the angle between vectors"],
+      "subhead": "Near 1 means very similar, near 0 means unrelated. On L2-normalized vectors cosine is just the dot product, so we normalize once then multiply.",
+      "diagram": "cosine-similarity-angle.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PAYOFF AND THE BRIDGE",
+      "title": ["Meaning wins, ", "with no shared words"],
+      "body": "In code, embed([\"tachycardia\", \"fast heart rate\", \"tax return\"]) then cosine_sim shows the medical pair scores high and the finance sentence scores low. We add medassist/rag/embeddings.py (embed, cosine_sim, EMBED_MODEL_ID). Next video stores these vectors in a FAISS index so we can search the whole corpus at once instead of one pair at a time."
+    }
+  ]
+}
