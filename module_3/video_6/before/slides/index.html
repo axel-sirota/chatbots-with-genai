@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attach Local Files, Indexed Locally - MedAssist Module 3 Video 6</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 3 - LOCAL FILE UPLOAD</p>
+      <h1 class="dt-title">Your Own Files: Ask MedAssist About Them, Keep Them Private</h1>
+    </div>
+    <p class="dt-subhead">A patient's own document is PII. It must never be sent to a remote vector store.</p>
+    <div class="dt-bignum">06</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">The agent can only search <span class="accent">the public textbooks</span></h1>
+    <p class="dt-body">My lab report is not in the public corpus, and I am not going to paste private medical data into a cloud vector store. I need MedAssist to answer about MY file, while keeping that file on MY machine.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT</p>
+    <h1 class="dt-title">A privacy boundary: <span class="accent">uploads stay local</span></h1>
+    <p class="dt-subhead">Read/chunk/embed the upload into a LOCAL FAISS index (the same cosine recipe). The public corpus can live in the cloud store; the private file never crosses the boundary.</p>
+    <div class="dt-figure"><img src="assets/privacy_boundary.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">BRIDGE INTO THE BUILD</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">One small module: <span class="accent">rag/local_upload.py</span></h1>
+    <p class="dt-body">index_upload(file_paths) reads, chunks, and embeds each file into a local FAISS index. retrieve_local(query, k) searches it. Plus a Gradio upload widget that indexes attached files locally, never remotely.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 3 - LOCAL FILE UPLOAD</p>
+      <h1 class="dt-title">Two Retrieval Tools, One Agent</h1>
+    </div>
+    <p class="dt-subhead">The docstrings ARE the routing.</p>
+    <div class="dt-bignum">06</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">One tool cannot tell <span class="accent">my private doc from public</span></h1>
+    <p class="dt-body">If we make one tool search both uploads and the public corpus, the agent has no way to keep them straight. A public question could pull private passages, or the reverse. The agent needs to CHOOSE.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT</p>
+    <h1 class="dt-title">A second tool - <span class="accent">the docstrings route it</span></h1>
+    <p class="dt-subhead">retrieve says PUBLIC medical-textbook library. retrieve_local says the user's UPLOADED files (private, local-only), with a line telling the agent which to use when. No extra routing code needed.</p>
+    <div class="dt-figure"><img src="assets/two_tool_routing.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">BRIDGE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Two retrieval brains, <span class="accent">one privacy line</span></h1>
+    <p class="dt-body">retrieve_local is registered in DEFAULT_TOOLS beside the public retrieve. Private files index locally and never leave the machine; the public corpus can live remote. Next video: we put the two sources head to head and compare latency, cost, scale, privacy, and quality.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">8</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

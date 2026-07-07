@@ -1,0 +1,32 @@
+flowchart TB
+    subgraph machine["this machine - private"]
+        direction TB
+        upload["upload<br/>(user's file)"]:::private
+        read["read / chunk / embed"]:::private
+        localidx["local FAISS index"]:::private
+        retlocal["retrieve_local"]:::private
+        upload --> read --> localidx --> retlocal
+    end
+
+    subgraph cloud["cloud - public"]
+        direction TB
+        corpus["public corpus<br/>(medical textbooks)"]:::public
+        remoteidx["Pinecone / remote store"]:::public
+        ret["retrieve"]:::public
+        corpus --> remoteidx --> ret
+    end
+
+    agent["agent"]:::agent
+    retlocal --> agent
+    ret --> agent
+
+    blocked["upload -> cloud<br/>NEVER (PII stays local)"]:::blocked
+    upload -.- blocked
+    blocked -.- cloud
+
+    machine ~~~ cloud
+
+    classDef private fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef public fill:#b3e5fc,stroke:#0277bd,color:#01579b
+    classDef agent fill:#ede7f6,stroke:#5e35b1,color:#311b92
+    classDef blocked fill:#ffcdd2,stroke:#c62828,color:#b71c1c

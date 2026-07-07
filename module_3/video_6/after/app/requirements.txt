@@ -1,0 +1,29 @@
+# MedAssist Module 2 reference app - resolved deps (built into the shared ~/.venv/ai-global,
+# CPython 3.12.12 arm64, via uv). Versions confirmed working together 2026-06-24.
+# Module 2 = Module 1 deps PLUS the agent layer (litellm, langgraph, mem0ai).
+
+# inherited from Module 1
+openai==2.43.0
+gradio==6.19.0
+sentence-transformers==5.6.0
+transformers==5.12.1
+tokenizers==0.22.2
+huggingface-hub==1.20.1
+faiss-cpu==1.14.3
+httpx==0.28.1
+python-dotenv==1.2.2
+numpy==1.26.4
+torch==2.12.0
+
+# Module 2 new (agent layer)
+litellm==1.89.3
+langgraph==1.2.4
+mem0ai==2.0.8
+
+# Module 3 new (video 5: remote Pinecone + Haystack)
+haystack-ai==2.30.2
+pinecone-haystack==6.2.0
+pinecone==9.1.0
+
+# dev
+pytest==9.1.1
