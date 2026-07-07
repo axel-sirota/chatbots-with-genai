@@ -77,8 +77,9 @@ def _model_string() -> str:
 def build_agent(tools: list | None = None, prompt: str = SYSTEM_PROMPT):
     """Build the MedAssist LangGraph react agent.
 
-    tools defaults to web_search + file_search; prompt defaults to the Module 1 SYSTEM_PROMPT (the
-    MedAssist persona). Returns a compiled graph; call .invoke({"messages": [...]}) to run a turn.
+    tools defaults to DEFAULT_TOOLS (web_search, retrieve, and the small utilities); prompt defaults
+    to the Module 1 SYSTEM_PROMPT (the MedAssist persona). Returns a compiled graph; call
+    .invoke({"messages": [...]}) to run a turn.
     """
     return create_react_agent(
         _model_string(),
