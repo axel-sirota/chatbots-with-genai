@@ -1,32 +1,16 @@
-flowchart TB
-    subgraph heartcluster["heart cluster"]
-        heart1["heart attack"]:::cardio
-        heart2["myocardial infarction"]:::cardio
-        heart3["cardiac arrest"]:::cardio
-    end
-
-    subgraph bonecluster["bone cluster"]
-        bone1["broken arm"]:::bone
-        bone2["fracture"]:::bone
-        bone3["bone break"]:::bone
-    end
-
-    outlier["tax return"]:::outlier
-
-    queryp["QUERY: chest pain and MI"]:::querypoint
-    nearest["nearest neighbor"]:::label
-    inset["cosine angle inset:<br/>small angle = related<br/>wide angle = unrelated<br/>similarity = the angle between<br/>the arrows, not the words"]:::inset
-
-    queryp -- "closest in space =<br/>closest in meaning" --> heart2
-    heart2 --- nearest
-    queryp --- inset
-
-    heartcluster ~~~ bonecluster
-    bonecluster ~~~ outlier
-
-    classDef cardio fill:#ffcdd2,stroke:#c62828,color:#b71c1c
-    classDef bone fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
-    classDef outlier fill:#eeeeee,stroke:#757575,color:#212121
-    classDef querypoint fill:#fff8e1,stroke:#f9a825,color:#5d4037
-    classDef label fill:#f5f5f5,stroke:#9e9e9e,color:#212121
-    classDef inset fill:#ede7f6,stroke:#5e35b1,color:#311b92
+quadrantChart
+    title Closeness in space = closeness in meaning
+    x-axis Low --> High
+    y-axis Low --> High
+    quadrant-1 heart cluster
+    quadrant-2 empty
+    quadrant-3 far away
+    quadrant-4 bone cluster
+    Heart attack: [0.78, 0.82]
+    Myocardial infarction: [0.82, 0.85]
+    Cardiac arrest: [0.75, 0.79]
+    Query - chest pain and MI: [0.80, 0.88]
+    Broken arm: [0.72, 0.22]
+    Fracture: [0.76, 0.18]
+    Bone break: [0.70, 0.25]
+    Tax return: [0.12, 0.15]
