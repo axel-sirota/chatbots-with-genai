@@ -1,0 +1,11 @@
+sequenceDiagram
+    autonumber
+    participant S as Script
+    participant API as OpenAI API
+    participant M as Model
+
+    S->>API: messages [system, user]
+    API->>M: run the prompt
+    M-->>API: completion object
+    API-->>S: choices[0].message.content
+    Note over S: read the reply as a Python string

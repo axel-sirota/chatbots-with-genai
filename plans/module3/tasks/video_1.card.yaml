@@ -10,6 +10,6 @@ files_owned:
   - module_3/video_1/before/
   - module_3/video_1/after/
   - plans/module3/video_1/diagrams/
-app_artifact_in: [build_agent, run_agent, DEFAULT_TOOLS, file_search, build_index, web_search, tool_spec, check_input, check_output, SYSTEM_PROMPT, new_conversation, add_user, add_assistant, get_settings, respond]
-app_artifact_out: [build_agent, run_agent, DEFAULT_TOOLS, file_search, build_index, web_search, tool_spec, check_input, check_output, SYSTEM_PROMPT, new_conversation, add_user, add_assistant, get_settings, respond]
+app_artifact_in: [chat, web_search, file_search, SYSTEM_PROMPT, new_conversation, add_user, add_assistant, respond, run_loop, DEFAULT_MAX_STEPS, tool_spec, chat_with_tools, TOOLS, _run_tool, build_agent, run_agent, DEFAULT_TOOLS, _model_string, DEFAULT_MODEL_ID, remember, recall, calculator, now, bmi, check_input, check_output, Verdict, REFUSAL_MESSAGE, safe_tool, with_retries, DEFAULT_RETRIES, DEFAULT_BASE_DELAY, trace, Span, reset_traces, get_traces, score, PROBES, ProbeResult, get_settings]
+app_artifact_out: [chat, web_search, file_search, SYSTEM_PROMPT, new_conversation, add_user, add_assistant, respond, run_loop, DEFAULT_MAX_STEPS, tool_spec, chat_with_tools, TOOLS, _run_tool, build_agent, run_agent, DEFAULT_TOOLS, _model_string, DEFAULT_MODEL_ID, remember, recall, calculator, now, bmi, check_input, check_output, Verdict, REFUSAL_MESSAGE, safe_tool, with_retries, DEFAULT_RETRIES, DEFAULT_BASE_DELAY, trace, Span, reset_traces, get_traces, score, PROBES, ProbeResult, get_settings]
 sub_folders: [slides]
