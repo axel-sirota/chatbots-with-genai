@@ -61,22 +61,44 @@ produces misleading leakage noise.
 Fix (enforced): always pass both flags together, sourced from the card's `app_artifact_in`/
 `app_artifact_out` plus the DoD's video-K file list. Never eyeball scope from the raw diff alone.
 
-## 5. `NotebookEdit` can silently double-escape `new_source` content
+## 5. `NotebookEdit` can silently double-escape `new_source` content - and `ast.parse()` alone MISSES it
 
 Symptom: after inserting several code cells with `NotebookEdit`, `ast.parse()` on the resulting
 `.ipynb` failed with "unexpected character after line continuation" - the on-disk `source` field
 contained literal `\n` and `\"` text instead of real newlines/quotes, even though
 `nbformat.validate()` passed cleanly.
 
-Root cause: `nbformat.validate()` only checks JSON shape, not that code cells are meaningfully
-parseable Python. A double-escaped string is still valid JSON, so schema validation gives false
-confidence.
+Root cause (part 1): `nbformat.validate()` only checks JSON shape, not that code cells are
+meaningfully parseable Python. A double-escaped string is still valid JSON, so schema validation
+gives false confidence.
 
-Fix (enforced): after any notebook build or fill pass, run `ast.parse()` over every code cell's
-source (skipping `!pip`-prefixed magic lines) as a mandatory post-check, not just
-`nbformat.validate()`. If corruption is found, scope the repair narrowly to the specific escape
-pattern found (e.g. `\\n`, `\\"`) rather than a blanket replace, and re-run `ast.parse()` after the
-repair to confirm it's actually fixed.
+Root cause (part 2, found later, more serious): `ast.parse()` ALSO gives false confidence in a
+specific case - a corrupted cell whose source starts with `#`. Because every following literal
+`\n` stays inside that one comment, the WHOLE cell parses as one giant, syntactically valid Python
+comment line. `ast.parse()` reports success; the cell is semantically dead (none of the code
+executes) but the check says nothing is wrong. This is not a rare edge case: on one video (a
+Bedrock-config epilogue) 18 of 25 cells were corrupted this way - including most markdown cells,
+which have no parser to catch it at all - and the per-cell `ast.parse()` check that had caught
+every prior instance missed all of them. A second, previously-built video's notebook (12 of 14
+cells) turned out to have the same undetected corruption from earlier in the same session.
+
+Fix (enforced, supersedes the old ast.parse()-only fix): after ANY notebook build or fill pass,
+run a check that specifically looks for the corruption signature - literal backslash-n present
+with no real newline character in the same string - not just `ast.parse()`:
+```python
+import json
+nb = json.load(open("<path>.ipynb"))
+corrupted = [i for i, c in enumerate(nb["cells"])
+             if "\\n" in c["source"] and "\n" not in c["source"]]
+```
+Run this over EVERY cell (markdown and code, not just code), and over the WHOLE notebook, not a
+sample. If corruption is found, repair by replacing the literal `\n` with a real newline
+(`src.replace("\\n", "\n")`) - check first whether the cell also has legitimate literal `\"`
+sequences before blanket-replacing those too (rare, but possible in a cell whose intended content
+quotes a shell command). Re-run the check to confirm zero remaining. As part of any module-level
+final audit, sweep ALL of that module's notebooks with this check, not just the most recently
+built one - the bug does not consistently reproduce, so a video that seemed fine earlier in a
+session is not proof later videos (or even that same video, if re-edited) are fine too.
 
 ## 6. A research plan and the reference-app DoD can genuinely disagree on scope
 
@@ -277,6 +299,50 @@ worktree branch already in flight (`git merge-base --is-ancestor <fix-commit> <w
 returns non-zero if the worktree is missing it). Do not assume a `main` fix is "done" until it is
 confirmed present on every branch that actually consumes the file. When resuming a long build
 across multiple sessions, treat this as a standing check, not a one-time fix.
+
+## 17. A DoD requirement can be added by a later commit with no reference-app implementation to carve
+
+Symptom: a video's research plan and DoD both clearly required a UI feature (a Gradio scorecard
+accordion), but the reference app's actual built code for that video had none - not a stale
+version of it, literally nothing.
+
+Root cause: an earlier session's own codex-caught fix commit corrected that video's DoD/plan text
+(to resolve an unrelated story/timing inconsistency) and, in the same pass, ADDED a genuinely new
+requirement that the reference app was never revisited to implement. `git log --all` and a direct
+filesystem search confirmed: no commit, ever, touched the reference app to add this piece. The DoD
+and the reference app had silently drifted apart on this one point.
+
+Fix: when a declared requirement has zero reference-app history (check both `git log --all -- 
+<suspected file>` and `git log --oneline -- reference_app/module<N>/` filtered for the video's
+slug/number, plus a direct `find`/`ls` for anything matching), there is no carve source - stop
+looking for one. Build the feature by hand directly from the DoD/plan text, using the SAME
+conventions the rest of that video's app uses (naming, docstring style, test patterns). Verify
+byte-identity of every file that is supposed to stay untouched, so the hand-built piece is
+provably scoped to exactly the new requirement and nothing else. Hand-written code gets extra
+scrutiny for realistic-input edge cases (a hand-built Markdown table renderer this session broke on
+answers containing a newline or a literal `|` - caught by Gate 2, not by the author).
+
+## 18. A "fix" commit that only partially corrects a plan/DoD is often deliberate, not incomplete
+
+Symptom: a later commit corrected a video's DoD, and the plan's Context/App-Delta/Slides sections,
+to fix a genuine scope-timing inconsistency (the DoD said a feature landed in video N; it had
+actually already landed in an earlier video per a prior session's own decision) - but that same
+commit left the plan's cell-by-cell notebook content completely unchanged, still describing the
+old, now-incorrect story.
+
+Root cause: none - this was intentional. The fix commit's own message said the notebook would be
+"re-cut on the build resume," meaning the person who eventually builds that video is expected to
+reconcile the cell-by-cell content against the now-corrected Context/App-Delta sections, not follow
+the stale cells literally.
+
+Fix: when a plan's high-level sections (Context, App Delta, Slides Outline) and its detailed
+Cell-by-Cell section disagree, do not assume the detailed section is authoritative just because
+it's more specific - check the git history of the plan file itself
+(`git log --oneline -- plans/module<N>/video_<K>.md`) for a later, narrower commit. If one exists,
+read its commit message for language like "re-cut," "on resume," or "deferred" before treating the
+disagreement as an oversight. The corrected high-level sections are the ground truth; adapt the
+detailed cells to match them (e.g., turn a "teach this as new wiring" concept into an explicit
+recap when the DoD confirms the wiring is already done) rather than re-teaching stale content.
 
 ## The meta-lesson
 

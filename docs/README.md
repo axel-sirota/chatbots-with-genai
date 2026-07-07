@@ -20,6 +20,10 @@ want to understand why the pipeline is shaped the way it is.
 
 ## Read order
 
+0. [HOWTO.md](HOWTO.md) - START HERE if you are about to build the NEXT module. The practical,
+   current-state guide: the exact command sequence, what to check after every video, the lessons
+   most likely to bite again, and every relevant file path. The rest of this read order is the
+   full theoretical handbook underneath it.
 1. [00-OVERVIEW.md](00-OVERVIEW.md) - the big picture: one app, built incrementally, the DoD spine.
 2. [01-REPO-STRUCTURE.md](01-REPO-STRUCTURE.md) - the structure of the repo for recording: every
    canonical path and the rules that govern it.
@@ -56,9 +60,13 @@ references them.
 
 ## Status at a glance
 
-- RESEARCH phase: proven end to end on Module 1 (2026-06-22). All 7 plans researched, verified,
-  merged, indexed.
+- RESEARCH phase: proven end to end on Module 1 (2026-06-22) and Module 2. All plans researched,
+  verified, merged, indexed for both modules.
 - AUDIT phase: the per-plan gate (`/verify-research`) and the continuity reconcile are proven; the
   adversarial `/audit` reads are available but optional.
-- BUILD phase: proven end to end on Module 1 (all 7 videos built, tested, continuity verified). See
-  [11-BUILD-LESSONS-LEARNED.md](11-BUILD-LESSONS-LEARNED.md) for what it took to get there.
+- BUILD phase: proven end to end on Module 1 (7 units) and Module 2 (13 units, including two
+  epilogue-style videos with NO reference-app commit to carve from at all - see
+  [11-BUILD-LESSONS-LEARNED.md](11-BUILD-LESSONS-LEARNED.md) lessons 17-18). No longer "unproven" -
+  the caveat in [06-WORKFLOW-BUILD.md](06-WORKFLOW-BUILD.md) and
+  [09-NEW-MODULE-FROM-SCRATCH.md](09-NEW-MODULE-FROM-SCRATCH.md) predates Module 2 and is stale.
+  Start the next module from [HOWTO.md](HOWTO.md), the current-state practical guide.
