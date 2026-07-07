@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Integrate Retrieval into the Agent as a Retrieve Tool - MedAssist Module 3 Video 4</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 3 - RETRIEVE TOOL</p>
+      <h1 class="dt-title">Integrate Retrieval into the Agent as a Retrieve Tool</h1>
+    </div>
+    <p class="dt-subhead">Search exists; now the agent uses it.</p>
+    <div class="dt-bignum">04</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <h1 class="dt-title">We built search. <span class="accent">The agent never calls it.</span></h1>
+    <p class="dt-subhead">Its toolset still carries the OLD keyword file_search that matches words and misses meaning. Ask 'fast heartbeat,' the keyword tool misses the 'tachycardia' passage, the bot answers ungrounded.</p>
+    <div class="dt-figure"><img src="assets/keyword-vs-retrieve-tool.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT</p>
+    <h1 class="dt-title">A tool is a function. <span class="accent">The docstring is the spec.</span></h1>
+    <p class="dt-subhead">A tool is just a plain Python function the agent may call, and its DOCSTRING is the only thing the model reads to decide WHEN to call it. We wrap faiss_store.search in a retrieve tool with a clear docstring and SWAP it into DEFAULT_TOOLS in place of file_search.</p>
+    <div class="dt-figure"><img src="assets/keyword-vs-retrieve-tool.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE MECHANIC</p>
+    <h1 class="dt-title">The agent reasons, <span class="accent">retrieves, and cites</span></h1>
+    <p class="dt-subhead">The agent's ReAct loop reasons 'I should look this up,' calls retrieve, observes the passages (each tagged with its source), and answers FROM them. Grounding = answer only from retrieved passages; citation = each passage carries its source.</p>
+    <div class="dt-figure"><img src="assets/agent-retrieve-cite-loop.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PAYOFF AND THE BRIDGE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">One tool swap becomes <span class="accent">grounded local RAG</span></h1>
+    <p class="dt-body">One tool swap turns the keyword bot into grounded local RAG: a cited answer the user can trust. We add rag/retrieve.py and rewire DEFAULT_TOOLS. Gradio is unchanged but the answers now carry sources. Next video moves the public corpus to a managed remote store (Pinecone + Haystack) while keeping PII local.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

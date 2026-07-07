@@ -1,0 +1,40 @@
+{
+  "title": "Integrate Retrieval into the Agent as a Retrieve Tool - MedAssist Module 3 Video 4",
+  "module": "3",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 3 - RETRIEVE TOOL",
+      "title": "Integrate Retrieval into the Agent as a Retrieve Tool",
+      "subhead": "Search exists; now the agent uses it.",
+      "number": "04"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["We built search. ", "The agent never calls it."],
+      "subhead": "Its toolset still carries the OLD keyword file_search that matches words and misses meaning. Ask 'fast heartbeat,' the keyword tool misses the 'tachycardia' passage, the bot answers ungrounded.",
+      "diagram": "keyword-vs-retrieve-tool.mmd"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT",
+      "title": ["A tool is a function. ", "The docstring is the spec."],
+      "subhead": "A tool is just a plain Python function the agent may call, and its DOCSTRING is the only thing the model reads to decide WHEN to call it. We wrap faiss_store.search in a retrieve tool with a clear docstring and SWAP it into DEFAULT_TOOLS in place of file_search.",
+      "diagram": "keyword-vs-retrieve-tool.mmd"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE MECHANIC",
+      "title": ["The agent reasons, ", "retrieves, and cites"],
+      "subhead": "The agent's ReAct loop reasons 'I should look this up,' calls retrieve, observes the passages (each tagged with its source), and answers FROM them. Grounding = answer only from retrieved passages; citation = each passage carries its source.",
+      "diagram": "agent-retrieve-cite-loop.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PAYOFF AND THE BRIDGE",
+      "title": ["One tool swap becomes ", "grounded local RAG"],
+      "body": "One tool swap turns the keyword bot into grounded local RAG: a cited answer the user can trust. We add rag/retrieve.py and rewire DEFAULT_TOOLS. Gradio is unchanged but the answers now carry sources. Next video moves the public corpus to a managed remote store (Pinecone + Haystack) while keeping PII local."
+    }
+  ]
+}
