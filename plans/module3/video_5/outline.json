@@ -1,0 +1,46 @@
+{
+  "title": "Going Remote with Pinecone and Haystack - MedAssist Module 3 Video 5",
+  "module": "3",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 3 - GOING REMOTE",
+      "title": "Our RAG Works. It Just Lives on One Laptop.",
+      "subhead": "The local FAISS index is rebuilt on every start and tied to this machine, so it cannot back a shared, always-on public library.",
+      "number": "05"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["A local index ", "does not scale or share"],
+      "subhead": "Every machine re-embeds the whole corpus, the copies drift, nothing is persistent. The privacy line up front: public references can live in a managed store; anything with PII stays local.",
+      "diagram": "local_index_does_not_scale.mmd"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT - HAYSTACK + PINECONE PIPELINES",
+      "title": ["Two pipelines, ", "one managed store"],
+      "subhead": "Haystack expresses the work as two small component pipelines: an indexing pipeline (split, embed, write) and a query pipeline (embed the query, retrieve). The same 384-dim model embeds on both sides so vectors match the store dimension.",
+      "diagram": "haystack_pinecone_pipelines.mmd"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT - THE CONFIG SEAM",
+      "title": ["One interface, ", "two backends"],
+      "subhead": "public_retrieve routes local-vs-remote on config.retrieval_source. The agent's retrieve tool, the graph, memory, guardrails, and the Gradio UI never change; only where the public corpus is read from changes. PII never routes here.",
+      "diagram": "public_retrieve_routing.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "TAKE-HOME",
+      "title": ["Production concerns ", "for a remote store"],
+      "body": "Pinecone serverless is eventually consistent (a freshly upserted vector takes a short time to become query-able), the index must be 'ready' before upserts, cost is per read/write unit and namespaces multiply it, and if you ever change the embedding model you MUST reindex because the store dimension is fixed. Keep PINECONE_API_KEY in the environment, never in code."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "BRIDGE",
+      "title": ["Public goes remote. ", "PII stays local."],
+      "body": "The public corpus now lives in a managed remote store, selectable by config, while the seam keeps PII local. Next (Video 6) we add a Gradio upload that indexes a user's own files into a LOCAL-only store, giving the agent two retrieval tools: private-local and public (now remote)."
+    }
+  ]
+}

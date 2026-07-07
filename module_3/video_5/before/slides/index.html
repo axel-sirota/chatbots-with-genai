@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Going Remote with Pinecone and Haystack - MedAssist Module 3 Video 5</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 3 - GOING REMOTE</p>
+      <h1 class="dt-title">Our RAG Works. It Just Lives on One Laptop.</h1>
+    </div>
+    <p class="dt-subhead">The local FAISS index is rebuilt on every start and tied to this machine, so it cannot back a shared, always-on public library.</p>
+    <div class="dt-bignum">05</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <h1 class="dt-title">A local index <span class="accent">does not scale or share</span></h1>
+    <p class="dt-subhead">Every machine re-embeds the whole corpus, the copies drift, nothing is persistent. The privacy line up front: public references can live in a managed store; anything with PII stays local.</p>
+    <div class="dt-figure"><img src="assets/local_index_does_not_scale.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT - HAYSTACK + PINECONE PIPELINES</p>
+    <h1 class="dt-title">Two pipelines, <span class="accent">one managed store</span></h1>
+    <p class="dt-subhead">Haystack expresses the work as two small component pipelines: an indexing pipeline (split, embed, write) and a query pipeline (embed the query, retrieve). The same 384-dim model embeds on both sides so vectors match the store dimension.</p>
+    <div class="dt-figure"><img src="assets/haystack_pinecone_pipelines.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT - THE CONFIG SEAM</p>
+    <h1 class="dt-title">One interface, <span class="accent">two backends</span></h1>
+    <p class="dt-subhead">public_retrieve routes local-vs-remote on config.retrieval_source. The agent's retrieve tool, the graph, memory, guardrails, and the Gradio UI never change; only where the public corpus is read from changes. PII never routes here.</p>
+    <div class="dt-figure"><img src="assets/public_retrieve_routing.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">TAKE-HOME</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Production concerns <span class="accent">for a remote store</span></h1>
+    <p class="dt-body">Pinecone serverless is eventually consistent (a freshly upserted vector takes a short time to become query-able), the index must be 'ready' before upserts, cost is per read/write unit and namespaces multiply it, and if you ever change the embedding model you MUST reindex because the store dimension is fixed. Keep PINECONE_API_KEY in the environment, never in code.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">BRIDGE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Public goes remote. <span class="accent">PII stays local.</span></h1>
+    <p class="dt-body">The public corpus now lives in a managed remote store, selectable by config, while the seam keeps PII local. Next (Video 6) we add a Gradio upload that indexes a user's own files into a LOCAL-only store, giving the agent two retrieval tools: private-local and public (now remote).</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>
