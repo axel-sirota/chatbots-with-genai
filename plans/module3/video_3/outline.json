@@ -1,0 +1,39 @@
+{
+  "title": "Store and Search with FAISS - MedAssist Module 3 Video 3",
+  "module": "3",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 3 - STORE AND SEARCH WITH FAISS",
+      "title": "We Can Score Two Meanings. Now Do It Against 125,000 Passages, In Milliseconds.",
+      "subhead": "Video 2 gave us cosine_sim for one pair, but the real corpus is the whole MedQA 18-textbook set, and we need to find the nearest passages to a question fast.",
+      "number": "03"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["One pair at a time ", "does not scale"],
+      "body": "Embed the question, then cosine_sim against every one of ~125,000 chunks, sort, take the top. This is O(n) comparisons per question and far too slow to do live; we need a data structure built for nearest-neighbor search."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT",
+      "title": ["Build ", "a vector index once"],
+      "subhead": "A FAISS index stores all the corpus vectors so a query jumps straight to its nearest neighbors. We chunk each textbook, embed the chunks ONCE with the same all-MiniLM-L6-v2 model, normalize, and index.add them. Embeddings are computed at build time, not query time.",
+      "diagram": "corpus-to-faiss-index.mmd"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE MECHANISM",
+      "title": ["Search returns ", "the nearest passages"],
+      "subhead": "Embed the question with the SAME model, normalize the SAME way, call index.search(q, k). Because vectors are unit length, IndexFlatIP inner product equals cosine, so the top hits are the cosine-nearest passages, each with its source and score.",
+      "diagram": "query-to-nearest-passages.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "BRIDGE INTO THE BUILD",
+      "title": ["The local ", "retrieval brain"],
+      "body": "We write build_index and search in medassist/rag/faiss_store.py now, reusing embed() from Video 2; Video 4 wraps them in a retrieve tool and hands it to the agent so answers are grounded and cited. Honest caveat: IndexFlatIP is exact brute-force (perfect recall, fine at our scale); at billions of vectors you switch to an approximate index (IVF or HNSW), and chunk size is a quality knob we tune later with DeepEval."
+    }
+  ]
+}

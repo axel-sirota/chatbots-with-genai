@@ -9,7 +9,7 @@ reference_app/module3 code by exact symbol name.
 |-------------|------------------------|----------------------------------|----------|----------|-------|-------|
 | m3-v1       | text-as-vectors        | plans/module3/video_1.md         | [x]      | [x]      | [x]   | [x]   |
 | m3-v2       | embeddings-similarity  | plans/module3/video_2.md         | [x]      | [x]      | [x]   | [x]   |
-| m3-v3       | faiss-index            | plans/module3/video_3.md         | [x]      | [x]      | [x]   | [ ]   |
+| m3-v3       | faiss-index            | plans/module3/video_3.md         | [x]      | [x]      | [x]   | [x]   |
 | m3-v4       | retrieve-tool          | plans/module3/video_4.md         | [x]      | [x]      | [x]   | [ ]   |
 | m3-v5       | remote-pinecone-haystack | plans/module3/video_5.md       | [x]      | [x]      | [x]   | [ ]   |
 | m3-v6       | local-file-upload      | plans/module3/video_6.md         | [x]      | [x]      | [x]   | [ ]   |
