@@ -1,0 +1,21 @@
+flowchart TB
+    subgraph account["your AWS account"]
+        direction TB
+        corpus["corpus + patient files"]:::input
+        s3["S3 bucket"]:::storage
+        kb["Bedrock Knowledge Base<br/>ingestion job"]:::kb
+        chunk["split into chunks"]:::step
+        embed["embed each chunk with<br/>amazon.titan-embed-text-v2:0"]:::step
+        index["write vectors to the<br/>managed vector index (S3 Vectors)"]:::step
+
+        corpus --> s3 --> kb --> chunk --> embed --> index
+    end
+
+    note["re-run the ingestion sync when the corpus changes;<br/>the KB returns up to 5 results by default"]:::note
+    index --- note
+
+    classDef input fill:#ede7f6,stroke:#5e35b1,color:#311b92
+    classDef storage fill:#ffe0b2,stroke:#ef6c00,color:#e65100
+    classDef kb fill:#b3e5fc,stroke:#0277bd,color:#01579b
+    classDef step fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef note fill:#fff8e1,stroke:#f9a825,color:#5d4037

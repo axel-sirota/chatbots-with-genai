@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secure Retrieval with Bedrock Knowledge Bases - MedAssist Module 3 Epilogue</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 3 EPILOGUE - BEDROCK KNOWLEDGE BASES</p>
+      <h1 class="dt-title">Secure Retrieval with Bedrock Knowledge Bases</h1>
+    </div>
+    <p class="dt-subhead">The same grounded retrieval, now managed and in-account. The path that fits HIPAA.</p>
+    <div class="dt-bignum">EPI</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PAIN</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">We are operating <span class="accent">a vector store by hand</span></h1>
+    <p class="dt-body">Module 3 made us write the chunker, pick and run the embedding model, build the FAISS index (or push the corpus to Pinecone, which leaves the account). For regulated medical data, who runs it and where the data lives is the hard part.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE MANAGED ALTERNATIVE</p>
+    <h1 class="dt-title">Let AWS run the retrieval, <span class="accent">in your account</span></h1>
+    <p class="dt-subhead">The parts you operate shrink to an S3 bucket and a config value. Bedrock does chunking, embedding, indexing, and querying inside your account. Same {source, text, score} contract back to MedAssist.</p>
+    <div class="dt-figure"><img src="assets/bedrock_kb_vs_self_hosted.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">BUILD IT OVER S3</p>
+    <h1 class="dt-title">Corpus in S3, <span class="accent">Knowledge Base over it</span></h1>
+    <p class="dt-subhead">Upload the MedQA corpus to S3 once, create a KB, run an ingestion job (chunk, Titan embed, managed vector index). Re-run the sync when the corpus changes; default returns up to 5 results.</p>
+    <div class="dt-figure"><img src="assets/bedrock_kb_ingestion_flow.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE SWITCH</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">One config value, <span class="accent">not a new agent</span></h1>
+    <p class="dt-body">Because public-corpus retrieval already routes through public_retrieve on config.retrieval_source, we add a 'bedrock' branch that calls bedrock_kb.bedrock_retrieve. The graph, the tools, mem0, and the guardrails do not change.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">CREDENTIALS AND REGION</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Credentials and Region <span class="accent">stay in the environment</span></h1>
+    <p class="dt-body">AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_DEFAULT_REGION via getpass. The KB must live in a covered Region for the HIPAA path; scope the KB service role to least privilege.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">TRUST BOUNDARY</p>
+    <h1 class="dt-title">Why a medical team <span class="accent">picks in-account</span></h1>
+    <p class="dt-subhead">S3, the KB, the embedding model, and the index sit inside your AWS account. Data is encrypted at rest in-Region; model vendors cannot see your prompts or logs; Bedrock is HIPAA eligible; a signed AWS BAA is required.</p>
+    <div class="dt-figure"><img src="assets/bedrock_kb_trust_boundary.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">PRODUCTION NOTE + BRIDGE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Retrieve wide, rerank narrow; <span class="accent">keep the role tight</span></h1>
+    <p class="dt-body">The retrieve-wide-rerank-narrow pattern; hybrid vs semantic search (S3 Vectors is SEMANTIC only); least-privilege service roles. Retrieval is now managed and in-account; Module 4 adds the small fine-tuned helper models next.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">8</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

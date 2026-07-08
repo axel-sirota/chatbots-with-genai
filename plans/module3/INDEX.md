@@ -16,7 +16,7 @@ reference_app/module3 code by exact symbol name.
 | m3-v7       | local-vs-remote        | plans/module3/video_7.md         | [x]      | [x]      | [x]   | [x]   |
 | m3-v8       | deepeval-eval          | plans/module3/video_8.md         | [x]      | [x]      | [x]   | [x]   |
 | m3-v9       | deepeval-tune          | plans/module3/video_9.md         | [x]      | [x]      | [x]   | [x]   |
-| m3-epilogue | bedrock-kb             | plans/module3/video_epilogue.md  | [x]      | [x]      | [x]   | [ ]   |
+| m3-epilogue | bedrock-kb             | plans/module3/video_epilogue.md  | [x]      | [x]      | [x]   | [x]   |
 
 ## Build note
 
