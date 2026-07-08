@@ -1,0 +1,58 @@
+{
+  "title": "Compare Local RAG vs Remote RAG - MedAssist Module 3 Video 7",
+  "module": "3",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 3 - LOCAL VS REMOTE",
+      "title": "Local vs Remote Retrieval: Which One, and When?",
+      "subhead": "Local and remote are not better-or-worse. They are a trade-off.",
+      "number": "07"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["Two sources, ", "no sense of which to use"],
+      "body": "MedAssist has a local FAISS retriever and a remote Pinecone retriever, but we have been picking by habit, not by reason. The same question runs through either and we have no measured basis to choose."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT",
+      "title": ["Run the same query through both, ", "and TIME each"],
+      "subhead": "compare_sources(query) sends the same query down two branches, each timed with time.perf_counter, and fans back into one result dict with a latency per source.",
+      "diagram": "compare_harness.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "BRIDGE INTO THE BUILD",
+      "title": ["One small module: ", "rag/compare.py"],
+      "body": "compare_sources(query) reuses the existing retrieve and remote_retrieve functions and times them. It does not touch the agent, the tools, or the Gradio chat path."
+    },
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 3 - LOCAL VS REMOTE",
+      "title": "Five Axes: Latency, Cost, Scale, Privacy, Quality",
+      "subhead": "The privacy axis is the one that decides the medical case.",
+      "number": "07"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["Latency alone ", "does not decide it"],
+      "body": "A cloud store is faster to scale but costs per query and holds your data. For a medical bot, the privacy axis can outweigh raw speed."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT",
+      "title": ["Local vs remote, ", "across all five axes"],
+      "subhead": "Latency, cost, scale, privacy, and quality, side by side. Privacy is highlighted as the deciding axis: public references can live remote, but PII stays local.",
+      "diagram": "tradeoff_axes.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "BRIDGE",
+      "title": ["The rule of thumb ", "falls out of the table"],
+      "body": "Private, small, or offline data stays LOCAL; a large, shared, always-on public corpus belongs REMOTE; uploads always local. Next video MEASURES the quality axis with DeepEval."
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+flowchart TB
+    header["LOCAL (FAISS)  vs  REMOTE (Pinecone)"]:::colhead
+
+    ll["LOCAL - latency: fast, in-process"]:::local
+    rl["REMOTE - latency: network round trip"]:::remote
+    header --> ll
+    header --> rl
+    rl ~~~ ll
+
+    lc["LOCAL - cost: free compute"]:::local
+    rc["REMOTE - cost: billed per query + storage"]:::remote
+    ll --> lc
+    rl --> rc
+    rc ~~~ lc
+
+    ls["LOCAL - scale: one machine's RAM"]:::local
+    rs["REMOTE - scale: large shared corpora, always on"]:::remote
+    lc --> ls
+    rc --> rs
+    rs ~~~ ls
+
+    lp["LOCAL - privacy: never leaves the machine"]:::localhi
+    rp["REMOTE - privacy: lives in the managed store"]:::remotehi
+    ls --> lp
+    rs --> rp
+    rp ~~~ lp
+
+    lq["LOCAL - quality: same embedding model"]:::local
+    rq["REMOTE - quality: same embedding model, larger scale"]:::remote
+    lp --> lq
+    rp --> rq
+    rq ~~~ lq
+
+    footer["rule of thumb: private/small/offline -> LOCAL;<br/>large/shared/always-on public -> REMOTE;<br/>uploaded patient files ALWAYS local"]:::footer
+    lq --> footer
+    rq --> footer
+
+    classDef colhead fill:#ede7f6,stroke:#5e35b1,color:#311b92
+    classDef local fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef remote fill:#b3e5fc,stroke:#0277bd,color:#01579b
+    classDef localhi fill:#a5d6a7,stroke:#1b5e20,color:#1b5e20
+    classDef remotehi fill:#81d4fa,stroke:#01579b,color:#01579b
+    classDef footer fill:#fff8e1,stroke:#f9a825,color:#5d4037

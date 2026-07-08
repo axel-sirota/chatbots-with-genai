@@ -1,0 +1,33 @@
+flowchart LR
+    query["query"]:::input
+
+    subgraph localbranch["local branch - short hop"]
+        direction TB
+        lstart["start timer"]:::local
+        lcall["retrieve() -><br/>FAISS (in-process)"]:::local
+        lstop["stop timer -><br/>latency_ms"]:::local
+        lstart --> lcall --> lstop
+    end
+
+    subgraph remotebranch["remote branch - long hop"]
+        direction TB
+        rstart["start timer"]:::remote
+        rcall1["remote_retrieve()"]:::remote
+        rnet["network -> Pinecone<br/>(the extra hop)"]:::remotenet
+        rcall2["response back"]:::remote
+        rstop["stop timer -><br/>latency_ms"]:::remote
+        rstart --> rcall1 --> rnet --> rcall2 --> rstop
+    end
+
+    query --> localbranch
+    query --> remotebranch
+
+    result["result dict:<br/>local: passages + latency_ms<br/>remote: passages + latency_ms<br/>axes, rule_of_thumb"]:::result
+    localbranch --> result
+    remotebranch --> result
+
+    classDef input fill:#ede7f6,stroke:#5e35b1,color:#311b92
+    classDef local fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef remote fill:#b3e5fc,stroke:#0277bd,color:#01579b
+    classDef remotenet fill:#ffe0b2,stroke:#ef6c00,color:#e65100
+    classDef result fill:#f5f5f5,stroke:#9e9e9e,color:#212121
