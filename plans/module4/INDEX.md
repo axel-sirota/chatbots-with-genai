@@ -7,7 +7,7 @@ reference_app/module4 code by exact symbol name.
 
 | id          | slug                    | research plan                    | research | verified | card  | build |
 |-------------|-------------------------|----------------------------------|----------|----------|-------|-------|
-| m4-v1       | parts-to-system         | plans/module4/video_1.md         | [x]      | [x]      | [x]   | [ ]   |
+| m4-v1       | parts-to-system         | plans/module4/video_1.md         | [x]      | [x]      | [x]   | [x]   |
 | m4-v2       | one-project-one-agent   | plans/module4/video_2.md         | [x]      | [x]      | [x]   | [ ]   |
 | m4-v3       | register-all-tools      | plans/module4/video_3.md         | [x]      | [x]      | [x]   | [ ]   |
 | m4-v4       | tool-selection          | plans/module4/video_4.md         | [x]      | [x]      | [x]   | [ ]   |
