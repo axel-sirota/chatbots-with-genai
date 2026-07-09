@@ -1,0 +1,45 @@
+flowchart LR
+    raw["raw medical rows<br/>text: a medical question<br/>label: a routing class as a STRING<br/>e.g. 'local', 'remote', 'web'"]:::raw
+
+    prod["MedMCQA / lavita medical QA via<br/>datasets.load_dataset(...)<br/>production"]:::source
+    fixture["tiny offline fixture<br/>notebook / unit layer"]:::source
+
+    prod -->|solid| raw
+    fixture -.->|dashed, same shape| raw
+
+    labelsbox["LABELS = [local, remote, web]<br/>label2id: local to 0, remote to 1, web to 2<br/>id2label: 0 to local, 1 to remote, 2 to web<br/>defined ONCE, reused by training and inference"]:::labelsbox
+
+    preprocess["preprocess(batch)"]:::preprocess
+    raw --> preprocess
+    labelsbox -.-> preprocess
+
+    textlane["TEXT lane<br/>tokenizer(text, truncation=True)<br/>produces input_ids + attention_mask<br/>NO task prefix, NO text_target"]:::textlane
+    labellane["LABEL lane<br/>label2id[label_string]<br/>produces a single INTEGER label"]:::labellane
+
+    preprocess --> textlane
+    preprocess --> labellane
+
+    merged["tokenized row<br/>input_ids, attention_mask, label (int, e.g. 0)<br/>label stays a single integer; the head predicts this index"]:::merged
+
+    textlane --> merged
+    labellane --> merged
+
+    trainer["Trainer + AutoModelForSequenceClassification, video 7<br/>head built with num_labels=3 and id2label/label2id<br/>DataCollatorWithPadding pads input_ids per batch"]:::trainer
+    merged --> trainer
+
+    contrast["contrast with video 3: summarizer = two TEXT lanes (input vs text_target);<br/>classifier = one text lane + one integer label"]:::contrast
+    trainer --- contrast
+
+    caption["same {text, label} in, trainer-ready {input_ids, attention_mask, label-int} out;<br/>the label is encoded by a fixed mapping, not a target sequence"]:::caption
+    contrast --- caption
+
+    classDef raw fill:#e1f5fe,stroke:#0277bd,color:#01579b
+    classDef source fill:#fff9c4,stroke:#f9a825,color:#f57f17
+    classDef labelsbox fill:#ffe0b2,stroke:#ef6c00,color:#e65100
+    classDef preprocess fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef textlane fill:#81d4fa,stroke:#01579b,color:#01579b
+    classDef labellane fill:#ce93d8,stroke:#6a1b9a,color:#4a148c
+    classDef merged fill:#e1f5fe,stroke:#0277bd,color:#01579b
+    classDef trainer fill:#eceff1,stroke:#546e7a,color:#263238
+    classDef contrast fill:#f5f5f5,stroke:#9e9e9e,color:#212121
+    classDef caption fill:#f5f5f5,stroke:#9e9e9e,color:#212121
