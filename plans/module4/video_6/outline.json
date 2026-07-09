@@ -1,0 +1,58 @@
+{
+  "title": "A Grounding First, Cited Answer Policy - MedAssist Module 4 Video 6",
+  "module": "4",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 4 - INTEGRATION",
+      "title": "Ground It First, Or Do Not Answer",
+      "subhead": "A system prompt says the policy. Code makes it true.",
+      "number": "06"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["A prompt says ground it - ", "the model answers anyway"],
+      "body": "The prompt SAYS retrieve first and cite. But the agent can answer a corpus question off the top of its head, with a confident citation to a study that does not exist."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT",
+      "title": ["Retrieve first, ", "web fallback, then refuse"],
+      "subhead": "Encode the policy in code: retrieve first, fall back to web only when retrieval is empty, refuse when neither grounds it.",
+      "diagram": "grounding_decision_flow.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE BUILD",
+      "title": ["One small module: ", "agent/policy.py"],
+      "body": "grounding_policy() - the rule made true and testable. retrieve_fn and web_fn are injected so the unit layer drives every branch with no live calls."
+    },
+    {
+      "layout": "opener",
+      "eyebrow": "CONCEPT 2",
+      "title": "Cite What You Used, Nothing More",
+      "subhead": "Sources derived from the passages, never invented.",
+      "number": "06"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["No sources, ", "or fake ones"],
+      "body": "An answer with no sources is unverifiable; a fabricated citation is worse than none, especially in medicine."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT",
+      "title": ["Citations come from ", "the passages, not the model"],
+      "subhead": "Tag each line [source], dedup the source list, pack into a GroundedAnswer. The web branch cites links instead.",
+      "diagram": "citation_assembly.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE BRIDGE",
+      "title": ["Next: ", "grounding from the right source"],
+      "body": "Grounding-first is not enough with three sources. Next video builds route_source(question) to choose WHICH source a question should reach before the grounding policy runs."
+    }
+  ]
+}

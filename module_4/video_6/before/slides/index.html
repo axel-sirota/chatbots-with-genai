@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Grounding First, Cited Answer Policy - MedAssist Module 4 Video 6</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 4 - INTEGRATION</p>
+      <h1 class="dt-title">Ground It First, Or Do Not Answer</h1>
+    </div>
+    <p class="dt-subhead">A system prompt says the policy. Code makes it true.</p>
+    <div class="dt-bignum">06</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">A prompt says ground it - <span class="accent">the model answers anyway</span></h1>
+    <p class="dt-body">The prompt SAYS retrieve first and cite. But the agent can answer a corpus question off the top of its head, with a confident citation to a study that does not exist.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT</p>
+    <h1 class="dt-title">Retrieve first, <span class="accent">web fallback, then refuse</span></h1>
+    <p class="dt-subhead">Encode the policy in code: retrieve first, fall back to web only when retrieval is empty, refuse when neither grounds it.</p>
+    <div class="dt-figure"><img src="assets/grounding_decision_flow.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE BUILD</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">One small module: <span class="accent">agent/policy.py</span></h1>
+    <p class="dt-body">grounding_policy() - the rule made true and testable. retrieve_fn and web_fn are injected so the unit layer drives every branch with no live calls.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">CONCEPT 2</p>
+      <h1 class="dt-title">Cite What You Used, Nothing More</h1>
+    </div>
+    <p class="dt-subhead">Sources derived from the passages, never invented.</p>
+    <div class="dt-bignum">06</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">No sources, <span class="accent">or fake ones</span></h1>
+    <p class="dt-body">An answer with no sources is unverifiable; a fabricated citation is worse than none, especially in medicine.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT</p>
+    <h1 class="dt-title">Citations come from <span class="accent">the passages, not the model</span></h1>
+    <p class="dt-subhead">Tag each line [source], dedup the source list, pack into a GroundedAnswer. The web branch cites links instead.</p>
+    <div class="dt-figure"><img src="assets/citation_assembly.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE BRIDGE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Next: <span class="accent">grounding from the right source</span></h1>
+    <p class="dt-body">Grounding-first is not enough with three sources. Next video builds route_source(question) to choose WHICH source a question should reach before the grounding policy runs.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">8</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>
