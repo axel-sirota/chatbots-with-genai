@@ -1,0 +1,38 @@
+{
+  "title": "Fine-Tune the Classifier with LoRA - MedAssist Module 5 Video 7",
+  "module": "5",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 5 - FINE-TUNED SPECIALISTS",
+      "title": "Fine-Tune the Classifier with LoRA",
+      "subhead": "The second fine-tuning shape: an encoder plus a head.",
+      "number": "07"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["Clean data ", "is not a classifier"],
+      "body": "Video 6 gave us clean text/label pairs and a label set (local / remote / web), but data does not predict anything. We need a model that maps a medical question to one of those three sources. Training a whole encoder from scratch is expensive; we want the cheap LoRA path again, but the shape is different from the summarizer."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT AND THE TWO SHAPES",
+      "title": ["SEQ_2_SEQ_LM vs ", "SEQ_CLS"],
+      "subhead": "The summarizer (video 4) generates text with LoRA on q/v. The classifier (this video) is an encoder body plus a classification head that predicts one of N labels, with LoRA on q_lin/v_lin.",
+      "diagram": "clf-lora-anatomy.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE SEQ_CLS GOTCHA",
+      "title": ["The head is random - ", "it must be learned too"],
+      "body": "\"Train only the adapters\" is not the whole story here. The classification head is RANDOMLY INITIALIZED, so it must be learned. PEFT keeps it trainable for SEQ_CLS via modules_to_save and saves it WITH the adapter. DistilBERT's attention projections are q_lin / v_lin, and PEFT 0.19 does not auto-infer them, so we pass them explicitly."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE BRIDGE",
+      "title": ["medassist/specialists/train_classifier.py: ", "train_classifier"],
+      "body": "A sibling of video 4's train_summarizer.py and video 6's data_clf.py. It consumes load_clf_data and LABELS, smoke-trains a DistilBERT classifier, and saves an adapter + head that reloads. Next video checks it in isolation."
+    }
+  ]
+}

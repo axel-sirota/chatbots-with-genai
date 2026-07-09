@@ -1,0 +1,33 @@
+flowchart TB
+    legendSeq["SEQ_2_SEQ_LM (video 4): FLAN-T5 encoder-decoder<br/>LoRA on q / v projections<br/>GENERATES text"]:::legendA
+    legendCls["SEQ_CLS (this video): DistilBERT encoder + head<br/>LoRA on q_lin / v_lin projections<br/>PREDICTS one of N labels"]:::legendB
+    legendSeq --- legendCls
+
+    subgraph ANATOMY["classifier anatomy, bottom to top"]
+        direction TB
+        encoder["DistilBERT encoder BODY<br/>FROZEN - no gradient updates"]:::frozen
+        qlin["q_lin projection<br/>+ LoRA adapter (rank 8)"]:::lora
+        vlin["v_lin projection<br/>+ LoRA adapter (rank 8)"]:::lora
+        head["classification HEAD<br/>pre_classifier + classifier<br/>RANDOMLY INITIALIZED - must be learned<br/>trainable via modules_to_save"]:::head
+        logits["3 logits<br/>local / remote / web"]:::output
+
+        encoder --> qlin
+        encoder --> vlin
+        qlin --> head
+        vlin --> head
+        head --> logits
+    end
+
+    savebox["save_pretrained(out_dir)<br/>adapter_config.json<br/>adapter_model.safetensors<br/>(LoRA weights AND head weights, bundled together)"]:::save
+    reloadbox["PeftModel.from_pretrained(fresh_base, out_dir)<br/>video 8: check-classifier"]:::reload
+
+    ANATOMY --> savebox --> reloadbox
+
+    classDef legendA fill:#eceff1,stroke:#546e7a,color:#263238
+    classDef legendB fill:#ce93d8,stroke:#6a1b9a,color:#4a148c
+    classDef frozen fill:#cfd8dc,stroke:#455a64,color:#263238
+    classDef lora fill:#81d4fa,stroke:#01579b,color:#01579b
+    classDef head fill:#ffcc80,stroke:#e65100,color:#e65100
+    classDef output fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef save fill:#fff9c4,stroke:#f9a825,color:#f57f17
+    classDef reload fill:#e1f5fe,stroke:#0277bd,color:#01579b

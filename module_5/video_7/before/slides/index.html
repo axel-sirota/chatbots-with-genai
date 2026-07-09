@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fine-Tune the Classifier with LoRA - MedAssist Module 5 Video 7</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 5 - FINE-TUNED SPECIALISTS</p>
+      <h1 class="dt-title">Fine-Tune the Classifier with LoRA</h1>
+    </div>
+    <p class="dt-subhead">The second fine-tuning shape: an encoder plus a head.</p>
+    <div class="dt-bignum">07</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Clean data <span class="accent">is not a classifier</span></h1>
+    <p class="dt-body">Video 6 gave us clean text/label pairs and a label set (local / remote / web), but data does not predict anything. We need a model that maps a medical question to one of those three sources. Training a whole encoder from scratch is expensive; we want the cheap LoRA path again, but the shape is different from the summarizer.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT AND THE TWO SHAPES</p>
+    <h1 class="dt-title">SEQ_2_SEQ_LM vs <span class="accent">SEQ_CLS</span></h1>
+    <p class="dt-subhead">The summarizer (video 4) generates text with LoRA on q/v. The classifier (this video) is an encoder body plus a classification head that predicts one of N labels, with LoRA on q_lin/v_lin.</p>
+    <div class="dt-figure"><img src="assets/clf-lora-anatomy.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE SEQ_CLS GOTCHA</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">The head is random - <span class="accent">it must be learned too</span></h1>
+    <p class="dt-body">"Train only the adapters" is not the whole story here. The classification head is RANDOMLY INITIALIZED, so it must be learned. PEFT keeps it trainable for SEQ_CLS via modules_to_save and saves it WITH the adapter. DistilBERT's attention projections are q_lin / v_lin, and PEFT 0.19 does not auto-infer them, so we pass them explicitly.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE BRIDGE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">medassist/specialists/train_classifier.py: <span class="accent">train_classifier</span></h1>
+    <p class="dt-body">A sibling of video 4's train_summarizer.py and video 6's data_clf.py. It consumes load_clf_data and LABELS, smoke-trains a DistilBERT classifier, and saves an adapter + head that reloads. Next video checks it in isolation.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>
