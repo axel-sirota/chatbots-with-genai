@@ -1,0 +1,38 @@
+flowchart TB
+    subgraph before["BEFORE (Modules 1 to 4)"]
+        direction TB
+        a["memory/conversation.py<br/>SYSTEM_PROMPT<br/>persona only (Module 1)"]:::fragment
+        b["tool docstrings (video 4)<br/>per-tool, no overall policy"]:::fragment
+        c["guardrails/policy.py triggers<br/>refusal rules, but in code,<br/>not in the brief"]:::fragment
+        agent1["agent<br/>confused"]:::confused
+
+        a --> agent1
+        b -.-> agent1
+        c -.-> agent1
+
+        note1["the agent's steering string is just the Module 1 persona;<br/>scope, tool policy, and refusals are not in the brief it reads<br/>--&gt; inconsistent behavior"]:::note
+        agent1 --> note1
+    end
+
+    subgraph after["AFTER (video 5)"]
+        direction TB
+        card["agent/system_prompt.py<br/>SYSTEM_PROMPT<br/>PERSONA / SCOPE / TOOL POLICY / REFUSALS"]:::card
+        agent2["agent<br/>calm"]:::calm
+
+        card ==> agent2
+
+        note2["one coherent brief read on every turn<br/>via create_react_agent(prompt=...)"]:::note
+        agent2 --> note2
+    end
+
+    before ~~~ after
+
+    caption["tool descriptions say what each tool IS; the system prompt says the agent's<br/>overall POLICY - who it is, what is in scope, when to use which tool, what to refuse.<br/>Policy in one place, not smeared across code."]:::caption
+    after --> caption
+
+    classDef fragment fill:#ffe0b2,stroke:#ef6c00,color:#e65100
+    classDef confused fill:#ffcdd2,stroke:#c62828,color:#b71c1c
+    classDef card fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef calm fill:#81d4fa,stroke:#01579b,color:#01579b
+    classDef note fill:#fff9c4,stroke:#f9a825,color:#f57f17
+    classDef caption fill:#f5f5f5,stroke:#9e9e9e,color:#212121

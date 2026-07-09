@@ -1,0 +1,25 @@
+flowchart TB
+    subgraph card["SYSTEM_PROMPT"]
+        direction TB
+        p1["PERSONA<br/>who the agent is<br/>'You are MedAssist, an informational<br/>medical assistant; you are not a doctor'"]:::persona
+        p2["SCOPE<br/>what it covers / declines<br/>'general health info only; no diagnosis,<br/>no prescribing; out-of-scope declined'"]:::scope
+        p3["TOOL POLICY<br/>when to use which tool, and why<br/>'ground in retrieval FIRST; cite sources;<br/>web_search only for current info'"]:::policy
+        p4["REFUSALS<br/>hard stops, in the agent's voice<br/>'refuse diagnosis, dosing, instruction-<br/>override; point to a professional'"]:::refusals
+
+        p1 --> p2 --> p3 --> p4
+    end
+
+    legend["legend: PERSONA from the Module 1 conversation prompt |<br/>TOOL POLICY from the strategic guidance tool descriptions could not carry |<br/>REFUSALS from the guardrails intent (guardrails CODE still enforces them in video 9)"]:::legend
+
+    card --- legend
+
+    note["named constants so a test can assert each section is present,<br/>and so the brief is a single source of truth you can version and review"]:::note
+
+    legend --> note
+
+    classDef persona fill:#ede7f6,stroke:#5e35b1,color:#311b92
+    classDef scope fill:#e1f5fe,stroke:#0277bd,color:#01579b
+    classDef policy fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef refusals fill:#ffcdd2,stroke:#c62828,color:#b71c1c
+    classDef legend fill:#fff9c4,stroke:#f9a825,color:#f57f17
+    classDef note fill:#f5f5f5,stroke:#9e9e9e,color:#212121
