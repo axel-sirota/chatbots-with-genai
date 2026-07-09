@@ -17,7 +17,7 @@ reference_app/module5 code by exact symbol name.
 | m5-v8       | check-classifier                  | plans/module5/video_8.md          | [x]      | [x]      | [x]   | [x]   |
 | m5-v9       | delegate-specialists              | plans/module5/video_9.md          | [x]      | [x]      | [x]   | [x]   |
 | m5-v10      | delegation-policy                 | plans/module5/video_10.md         | [x]      | [x]      | [x]   | [x]   |
-| m5-v11      | measure-specialist-vs-generalist  | plans/module5/video_11.md         | [x]      | [x]      | [x]   | [ ]   |
+| m5-v11      | measure-specialist-vs-generalist  | plans/module5/video_11.md         | [x]      | [x]      | [x]   | [x]   |
 | m5-epilogue | specialists-aws                   | plans/module5/video_epilogue.md   | [x]      | [x]      | [x]   | [ ]   |
 
 ## Build note
