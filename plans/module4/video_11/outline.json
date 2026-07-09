@@ -1,0 +1,57 @@
+{
+  "title": "A Cost and Latency Budget for the Whole Agent - MedAssist Module 4 Video 11",
+  "module": "4",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 4 - INTEGRATION",
+      "title": "A Cost and Latency Budget",
+      "subhead": "The trace shows time. Who is watching the bill?",
+      "number": "11"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["Ten times the cost, ", "and we would not know"],
+      "body": "One turn that retrieves, web searches, and calls the model three times can quietly cost ten times a one-shot answer. Hand-deriving cost from token counts is the wrong fix: it duplicates LiteLLM's pricing table and drifts the moment prices change."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "CONCEPT A - TWO NUMBERS, TWO SOURCES",
+      "title": ["Read the bill, ", "do not reinvent it"],
+      "subhead": "Cost and tokens are READ from LiteLLM (response_cost, usage), never derived. Latency is the only number we measure ourselves, with perf_counter.",
+      "diagram": "cost-tokens-latency-sources.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "BRIDGE INTO THE BUILD",
+      "title": ["BudgetReport ", "and record_call"],
+      "body": "We build a BudgetReport and a record_call(response) that pulls cost and token usage straight off the LiteLLM response and times the request with perf_counter."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["Stop before the bill, ", "not after"],
+      "body": "A react agent loops; LangGraph's own default cap is recursion_limit=25, and hitting it raises GraphRecursionError after the turn is already expensive and slow. A report read at the END cannot prevent anything."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "CONCEPT B - A BUDGET IS A GUARD",
+      "title": ["Ask before ", "the next call"],
+      "subhead": "Configure caps (max dollars, max calls, max wall-clock seconds); before each model call ask over_budget(). If yes, cap(reason) and stop gracefully - we cap sooner than LangGraph's 25, on purpose.",
+      "diagram": "budget-guard-loop.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "BRIDGE INTO THE BUILD",
+      "title": ["agent/budget.py: ", "BudgetConfig, over_budget, cap"],
+      "body": "This guard lives around the model calls inside the one integrated agent; its report attaches to the video-10 trace tree, and video 12 runs the full probe scorecard with this guard keeping every probe affordable."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE BRIDGE",
+      "title": ["What the budget answers, ", "and what is next"],
+      "body": "MedAssist now measures and caps cost, tokens, and latency per request, checked BEFORE each call. Next (video 12) is the finished MedAssist in Gradio, scored against the Module 1 baseline - this guard keeps every probe affordable."
+    }
+  ]
+}

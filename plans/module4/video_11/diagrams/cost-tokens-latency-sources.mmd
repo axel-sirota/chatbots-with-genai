@@ -1,0 +1,41 @@
+flowchart LR
+    subgraph left["LiteLLM completion() response"]
+        direction TB
+        hp["_hidden_params['response_cost']"]:::field
+        fb["fallback: litellm.completion_cost(completion_response=...)"]:::fallback
+        usage["usage: prompt_tokens, completion_tokens, total_tokens"]:::field
+
+        hp -.-> fb
+    end
+
+    subgraph right["time.perf_counter() clock"]
+        direction TB
+        clk["start = perf_counter()<br/>end = perf_counter()"]:::field
+        elapsed["end - start"]:::field
+        clk --> elapsed
+    end
+
+    subgraph center["BudgetReport"]
+        direction TB
+        cost["cost_usd"]:::report
+        tokens["prompt_tokens<br/>completion_tokens<br/>total_tokens"]:::report
+        latency["latency_s"]:::report
+        calls["calls"]:::report
+    end
+
+    hp -->|read| cost
+    fb -.->|fallback read| cost
+    usage -->|read| tokens
+    elapsed -->|measured, not read| latency
+
+    note["hand-rolled (no library knows your wall-clock budget)"]:::note
+    elapsed --- note
+
+    caption["cost + tokens are READ from LiteLLM, never derived from token math;<br/>latency is the only number we measure ourselves"]:::caption
+    center --- caption
+
+    classDef field fill:#e1f5fe,stroke:#0277bd,color:#01579b
+    classDef fallback fill:#fff9c4,stroke:#f9a825,color:#f57f17
+    classDef report fill:#81d4fa,stroke:#01579b,color:#01579b
+    classDef note fill:#fff9c4,stroke:#f9a825,color:#f57f17
+    classDef caption fill:#f5f5f5,stroke:#9e9e9e,color:#212121
