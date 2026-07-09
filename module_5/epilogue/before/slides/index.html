@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Serve the Specialists Inside AWS - MedAssist Module 5 Epilogue</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 5 EPILOGUE - BEDROCK / SAGEMAKER</p>
+      <h1 class="dt-title">Serve the Specialists Inside AWS</h1>
+    </div>
+    <p class="dt-subhead">The same two fine-tuned specialists, now served in-account, each by the path its architecture allows.</p>
+    <div class="dt-bignum">EPI</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PAIN</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Our two specialists <span class="accent">only run on a laptop</span></h1>
+    <p class="dt-body">Module 5 fine-tuned a summarizer and a classifier and proved (v11 DeepEval) they beat the generalist, but both load and run locally. A hospital or insurer cannot ship PHI to a laptop; the specialists have to run inside the account, with the data.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE IN-ACCOUNT PICTURE</p>
+    <h1 class="dt-title">Put both specialists <span class="accent">in your account</span></h1>
+    <p class="dt-subhead">The same agent and the same two @tools, but summarize points at Bedrock and classify points at SageMaker. Only the serving backend changed.</p>
+    <div class="dt-figure"><img src="assets/two_specialists_one_account.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE SURPRISE</p>
+    <h1 class="dt-title">But they cannot <span class="accent">take the same path</span></h1>
+    <p class="dt-subhead">The FLAN-T5 summarizer is a generative seq2seq family, a SUPPORTED Custom Model Import architecture. The DistilBERT classifier is a bare encoder + head, NOT supported. The shape of the model decides the path.</p>
+    <div class="dt-figure"><img src="assets/model_shape_decides_the_path.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE BEDROCK PATH</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Merge the adapter, <span class="accent">import the summarizer</span></h1>
+    <p class="dt-body">The LoRA adapter is folded into the base with merge_and_unload(), saved as full Safetensors weights, uploaded to S3, and imported with bedrock create_model_import_job. The agent then calls it through bedrock-runtime invoke_model, on-demand.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE SAGEMAKER PATH</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Deploy the classifier <span class="accent">as an endpoint</span></h1>
+    <p class="dt-body">The encoder + head is deployed with the SageMaker SDK's ModelBuilder and called with sagemaker-runtime invoke_endpoint. Same (label, confidence) contract, a different in-account service because of the model shape.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">ONE CONFIG SWITCH</p>
+    <h1 class="dt-title">One switch flips <span class="accent">both backends</span></h1>
+    <p class="dt-subhead">config.specialist_backend (local or aws) selects what serving_backend returns; summarize/classify call the AWS backends on aws and the local specialists on local, so the agent graph and delegation policy do not change.</p>
+    <div class="dt-figure"><img src="assets/one_config_switch_in_account.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">TRUST BOUNDARY + BRIDGE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Why a medical team <span class="accent">picks in-account</span></h1>
+    <p class="dt-body">Bedrock and SageMaker are HIPAA eligible under a signed AWS BAA in a covered Region; encrypt at rest with KMS; reach the services over VPC endpoints / PrivateLink; scope the IAM roles least-privilege; CloudTrail for the audit trail. Both specialists now run in-account; the later deployment modules harden that boundary.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">8</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

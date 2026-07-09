@@ -1,0 +1,44 @@
+flowchart TB
+    subgraph LEFT["on the laptop today"]
+        direction TB
+        agentL["run_medassist -> graph -> specialist_tools"]:::agent
+        summL["summarizer.summarize<br/>flan-t5 adapter<br/>PeftModel.from_pretrained"]:::localModel
+        clfL["classifier.classify<br/>distilbert adapter<br/>PeftModel.from_pretrained"]:::localModel
+        laptopL["runs on the laptop"]:::laptop
+
+        agentL --> summL
+        agentL --> clfL
+        summL --- laptopL
+        clfL --- laptopL
+    end
+
+    subgraph RIGHT["in your AWS account"]
+        direction TB
+        agentR["run_medassist -> graph -> specialist_tools"]:::agent
+
+        subgraph BOUNDARY["your AWS account"]
+            direction TB
+            bedrock["Bedrock<br/>imported summarizer model"]:::aws
+            sagemaker["SageMaker<br/>classifier endpoint"]:::aws
+            s3["S3<br/>merged model artifacts"]:::aws
+        end
+
+        summR["summarize -> Bedrock<br/>invoke_model"]:::awsCall
+        clfR["classify -> SageMaker<br/>invoke_endpoint"]:::awsCall
+
+        agentR --> summR --> bedrock
+        agentR --> clfR --> sagemaker
+        s3 -.-> bedrock
+        s3 -.-> sagemaker
+    end
+
+    footnote["only the serving backend changed:<br/>the agent graph, specialist_tools,<br/>the delegation policy, and Gradio<br/>are identical on both sides"]:::footnote
+
+    LEFT --- footnote --- RIGHT
+
+    classDef agent fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef localModel fill:#eceff1,stroke:#546e7a,color:#263238
+    classDef laptop fill:#ffcdd2,stroke:#c62828,color:#b71c1c
+    classDef aws fill:#ffe0b2,stroke:#ef6c00,color:#e65100
+    classDef awsCall fill:#81d4fa,stroke:#01579b,color:#01579b
+    classDef footnote fill:#fff9c4,stroke:#f9a825,color:#f57f17

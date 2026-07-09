@@ -1,0 +1,58 @@
+{
+  "title": "Serve the Specialists Inside AWS - MedAssist Module 5 Epilogue",
+  "module": "5",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 5 EPILOGUE - BEDROCK / SAGEMAKER",
+      "title": "Serve the Specialists Inside AWS",
+      "subhead": "The same two fine-tuned specialists, now served in-account, each by the path its architecture allows.",
+      "number": "EPI"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PAIN",
+      "title": ["Our two specialists ", "only run on a laptop"],
+      "body": "Module 5 fine-tuned a summarizer and a classifier and proved (v11 DeepEval) they beat the generalist, but both load and run locally. A hospital or insurer cannot ship PHI to a laptop; the specialists have to run inside the account, with the data."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE IN-ACCOUNT PICTURE",
+      "title": ["Put both specialists ", "in your account"],
+      "subhead": "The same agent and the same two @tools, but summarize points at Bedrock and classify points at SageMaker. Only the serving backend changed.",
+      "diagram": "two_specialists_one_account.mmd"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE SURPRISE",
+      "title": ["But they cannot ", "take the same path"],
+      "subhead": "The FLAN-T5 summarizer is a generative seq2seq family, a SUPPORTED Custom Model Import architecture. The DistilBERT classifier is a bare encoder + head, NOT supported. The shape of the model decides the path.",
+      "diagram": "model_shape_decides_the_path.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE BEDROCK PATH",
+      "title": ["Merge the adapter, ", "import the summarizer"],
+      "body": "The LoRA adapter is folded into the base with merge_and_unload(), saved as full Safetensors weights, uploaded to S3, and imported with bedrock create_model_import_job. The agent then calls it through bedrock-runtime invoke_model, on-demand."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE SAGEMAKER PATH",
+      "title": ["Deploy the classifier ", "as an endpoint"],
+      "body": "The encoder + head is deployed with the SageMaker SDK's ModelBuilder and called with sagemaker-runtime invoke_endpoint. Same (label, confidence) contract, a different in-account service because of the model shape."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "ONE CONFIG SWITCH",
+      "title": ["One switch flips ", "both backends"],
+      "subhead": "config.specialist_backend (local or aws) selects what serving_backend returns; summarize/classify call the AWS backends on aws and the local specialists on local, so the agent graph and delegation policy do not change.",
+      "diagram": "one_config_switch_in_account.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "TRUST BOUNDARY + BRIDGE",
+      "title": ["Why a medical team ", "picks in-account"],
+      "body": "Bedrock and SageMaker are HIPAA eligible under a signed AWS BAA in a covered Region; encrypt at rest with KMS; reach the services over VPC endpoints / PrivateLink; scope the IAM roles least-privilege; CloudTrail for the audit trail. Both specialists now run in-account; the later deployment modules harden that boundary."
+    }
+  ]
+}
