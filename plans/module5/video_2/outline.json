@@ -1,0 +1,45 @@
+{
+  "title": "When the Generalist Is the Wrong Tool - MedAssist Module 5 Video 2",
+  "module": "5",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 5 - FINE-TUNED SPECIALISTS",
+      "title": "When the Generalist Is the Wrong Tool",
+      "subhead": "A big general model can be slow, costly, and inconsistent on a narrow, repeated job.",
+      "number": "02"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["One big model, ", "every narrow job"],
+      "body": "MedAssist answers every question with the same large general model, even the two narrow jobs it keeps doing: summarizing a retrieved passage and classifying a question. On these narrow jobs the generalist is slow (seconds per call), costly (a large model billed per token for a small job), and inconsistent (verbose, format drift)."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT",
+      "title": ["The generalist ", "is the wrong tool"],
+      "subhead": "For a narrow, repeated, stable task a small fine-tuned specialist can be cheaper and faster at comparable quality. The orchestrator delegates the narrow jobs to small specialists, with the empty specialists= slot Module 5 fills.",
+      "diagram": "generalist-wrong-tool.mmd"
+    },
+    {
+      "layout": "table",
+      "eyebrow": "DECIDE WITH NUMBERS, NOT INTUITION",
+      "title": ["Generalist ", "vs specialist"],
+      "headers": ["dimension", "generalist (prompted)", "specialist (fine-tuned)"],
+      "rows": [
+        ["latency", "seconds per call", "fast, narrow model"],
+        ["cost per call", "large model, billed per token", "small model, cheap to run"],
+        ["consistency", "verbose, format drift", "consistent output"],
+        ["upfront effort", "none, just prompt", "data + training + serving"],
+        ["when to use", "broad, low volume", "narrow, high volume, stable"]
+      ]
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE BRIDGE",
+      "title": ["Measure the baseline ", "before you fine-tune"],
+      "body": "This video adds medassist/specialists/baseline.py generalist_baseline(...), which records the generalist's latency and output on both narrow jobs. That recorded baseline is what Video 11 scores the fine-tuned specialists against. Next: prepare the data and train the first specialist."
+    }
+  ]
+}

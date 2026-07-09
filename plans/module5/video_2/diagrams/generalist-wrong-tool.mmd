@@ -1,0 +1,50 @@
+flowchart LR
+    question["a user question"]:::input
+
+    subgraph today["Today - Module 4: one generalist does everything"]
+        direction TB
+        general["general model<br/>gpt-4o-mini via llm.client.chat"]:::generalist
+        summ_job["summarize a passage"]:::job
+        clf_job["classify a question"]:::job
+        slow["slow, seconds per call"]:::costbad
+        costly["costly, large model billed<br/>per token, for a narrow job"]:::costbad
+        inconsistent["inconsistent, verbose,<br/>format drift on a repeated task"]:::costbad
+
+        general --> summ_job
+        general --> clf_job
+        general --> slow
+        general --> costly
+        general --> inconsistent
+    end
+
+    subgraph preview["Where specialists slot in - Module 5 preview"]
+        direction TB
+        orch["orchestrator, build_medassist<br/>specialists= slot (filled in v9)"]:::orchestrator
+        summspec["summarizer specialist<br/>FLAN-T5 + LoRA, coming v3-v5"]:::spec
+        clfspec["classifier specialist<br/>encoder + LoRA, coming v6-v8"]:::spec
+        goodtags["small, fast, cheap, consistent"]:::costgood
+
+        orch --> summspec
+        orch --> clfspec
+        summspec --> goodtags
+        clfspec --> goodtags
+    end
+
+    question --> general
+    question --> orch
+
+    measure["measure the baseline first - this video:<br/>generalist_baseline records latency + output"]:::bridge
+    today --> measure --> preview
+
+    caption["the generalist is the wrong tool for a narrow repeated job;<br/>this video measures HOW wrong, and the rest of the module fills the specialist slot"]:::caption
+    preview --- caption
+
+    classDef input fill:#e1f5fe,stroke:#0277bd,color:#01579b
+    classDef generalist fill:#ffcdd2,stroke:#c62828,color:#b71c1c
+    classDef job fill:#fff9c4,stroke:#f9a825,color:#f57f17
+    classDef costbad fill:#ffcdd2,stroke:#c62828,color:#b71c1c
+    classDef orchestrator fill:#e1f5fe,stroke:#0277bd,color:#01579b
+    classDef spec fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef costgood fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef bridge fill:#f5f5f5,stroke:#9e9e9e,color:#212121
+    classDef caption fill:#f5f5f5,stroke:#9e9e9e,color:#212121
