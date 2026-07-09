@@ -1,0 +1,38 @@
+{
+  "title": "Check the Summarizer on Its Own - MedAssist Module 5 Video 5",
+  "module": "5",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 5 - FINE-TUNED SPECIALISTS",
+      "title": "Check the Summarizer on Its Own",
+      "subhead": "We trained adapters last video; now let's load them back and actually summarize.",
+      "number": "05"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["A saved adapter ", "is not a model"],
+      "body": "We have a saved adapter dir, but a LoRA fine-tune is NOT a standalone model file. It is a tiny adapter that means nothing without its base. To use it we have to reconstruct the model: fresh base plus adapters on top. And inference has to mirror the data contract or the output is wrong or empty."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT",
+      "title": ["Inference ", "mirrors training"],
+      "subhead": "AutoModelForSeq2SeqLM.from_pretrained(base) then PeftModel.from_pretrained(base, adapter_dir), model.eval(), prepend the SAME SUMM_PREFIX, tokenize, model.generate(...), decode with skip_special_tokens=True.",
+      "diagram": "peft-inference-load.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE GOTCHAS",
+      "title": ["max_new_tokens, ", "min_new_tokens, cache"],
+      "body": "Greedy generate defaults to only 20 new tokens, so set max_new_tokens; set min_new_tokens so a lightly trained adapter does not return an empty summary; cache the loaded (tokenizer, model) per (base_model, adapter_dir) so repeat calls do not reload the weights; load lazily so import medassist stays side-effect free."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE BRIDGE",
+      "title": ["medassist/specialists/summarizer.py: ", "summarize, load_summarizer"],
+      "body": "Quality is judged by eye on held-out passages (the manual v5.3 read). In video 9 the agent will call this exact summarize to condense retrieved passages before answering."
+    }
+  ]
+}

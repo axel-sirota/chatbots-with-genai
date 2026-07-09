@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Check the Summarizer on Its Own - MedAssist Module 5 Video 5</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 5 - FINE-TUNED SPECIALISTS</p>
+      <h1 class="dt-title">Check the Summarizer on Its Own</h1>
+    </div>
+    <p class="dt-subhead">We trained adapters last video; now let's load them back and actually summarize.</p>
+    <div class="dt-bignum">05</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">A saved adapter <span class="accent">is not a model</span></h1>
+    <p class="dt-body">We have a saved adapter dir, but a LoRA fine-tune is NOT a standalone model file. It is a tiny adapter that means nothing without its base. To use it we have to reconstruct the model: fresh base plus adapters on top. And inference has to mirror the data contract or the output is wrong or empty.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT</p>
+    <h1 class="dt-title">Inference <span class="accent">mirrors training</span></h1>
+    <p class="dt-subhead">AutoModelForSeq2SeqLM.from_pretrained(base) then PeftModel.from_pretrained(base, adapter_dir), model.eval(), prepend the SAME SUMM_PREFIX, tokenize, model.generate(...), decode with skip_special_tokens=True.</p>
+    <div class="dt-figure"><img src="assets/peft-inference-load.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE GOTCHAS</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">max_new_tokens, <span class="accent">min_new_tokens, cache</span></h1>
+    <p class="dt-body">Greedy generate defaults to only 20 new tokens, so set max_new_tokens; set min_new_tokens so a lightly trained adapter does not return an empty summary; cache the loaded (tokenizer, model) per (base_model, adapter_dir) so repeat calls do not reload the weights; load lazily so import medassist stays side-effect free.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE BRIDGE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">medassist/specialists/summarizer.py: <span class="accent">summarize, load_summarizer</span></h1>
+    <p class="dt-body">Quality is judged by eye on held-out passages (the manual v5.3 read). In video 9 the agent will call this exact summarize to condense retrieved passages before answering.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>
