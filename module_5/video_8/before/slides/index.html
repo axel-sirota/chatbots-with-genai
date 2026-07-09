@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Check the Classifier on Its Own - MedAssist Module 5 Video 8</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 5 - FINE-TUNED SPECIALISTS</p>
+      <h1 class="dt-title">Check the Classifier on Its Own</h1>
+    </div>
+    <p class="dt-subhead">A classifier does not hand you a label, it hands you logits.</p>
+    <div class="dt-bignum">08</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">A saved adapter <span class="accent">is not a prediction</span></h1>
+    <p class="dt-body">We trained the classifier in video 7, but a trained adapter on disk is not a prediction. To USE it we have to reload it correctly (SEQ_CLS reload has a trap), run a forward pass, and turn the raw output into a label we can act on AND a confidence we can trust. Skip a step and you get the wrong label, a crash, or a number you should not believe.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT AND THE PIPELINE</p>
+    <h1 class="dt-title">Logits to <span class="accent">label and confidence</span></h1>
+    <p class="dt-subhead">text -&gt; tokenizer -&gt; encoder + adapters + head -&gt; logits -&gt; softmax -&gt; probabilities -&gt; argmax -&gt; id2label. The probability of the winning class is the confidence.</p>
+    <div class="dt-figure"><img src="assets/classifier-inference.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE SEQ_CLS RELOAD GOTCHA</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">num_labels and id2label live <span class="accent">on the BASE, not the adapter</span></h1>
+    <p class="dt-body">With PEFT sequence classification, num_labels and the id2label/label2id maps live in the BASE model config, NOT in the saved adapter. You must pass them again to AutoModelForSequenceClassification.from_pretrained before wrapping with PeftModel.from_pretrained, or the head is the wrong shape. Also: softmax confidence is not a calibrated probability, treat low confidence as a fall-back signal.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE BRIDGE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">medassist/specialists/classifier.py: <span class="accent">classify</span></h1>
+    <p class="dt-body">A sibling of video 5's summarizer.py. Load once and cache, then read labels and confidence on sample medical questions. Next video the agent delegates routing to this exact classify and condensing to summarize.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>
