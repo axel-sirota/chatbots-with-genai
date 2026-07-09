@@ -22,6 +22,12 @@ DEFAULT_PINECONE_INDEX = "medassist-public"
 DEFAULT_PINECONE_REGION = "us-east-1"
 DEFAULT_PINECONE_CLOUD = "aws"
 
+# Module 5 v9: where the trained LoRA specialist adapters live. No default dir (there is no shared
+# default adapter); set via env once v4 / v7 have written a real adapter. run_medassist only fills
+# the optional specialist slot when BOTH are set, so the app runs unchanged with neither configured.
+DEFAULT_SUMMARIZER_ADAPTER_DIR = None
+DEFAULT_CLASSIFIER_ADAPTER_DIR = None
+
 
 @dataclass(frozen=True)
 class Settings:
@@ -35,6 +41,8 @@ class Settings:
     pinecone_index: str
     pinecone_region: str
     pinecone_cloud: str
+    summarizer_adapter_dir: str | None
+    classifier_adapter_dir: str | None
 
 
 def get_settings() -> Settings:
@@ -44,7 +52,9 @@ def get_settings() -> Settings:
     MEDASSIST_MODEL_ID. OPENAI_API_KEY, SERPER_API_KEY, and PINECONE_API_KEY are read from the
     environment; they are allowed to be missing here (each caller raises a clear error when it
     actually needs one), so the package imports cleanly with no environment set. MEDASSIST_RETRIEVAL
-    selects the public-corpus store ("local" or "remote").
+    selects the public-corpus store ("local" or "remote"). MEDASSIST_SUMMARIZER_ADAPTER_DIR /
+    MEDASSIST_CLASSIFIER_ADAPTER_DIR point at the saved LoRA adapters (v4 / v7); run_medassist fills
+    the optional specialist slot only when both are set.
     """
     return Settings(
         model_id=os.environ.get("MEDASSIST_MODEL_ID", DEFAULT_MODEL_ID),
@@ -55,4 +65,10 @@ def get_settings() -> Settings:
         pinecone_index=os.environ.get("MEDASSIST_PINECONE_INDEX", DEFAULT_PINECONE_INDEX),
         pinecone_region=os.environ.get("MEDASSIST_PINECONE_REGION", DEFAULT_PINECONE_REGION),
         pinecone_cloud=os.environ.get("MEDASSIST_PINECONE_CLOUD", DEFAULT_PINECONE_CLOUD),
+        summarizer_adapter_dir=os.environ.get(
+            "MEDASSIST_SUMMARIZER_ADAPTER_DIR", DEFAULT_SUMMARIZER_ADAPTER_DIR
+        ),
+        classifier_adapter_dir=os.environ.get(
+            "MEDASSIST_CLASSIFIER_ADAPTER_DIR", DEFAULT_CLASSIFIER_ADAPTER_DIR
+        ),
     )

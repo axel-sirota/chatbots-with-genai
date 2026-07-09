@@ -74,3 +74,38 @@ def test_turn_classifies_summarizes_and_answers():
     assert "60-100 bpm" in out
     # the specialists exist and would be reachable in the real agent (built by name above).
     assert [t.name for t in tools] == ["summarize", "classify"]
+
+
+def test_run_medassist_fills_the_specialist_slot_when_adapter_dirs_configured():
+    """V9.1/V9.2 for real: with both adapter dirs set, run_medassist passes specialist_tools(...) to
+    build_medassist so the specialists actually reach the agent's tool list on the real answer path,
+    not just when a test calls specialist_tools directly."""
+    import os
+
+    os.environ["MEDASSIST_SUMMARIZER_ADAPTER_DIR"] = "summ_dir"
+    os.environ["MEDASSIST_CLASSIFIER_ADAPTER_DIR"] = "clf_dir"
+    try:
+        with patch.object(medassist_agent, "build_medassist", return_value=MagicMock()) as bm:
+            bm.return_value.invoke.return_value = {"messages": [MagicMock(content="ok")]}
+            medassist_agent.run_medassist("what is a normal heart rate?")
+        _, kwargs = bm.call_args
+        passed_names = [t.name for t in kwargs["specialists"]]
+        assert passed_names == ["summarize", "classify"]
+    finally:
+        os.environ.pop("MEDASSIST_SUMMARIZER_ADAPTER_DIR", None)
+        os.environ.pop("MEDASSIST_CLASSIFIER_ADAPTER_DIR", None)
+
+
+def test_run_medassist_leaves_specialist_slot_empty_when_not_configured():
+    """V9.1: with no adapter dirs configured (the default), run_medassist passes specialists=None so
+    the agent runs exactly as it did before this video - nothing breaks."""
+    import os
+
+    os.environ.pop("MEDASSIST_SUMMARIZER_ADAPTER_DIR", None)
+    os.environ.pop("MEDASSIST_CLASSIFIER_ADAPTER_DIR", None)
+
+    with patch.object(medassist_agent, "build_medassist", return_value=MagicMock()) as bm:
+        bm.return_value.invoke.return_value = {"messages": [MagicMock(content="ok")]}
+        medassist_agent.run_medassist("hi")
+    _, kwargs = bm.call_args
+    assert kwargs["specialists"] is None

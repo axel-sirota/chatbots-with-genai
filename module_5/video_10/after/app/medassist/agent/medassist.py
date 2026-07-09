@@ -150,11 +150,19 @@ def run_medassist(user_message: str) -> str:
     screens the reply before it is returned. Because every caller goes through run_medassist, the
     guardrails hold on every path.
 
+    Video 9 also fills the optional specialist slot for real: when both
+    config.summarizer_adapter_dir and config.classifier_adapter_dir are set, specialist_tools(...)
+    builds the summarize/classify @tools and build_medassist(specialists=...) appends them to the
+    agent's tool list, so the model can select them by name. With neither adapter dir configured the
+    agent runs exactly as before (no specialist slot filled, nothing breaks).
+
     Video 10: the whole turn runs inside ONE end-to-end trace (request_trace). Child spans record the
     components that fired - input guardrail, source routing, the model/agent call, output guardrail -
     so a run reads as one story. reset_traces() starts a fresh trace per request; get_trace_tree()
     after the call returns the single tree.
     """
+    from medassist.config import get_settings
+
     trace.reset_traces()
     with trace.request_trace("request", question=user_message[:80]):
         with trace.trace("guardrail_input"):
@@ -165,7 +173,12 @@ def run_medassist(user_message: str) -> str:
         with trace.trace("routing"):
             source = routing.route_source(user_message)
 
-        agent = build_medassist()
+        settings = get_settings()
+        specialists = None
+        if settings.summarizer_adapter_dir and settings.classifier_adapter_dir:
+            specialists = specialist_tools(settings.summarizer_adapter_dir, settings.classifier_adapter_dir)
+
+        agent = build_medassist(specialists=specialists)
         with trace.trace("model_call", source=source):
             result = agent.invoke({"messages": [{"role": "user", "content": user_message}]})
         answer = result["messages"][-1].content
