@@ -1,0 +1,39 @@
+flowchart LR
+    subgraph split["split today"]
+        direction TB
+        s_agent["run_medassist -> graph -> tools /<br/>routing / policy / memory / guardrails /<br/>trace / budget"]:::agent
+        s_model["model call"]:::arrow
+        s_retrieval["public-corpus retrieval"]:::arrow
+        s_openai["OpenAI API"]:::outside
+        s_local["local FAISS index or Pinecone"]:::outside
+
+        s_agent --> s_model --> s_openai
+        s_agent --> s_retrieval --> s_local
+    end
+
+    subgraph inaccount["in-account (this epilogue)"]
+        direction TB
+        i_agent["run_medassist -> graph -> tools /<br/>routing / policy / memory / guardrails /<br/>trace / budget"]:::agent
+        i_model["model call"]:::arrow
+        i_retrieval["public-corpus retrieval"]:::arrow
+
+        subgraph boundary["your AWS account"]
+            direction TB
+            i_bedrock["Claude on Bedrock"]:::inside
+            i_kb["Bedrock Knowledge Base"]:::inside
+        end
+
+        i_agent --> i_model --> i_bedrock
+        i_agent --> i_retrieval --> i_kb
+    end
+
+    split ~~~ inaccount
+
+    caption["only config changed - the graph, tools, routing, policy, memory,<br/>guardrails, trace, and budget boxes are identical on both sides"]:::caption
+    inaccount --- caption
+
+    classDef agent fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef arrow fill:#e1f5fe,stroke:#0277bd,color:#01579b
+    classDef outside fill:#ffcdd2,stroke:#c62828,color:#b71c1c
+    classDef inside fill:#81d4fa,stroke:#01579b,color:#01579b
+    classDef caption fill:#f5f5f5,stroke:#9e9e9e,color:#212121
