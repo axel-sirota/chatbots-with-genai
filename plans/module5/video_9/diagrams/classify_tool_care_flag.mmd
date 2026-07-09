@@ -1,0 +1,27 @@
+flowchart TB
+    input["classify(text)<br/>-> (label, confidence)"]:::input
+
+    decision{"label in<br/>sensitive_labels = web?"}:::decision
+
+    yes["label=web confidence=0.91<br/>[extra-care: sensitive/current topic]"]:::flagged
+    no["label=remote confidence=0.80<br/>(no note)"]:::normal
+
+    input --> decision
+    decision -->|YES| yes
+    decision -->|NO| no
+
+    caption["the classifier does double duty:<br/>it routes AND it flags a sensitive/current<br/>topic so the answer can carry an extra-care note"]:::caption
+
+    yes --- caption
+    no --- caption
+
+    footnote["2026 medical-safety guidance:<br/>current/recall/outbreak topics warrant extra care;<br/>informational, not diagnostic"]:::footnote
+
+    caption --- footnote
+
+    classDef input fill:#e1f5fe,stroke:#0277bd,color:#01579b
+    classDef decision fill:#ffe0b2,stroke:#ef6c00,color:#e65100
+    classDef flagged fill:#fff9c4,stroke:#f9a825,color:#f57f17
+    classDef normal fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef caption fill:#f5f5f5,stroke:#9e9e9e,color:#212121
+    classDef footnote fill:#eceff1,stroke:#546e7a,color:#263238

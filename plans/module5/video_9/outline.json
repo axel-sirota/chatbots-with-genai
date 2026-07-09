@@ -1,0 +1,82 @@
+{
+  "title": "Delegate to the Specialists from the Agent - MedAssist Module 5 Video 9",
+  "module": "5",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 5 - FINE-TUNED SPECIALISTS",
+      "title": "Delegate to the Specialists from the Agent",
+      "subhead": "We trained two good specialists. Ask the bot a question and nothing changed. Why?",
+      "number": "09"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "WHERE WE ARE ON THE JOURNEY",
+      "title": ["One agent, ", "an empty slot"],
+      "body": "Module 4 gave us ONE integrated agent with an empty specialists= slot. Videos 2 through 8 built the two specialists in isolation. Video 9 finally connects them."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["A model nothing calls ", "is useless"],
+      "body": "Our summarizer and classifier only run standalone in notebooks. The product has no way to reach them. A trained model with no inbound arrow is not part of the product."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, NAMED",
+      "title": ["Wrap it as a TOOL, ", "fill the slot"],
+      "body": "To make a model reachable, wrap it as a tool the agent can select by NAME and DESCRIPTION, and fill the slot the integration left open. trained model + @tool(name, description) + filled slot = a specialist the agent can delegate to."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT, PRIMARY DEVICE",
+      "title": ["Trapped vs ", "reachable"],
+      "subhead": "Today: an empty specialists=[] slot, two disconnected specialists. After v9: each wrapped as a @tool, the slot filled, the agent delegates.",
+      "diagram": "specialist_trapped_vs_reachable.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE CONTRACT",
+      "title": ["Name and description ", "are what the model reads"],
+      "body": "The model chooses a tool by reading its name and description. So we give each specialist a sharp description: classify \"use FIRST to route\", summarize \"use AFTER retrieving\"."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT, SECOND DEVICE",
+      "title": ["How the agent ", "delegates in one turn"],
+      "subhead": "question -> classify (tag + route) -> retrieve -> summarize (condense) -> answer. Each narrow job goes to the small specialist, not the generalist.",
+      "diagram": "delegate_flow_classify_then_summarize.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "DOUBLE DUTY",
+      "title": ["Classify routes ", "AND flags"],
+      "body": "The classify tool does double duty: it ROUTES (local / remote / web) and it FLAGS a sensitive or current topic so the answer can carry an extra-care note."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "MEDICAL SAFETY",
+      "title": ["The care flag, ", "explained"],
+      "subhead": "label in sensitive_labels = web? YES adds an extra-care note; NO adds nothing. 2026 guidance: current/recall topics warrant extra care, informational not diagnostic.",
+      "diagram": "classify_tool_care_flag.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "WHAT WE ARE ABOUT TO BUILD",
+      "title": ["specialist_tools(...) ", "fills the slot"],
+      "body": "specialist_tools(summarizer_dir, classifier_dir) returns the two @tools, and build_medassist(specialists=specialist_tools(...)) fills the slot. The inherited tools stay present alongside the specialists."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "HONEST NOTE",
+      "title": ["Reachable is not yet ", "well-governed"],
+      "body": "We are only WIRING here. The agent can now over-call a specialist (classify a greeting, summarize a short snippet); that is real, and Video 10 fixes it with a delegation policy. We prove the win with numbers in Video 11."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "WHERE WE GO NEXT",
+      "title": ["Video 10: ", "the delegation policy"],
+      "body": "Video 10 adds a delegation policy that decides classify / summarize / inline per turn, integrating with the inherited source router, so neither specialist is over-called."
+    }
+  ]
+}

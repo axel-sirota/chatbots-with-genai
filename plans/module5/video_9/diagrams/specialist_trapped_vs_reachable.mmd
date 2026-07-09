@@ -1,0 +1,43 @@
+flowchart TB
+    subgraph LEFT["Today: trained but unreachable"]
+        direction TB
+        userL["user question"]:::user
+        agentL["build_medassist<br/>specialists=[]"]:::agentEmpty
+        genL["answers with:<br/>general model only"]:::result
+        summL["LoRA summarizer<br/>v5: summarize()"]:::specialist
+        clfL["LoRA classifier<br/>v8: classify()"]:::specialist
+        capL["two good specialists<br/>the product cannot call"]:::caption
+
+        userL --> agentL --> genL
+        summL -.->|X, no arrow reaches the agent| agentL
+        clfL -.->|X, no arrow reaches the agent| agentL
+        summL --- capL
+        clfL --- capL
+    end
+
+    subgraph RIGHT["After v9: registered as tools"]
+        direction TB
+        userR["user question"]:::user
+        agentR["build_medassist<br/>specialists=specialist_tools(...)"]:::agentFilled
+        toolsR["tool list<br/>retrieve, web_search, ...<br/>+ @tool summarize<br/>+ @tool classify"]:::toolList
+        genR["delegates to the<br/>right specialist"]:::result
+
+        userR --> agentR --> toolsR --> genR
+        summR["@tool summarize<br/>wraps v5 summarize()"]:::specialistWrapped
+        clfR["@tool classify<br/>wraps v8 classify()"]:::specialistWrapped
+        summR --> toolsR
+        clfR --> toolsR
+    end
+
+    footnote["a model is only useful if something CALLS it"]:::footnote
+    LEFT --- footnote --- RIGHT
+
+    classDef user fill:#e1f5fe,stroke:#0277bd,color:#01579b
+    classDef agentEmpty fill:#ffcdd2,stroke:#c62828,color:#b71c1c
+    classDef agentFilled fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef result fill:#eceff1,stroke:#546e7a,color:#263238
+    classDef specialist fill:#f5f5f5,stroke:#9e9e9e,color:#616161
+    classDef specialistWrapped fill:#81d4fa,stroke:#01579b,color:#01579b
+    classDef toolList fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef caption fill:#fff9c4,stroke:#f9a825,color:#f57f17
+    classDef footnote fill:#fff9c4,stroke:#f9a825,color:#f57f17
