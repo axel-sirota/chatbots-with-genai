@@ -10,7 +10,7 @@ reference_app/module4 code by exact symbol name.
 | m4-v1       | parts-to-system         | plans/module4/video_1.md         | [x]      | [x]      | [x]   | [x]   |
 | m4-v2       | one-project-one-agent   | plans/module4/video_2.md         | [x]      | [x]      | [x]   | [x]   |
 | m4-v3       | register-all-tools      | plans/module4/video_3.md         | [x]      | [x]      | [x]   | [x]   |
-| m4-v4       | tool-selection          | plans/module4/video_4.md         | [x]      | [x]      | [x]   | [ ]   |
+| m4-v4       | tool-selection          | plans/module4/video_4.md         | [x]      | [x]      | [x]   | [x]   |
 | m4-v5       | coherent-system-prompt  | plans/module4/video_5.md         | [x]      | [x]      | [x]   | [ ]   |
 | m4-v6       | grounding-citation-policy | plans/module4/video_6.md       | [x]      | [x]      | [x]   | [ ]   |
 | m4-v7       | routing-retrieval       | plans/module4/video_7.md         | [x]      | [x]      | [x]   | [ ]   |
