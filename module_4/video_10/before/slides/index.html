@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One End to End Trace, Observability - MedAssist Module 4 Video 10</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 4 - INTEGRATION</p>
+      <h1 class="dt-title">One End to End Trace</h1>
+    </div>
+    <p class="dt-subhead">See the whole request, not the pieces.</p>
+    <div class="dt-bignum">10</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">The flat list <span class="accent">breaks down</span></h1>
+    <p class="dt-body">The Module 2 tracer records one span per step into a flat list (get_traces). For one simple call that was fine; for an integrated agent it cannot say which step fired inside which, in what order, or that they were one request.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT</p>
+    <h1 class="dt-title">A trace is a tree, <span class="accent">not a list</span></h1>
+    <p class="dt-subhead">The same spans drawn as one tree under a single request root, with latency per span. A trace is the standard model: a tree of spans with a root.</p>
+    <div class="dt-figure"><img src="assets/flat-list-vs-trace-tree.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE MECHANISM</p>
+    <h1 class="dt-title">How nesting happens: <span class="accent">the context stack</span></h1>
+    <p class="dt-subhead">A tiny stack (_STACK) appends each new span to the children of whatever is on top, then pushes; on close it pops. request_trace opens the one root; reset_traces() starts a fresh tree per request.</p>
+    <div class="dt-figure"><img src="assets/context-stack-nesting.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE BRIDGE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">What a trace answers, <span class="accent">and what is next</span></h1>
+    <p class="dt-body">One trace reads as one story: what fired, in order, with latency. Next (video 11) we read cost and latency off the same trace and set a budget so the integrated agent stays affordable and responsive. This hand-rolled tracer is the same shape as Langfuse, which Module 6.5 swaps in.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

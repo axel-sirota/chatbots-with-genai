@@ -1,0 +1,39 @@
+{
+  "title": "One End to End Trace, Observability - MedAssist Module 4 Video 10",
+  "module": "4",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 4 - INTEGRATION",
+      "title": "One End to End Trace",
+      "subhead": "See the whole request, not the pieces.",
+      "number": "10"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["The flat list ", "breaks down"],
+      "body": "The Module 2 tracer records one span per step into a flat list (get_traces). For one simple call that was fine; for an integrated agent it cannot say which step fired inside which, in what order, or that they were one request."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT",
+      "title": ["A trace is a tree, ", "not a list"],
+      "subhead": "The same spans drawn as one tree under a single request root, with latency per span. A trace is the standard model: a tree of spans with a root.",
+      "diagram": "flat-list-vs-trace-tree.mmd"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE MECHANISM",
+      "title": ["How nesting happens: ", "the context stack"],
+      "subhead": "A tiny stack (_STACK) appends each new span to the children of whatever is on top, then pushes; on close it pops. request_trace opens the one root; reset_traces() starts a fresh tree per request.",
+      "diagram": "context-stack-nesting.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE BRIDGE",
+      "title": ["What a trace answers, ", "and what is next"],
+      "body": "One trace reads as one story: what fired, in order, with latency. Next (video 11) we read cost and latency off the same trace and set a budget so the integrated agent stays affordable and responsive. This hand-rolled tracer is the same shape as Langfuse, which Module 6.5 swaps in."
+    }
+  ]
+}
