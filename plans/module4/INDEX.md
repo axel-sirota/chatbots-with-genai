@@ -12,7 +12,7 @@ reference_app/module4 code by exact symbol name.
 | m4-v3       | register-all-tools      | plans/module4/video_3.md         | [x]      | [x]      | [x]   | [x]   |
 | m4-v4       | tool-selection          | plans/module4/video_4.md         | [x]      | [x]      | [x]   | [x]   |
 | m4-v5       | coherent-system-prompt  | plans/module4/video_5.md         | [x]      | [x]      | [x]   | [x]   |
-| m4-v6       | grounding-citation-policy | plans/module4/video_6.md       | [x]      | [x]      | [x]   | [ ]   |
+| m4-v6       | grounding-citation-policy | plans/module4/video_6.md       | [x]      | [x]      | [x]   | [x]   |
 | m4-v7       | routing-retrieval       | plans/module4/video_7.md         | [x]      | [x]      | [x]   | [ ]   |
 | m4-v8       | memory-rag-pii          | plans/module4/video_8.md         | [x]      | [x]      | [x]   | [ ]   |
 | m4-v9       | guardrails-whole-flow   | plans/module4/video_9.md         | [x]      | [x]      | [x]   | [ ]   |
