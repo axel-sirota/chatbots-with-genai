@@ -15,7 +15,7 @@ reference_app/module4 code by exact symbol name.
 | m4-v6       | grounding-citation-policy | plans/module4/video_6.md       | [x]      | [x]      | [x]   | [x]   |
 | m4-v7       | routing-retrieval       | plans/module4/video_7.md         | [x]      | [x]      | [x]   | [x]   |
 | m4-v8       | memory-rag-pii          | plans/module4/video_8.md         | [x]      | [x]      | [x]   | [x]   |
-| m4-v9       | guardrails-whole-flow   | plans/module4/video_9.md         | [x]      | [x]      | [x]   | [ ]   |
+| m4-v9       | guardrails-whole-flow   | plans/module4/video_9.md         | [x]      | [x]      | [x]   | [x]   |
 | m4-v10      | end-to-end-trace        | plans/module4/video_10.md        | [x]      | [x]      | [x]   | [ ]   |
 | m4-v11      | cost-latency-budget     | plans/module4/video_11.md        | [x]      | [x]      | [x]   | [ ]   |
 | m4-v12      | finished-scored         | plans/module4/video_12.md        | [x]      | [x]      | [x]   | [ ]   |
