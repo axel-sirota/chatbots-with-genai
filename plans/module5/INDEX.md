@@ -11,7 +11,7 @@ reference_app/module5 code by exact symbol name.
 | m5-v2       | generalist-wrong-tool             | plans/module5/video_2.md          | [x]      | [x]      | [x]   | [x]   |
 | m5-v3       | summarization-data                | plans/module5/video_3.md          | [x]      | [x]      | [x]   | [x]   |
 | m5-v4       | finetune-summarizer               | plans/module5/video_4.md          | [x]      | [x]      | [x]   | [x]   |
-| m5-v5       | check-summarizer                  | plans/module5/video_5.md          | [x]      | [x]      | [x]   | [ ]   |
+| m5-v5       | check-summarizer                  | plans/module5/video_5.md          | [x]      | [x]      | [x]   | [x]   |
 | m5-v6       | classification-data               | plans/module5/video_6.md          | [x]      | [x]      | [x]   | [ ]   |
 | m5-v7       | finetune-classifier                | plans/module5/video_7.md          | [x]      | [x]      | [x]   | [ ]   |
 | m5-v8       | check-classifier                  | plans/module5/video_8.md          | [x]      | [x]      | [x]   | [ ]   |
