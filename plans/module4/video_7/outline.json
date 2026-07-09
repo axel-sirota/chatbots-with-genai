@@ -1,0 +1,58 @@
+{
+  "title": "Routing Retrieval - Local, Remote, or Web - MedAssist Module 4 Video 7",
+  "module": "4",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 4 - INTEGRATION",
+      "title": "Three Sources, One Question: Route It",
+      "subhead": "Retrieve first begs the question - retrieve from WHERE?",
+      "number": "07"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["One source ", "for every question is wrong"],
+      "body": "Grounding-first always hits the SAME source: a latest flu shots this season question searches the static corpus and finds nothing; worse, a what is in my uploaded note question gets sent to the REMOTE store, a private file leaking off the machine."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT",
+      "title": ["A deterministic router ", "decides the source first"],
+      "subhead": "Local for private uploads, remote for the public corpus, web for current info. The classifier is optional and takes precedence; the heuristic is the always-valid default.",
+      "diagram": "source_routing_decision.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE BUILD",
+      "title": ["One small module: ", "agent/routing.py"],
+      "body": "route_source() - the source decision made deterministic and testable, with an optional classifier slot."
+    },
+    {
+      "layout": "opener",
+      "eyebrow": "CONCEPT 2",
+      "title": "One Router, Three Real Sources, One Shape",
+      "subhead": "Dispatch to the routed source.",
+      "number": "07"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["The three sources ", "do not speak the same shape"],
+      "body": "local and remote return {source,text,score} passages, but web_search returns {title,link,snippet}. The grounding policy expects ONE shape; mixing them breaks citation assembly."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT",
+      "title": ["dispatch_retrieval ", "normalizes every branch"],
+      "subhead": "Runs the routed source and normalizes web results to the common {source,text,score} shape. The private local branch never touches the remote store.",
+      "diagram": "dispatch_to_three_sources.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE BRIDGE",
+      "title": ["Next: ", "hold the PII line at memory"],
+      "body": "Next video (Video 8) holds the PII line at the memory layer so a local-routed private detail is never silently remembered."
+    }
+  ]
+}
