@@ -1,0 +1,35 @@
+flowchart TB
+    start["delegation_policy(question, context, classifier)"]:::start
+
+    trivial{"is the turn trivial?<br/>(short greeting / thanks, &lt;= 4 words)"}:::decision
+
+    inline["inline = True; no specialist<br/>no retrieval, no classify, no summarize"]:::terminal
+
+    useClassify["use_classify = True<br/>tag and route the question"]:::step
+    routeSrc["source = route_source(question, classifier=classifier)<br/>when a classifier specialist is provided it drives routing;<br/>otherwise the Module 4 heuristic stands"]:::step
+
+    longCtx{"is the retrieved context long?<br/>(&gt;= 400 chars)"}:::decision
+
+    useSummarize["use_summarize = True<br/>condense before answering"]:::step
+    noSummarize["answer without summarizing"]:::step
+
+    result["return DelegationPlan(use_classify, use_summarize,<br/>inline, source, reasons)"]:::terminal
+
+    start --> trivial
+    trivial -->|YES| inline
+    trivial -->|NO| useClassify
+    useClassify --> routeSrc --> longCtx
+    longCtx -->|YES| useSummarize
+    longCtx -->|NO| noSummarize
+    useSummarize --> result
+    noSummarize --> result
+    inline --> result
+
+    caption["one cheap deterministic gate in front of expensive tool calls;<br/>predictable, not a per-turn model guess"]:::caption
+    result --- caption
+
+    classDef start fill:#e1f5fe,stroke:#0277bd,color:#01579b
+    classDef decision fill:#ffe0b2,stroke:#ef6c00,color:#e65100
+    classDef terminal fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef step fill:#81d4fa,stroke:#01579b,color:#01579b
+    classDef caption fill:#f5f5f5,stroke:#9e9e9e,color:#212121

@@ -1,0 +1,67 @@
+flowchart TB
+    subgraph LEFT["v9: specialists wired, no policy"]
+        direction TB
+        t1L["hi"]:::turn
+        t2L["what are pneumonia symptoms?"]:::turn
+        t3L["explain hypertension [+600 chars retrieved]"]:::turn
+        clsL["classify"]:::toolLit
+        sumL["summarize"]:::toolLit
+
+        t1L --> clsL
+        t1L --> sumL
+        t2L --> clsL
+        t2L --> sumL
+        t3L --> clsL
+        t3L --> sumL
+
+        costL["specialist calls: 6"]:::costHigh
+        latL["wasted latency"]:::costHigh
+        clsL --> costL
+        sumL --> latL
+
+        capL["tools are right there, so the agent over-calls:<br/>it classifies a greeting and summarizes a one-line note"]:::caption
+        costL --- capL
+    end
+
+    subgraph RIGHT["v10: a delegation policy decides"]
+        direction TB
+        t1R["hi"]:::turn
+        t2R["what are pneumonia symptoms?"]:::turn
+        t3R["explain hypertension [+600 chars retrieved]"]:::turn
+
+        gate1["delegation_policy"]:::gate
+        gate2["delegation_policy"]:::gate
+        gate3["delegation_policy"]:::gate
+
+        t1R --> gate1
+        t2R --> gate2
+        t3R --> gate3
+
+        inline["inline<br/>no specialist"]:::result
+        cls2["classify only"]:::result
+        both["classify + summarize"]:::result
+
+        gate1 --> inline
+        gate2 --> cls2
+        gate3 --> both
+
+        costR["specialist calls: 3"]:::costLow
+        latR["short latency"]:::costLow
+        both --> costR
+        cls2 --> latR
+
+        capR["classify-first to route, summarize-only-when-long,<br/>trivial turns inline; neither specialist over-called"]:::caption
+        costR --- capR
+    end
+
+    footnote["v10 adds the gate in front of the v9 tools"]:::footnote
+    LEFT --- footnote --- RIGHT
+
+    classDef turn fill:#e1f5fe,stroke:#0277bd,color:#01579b
+    classDef toolLit fill:#ffcdd2,stroke:#c62828,color:#b71c1c
+    classDef gate fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef result fill:#81d4fa,stroke:#01579b,color:#01579b
+    classDef costHigh fill:#ef9a9a,stroke:#b71c1c,color:#b71c1c
+    classDef costLow fill:#a5d6a7,stroke:#1b5e20,color:#1b5e20
+    classDef caption fill:#fff9c4,stroke:#f9a825,color:#f57f17
+    classDef footnote fill:#fff9c4,stroke:#f9a825,color:#f57f17
