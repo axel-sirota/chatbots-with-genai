@@ -1,0 +1,85 @@
+{
+  "title": "One Project, One Agent - MedAssist Module 4 Video 2",
+  "module": "4",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 4 - INTEGRATION",
+      "title": "One Project, One Agent",
+      "subhead": "We have all the parts. Now we give the system one backbone to grow on.",
+      "number": "02"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "WHERE WE ARE",
+      "title": ["Real parts, ", "no cooperation yet"],
+      "body": "Module 3 left us with tools, two RAG paths, memory, guardrails, and tracing. All real, all working, each in its own file. Module 4 makes them cooperate as one system."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["respond reaches straight ", "into run_agent"],
+      "body": "To answer one question today, the Gradio respond function calls graph.run_agent directly. Every other concern (guardrails, memory, tracing) lives in its own module, wired its own way."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, NAMED",
+      "title": ["No front door means ", "no place for a shared rule"],
+      "body": "If you wanted ONE rule to apply to every request (screen every output, trace every call, cap every cost), you would edit each path by hand. That is tight coupling."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE IDEA",
+      "title": ["The fix: ", "one entry point"],
+      "body": "Give the app a single front door that wires the parts together, and that every request goes through. This pattern has a name: a facade, or a composition root."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE FIRST DIAGRAM",
+      "title": ["Scattered vs ", "one entry point"],
+      "subhead": "On the left, respond reaches into five parts directly. On the right, respond depends on ONE front door, and cross-cutting rules wrap there once.",
+      "diagram": "scattered_vs_one_entry.mmd"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE PATTERN, GENERICALLY",
+      "title": ["A tiny example: ", "the factory function"],
+      "subhead": "Three callers each re-wiring the same thing by hand, versus three callers asking one build_thing() factory for the built object.",
+      "diagram": "factory_one_place_to_wire.mmd"
+    },
+    {
+      "layout": "table",
+      "title": ["What we are ", "about to build"],
+      "headers": ["Function", "Job"],
+      "rows": [
+        ["build_medassist()", "the wiring - builds the Module 3 build_agent"],
+        ["run_medassist(user_message)", "the request lane - one turn in, one answer out"]
+      ]
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE SECOND DIAGRAM",
+      "title": ["The build_medassist ", "facade and its slots"],
+      "subhead": "respond -> run_medassist -> build_medassist -> build_agent, with the guardrail and trace slots faded in, waiting for later videos.",
+      "diagram": "build_medassist_facade.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "WHY THIS IS THE POINT",
+      "title": ["Nothing new behaves yet - ", "that is the point"],
+      "body": "Today the bot answers exactly as it did in Module 3. The win is the chokepoint. Guardrails (Video 9), one trace (Video 10), and a cost budget (Video 11) all wrap THIS one place later."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "HONEST NOTE",
+      "title": ["One entry point ", "is not a god object"],
+      "body": "build_medassist only WIRES. The actual tools, RAG, memory, and guardrails stay in their own modules. The facade delegates, it does not absorb."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "NEXT",
+      "title": ["Next: ", "register every tool"],
+      "body": "Video 3 registers MedAssist's full tool set on this one agent, which immediately surfaces the next problem: choosing correctly among many tools."
+    }
+  ]
+}

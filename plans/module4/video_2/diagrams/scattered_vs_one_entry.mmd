@@ -1,0 +1,47 @@
+flowchart TB
+    subgraph before["Module 3: scattered"]
+        direction TB
+        r1["Gradio respond()"]:::gateway
+        s1["graph.run_agent<br/>(knows DEFAULT_TOOLS)"]:::part
+        s2["guardrails.check_input<br/>/ check_output"]:::part
+        s3["rag.retrieve /<br/>remote / local"]:::part
+        s4["memory (mem0)"]:::part
+        s5["observability.trace"]:::part
+
+        r1 --> s1
+        r1 --> s2
+        r1 --> s3
+        r1 --> s4
+        r1 --> s5
+
+        cap1["respond reaches into each part directly; a rule that must<br/>apply to EVERY request has no single place to live (tight coupling)"]:::captionred
+    end
+
+    subgraph after["Module 4: one entry point"]
+        direction TB
+        r2["Gradio respond()"]:::gateway
+        hub["build_medassist() / run_medassist()<br/>(the one front door)"]:::hub
+        t1["graph.run_agent<br/>(knows DEFAULT_TOOLS)"]:::partwired
+        t2["guardrails.check_input<br/>/ check_output"]:::partwired
+        t3["rag.retrieve /<br/>remote / local"]:::partwired
+        t4["memory (mem0)"]:::partwired
+        t5["observability.trace"]:::partwired
+
+        r2 --> hub
+        hub --> t1
+        hub --> t2
+        hub --> t3
+        hub --> t4
+        hub --> t5
+
+        cap2["respond depends on ONE front door; cross-cutting rules<br/>(guardrails v9, trace v10, budget v11) wrap here once and cover every path"]:::captiongreen
+    end
+
+    before ~~~ after
+
+    classDef gateway fill:#ede7f6,stroke:#5e35b1,color:#311b92
+    classDef part fill:#ffe0b2,stroke:#ef6c00,color:#e65100
+    classDef partwired fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef hub fill:#81d4fa,stroke:#01579b,color:#01579b,stroke-dasharray: 5 5
+    classDef captionred fill:#ffcdd2,stroke:#c62828,color:#b71c1c
+    classDef captiongreen fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20

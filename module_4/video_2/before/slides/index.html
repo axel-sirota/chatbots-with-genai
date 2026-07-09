@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One Project, One Agent - MedAssist Module 4 Video 2</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 4 - INTEGRATION</p>
+      <h1 class="dt-title">One Project, One Agent</h1>
+    </div>
+    <p class="dt-subhead">We have all the parts. Now we give the system one backbone to grow on.</p>
+    <div class="dt-bignum">02</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHERE WE ARE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Real parts, <span class="accent">no cooperation yet</span></h1>
+    <p class="dt-body">Module 3 left us with tools, two RAG paths, memory, guardrails, and tracing. All real, all working, each in its own file. Module 4 makes them cooperate as one system.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">respond reaches straight <span class="accent">into run_agent</span></h1>
+    <p class="dt-body">To answer one question today, the Gradio respond function calls graph.run_agent directly. Every other concern (guardrails, memory, tracing) lives in its own module, wired its own way.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, NAMED</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">No front door means <span class="accent">no place for a shared rule</span></h1>
+    <p class="dt-body">If you wanted ONE rule to apply to every request (screen every output, trace every call, cap every cost), you would edit each path by hand. That is tight coupling.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE IDEA</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">The fix: <span class="accent">one entry point</span></h1>
+    <p class="dt-body">Give the app a single front door that wires the parts together, and that every request goes through. This pattern has a name: a facade, or a composition root.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE FIRST DIAGRAM</p>
+    <h1 class="dt-title">Scattered vs <span class="accent">one entry point</span></h1>
+    <p class="dt-subhead">On the left, respond reaches into five parts directly. On the right, respond depends on ONE front door, and cross-cutting rules wrap there once.</p>
+    <div class="dt-figure"><img src="assets/scattered_vs_one_entry.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PATTERN, GENERICALLY</p>
+    <h1 class="dt-title">A tiny example: <span class="accent">the factory function</span></h1>
+    <p class="dt-subhead">Three callers each re-wiring the same thing by hand, versus three callers asking one build_thing() factory for the built object.</p>
+    <div class="dt-figure"><img src="assets/factory_one_place_to_wire.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+  <section class="dt-table">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <h1 class="dt-title">What we are <span class="accent">about to build</span></h1>
+    <table>
+      <thead><tr><th>Function</th><th>Job</th></tr></thead>
+      <tbody><tr><td>build_medassist()</td><td>the wiring - builds the Module 3 build_agent</td></tr><tr><td>run_medassist(user_message)</td><td>the request lane - one turn in, one answer out</td></tr></tbody>
+    </table>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">8</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE SECOND DIAGRAM</p>
+    <h1 class="dt-title">The build_medassist <span class="accent">facade and its slots</span></h1>
+    <p class="dt-subhead">respond -&gt; run_medassist -&gt; build_medassist -&gt; build_agent, with the guardrail and trace slots faded in, waiting for later videos.</p>
+    <div class="dt-figure"><img src="assets/build_medassist_facade.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">9</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHY THIS IS THE POINT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Nothing new behaves yet - <span class="accent">that is the point</span></h1>
+    <p class="dt-body">Today the bot answers exactly as it did in Module 3. The win is the chokepoint. Guardrails (Video 9), one trace (Video 10), and a cost budget (Video 11) all wrap THIS one place later.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">10</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">HONEST NOTE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">One entry point <span class="accent">is not a god object</span></h1>
+    <p class="dt-body">build_medassist only WIRES. The actual tools, RAG, memory, and guardrails stay in their own modules. The facade delegates, it does not absorb.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">11</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">NEXT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Next: <span class="accent">register every tool</span></h1>
+    <p class="dt-body">Video 3 registers MedAssist's full tool set on this one agent, which immediately surfaces the next problem: choosing correctly among many tools.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">12</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>
