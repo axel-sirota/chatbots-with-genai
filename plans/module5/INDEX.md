@@ -7,7 +7,7 @@ reference_app/module5 code by exact symbol name.
 
 | id          | slug                              | research plan                    | research | verified | card  | build |
 |-------------|-----------------------------------|-----------------------------------|----------|----------|-------|-------|
-| m5-v1       | finetuning-peft                   | plans/module5/video_1.md          | [x]      | [x]      | [x]   | [ ]   |
+| m5-v1       | finetuning-peft                   | plans/module5/video_1.md          | [x]      | [x]      | [x]   | [x]   |
 | m5-v2       | generalist-wrong-tool             | plans/module5/video_2.md          | [x]      | [x]      | [x]   | [ ]   |
 | m5-v3       | summarization-data                | plans/module5/video_3.md          | [x]      | [x]      | [x]   | [ ]   |
 | m5-v4       | finetune-summarizer               | plans/module5/video_4.md          | [x]      | [x]      | [x]   | [ ]   |
