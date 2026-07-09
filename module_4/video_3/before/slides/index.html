@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register All the Tools on One Agent - MedAssist Module 4 Video 3</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 4 - INTEGRATION</p>
+      <h1 class="dt-title">Register All the Tools on One Agent</h1>
+    </div>
+    <p class="dt-subhead">One agent, every capability.</p>
+    <div class="dt-bignum">03</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">One entry point <span class="accent">is not every tool</span></h1>
+    <p class="dt-body">Video 2 gave us one entry point, but it still rebuilt the OLD Module 3 tool list. The remote Pinecone store is not even on the agent; the private-file retrieval and the utilities sit in the codebase but were never deliberately wired onto the one agent. Consolidated is not complete.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, NAMED</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Specialists don't exist yet - <span class="accent">we need optional slots</span></h1>
+    <p class="dt-body">The Module 5 specialists (a summarizer, a classifier) do not exist yet, so the one agent must accept them LATER without breaking today. We need optional, forward-compatible slots.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT AND THE PRIMARY DIAGRAM</p>
+    <h1 class="dt-title">Registration is <span class="accent">a plain Python list</span></h1>
+    <p class="dt-subhead">No registry object, no router library. The model chooses by each tool's NAME and DESCRIPTION. An empty list still builds, which is what makes optional slots safe.</p>
+    <div class="dt-figure"><img src="assets/tools-on-one-agent.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PAYOFF AND THE PAIN</p>
+    <h1 class="dt-title">Every tool reachable - <span class="accent">and now they overlap</span></h1>
+    <p class="dt-subhead">Three tools are all some kind of search (local retrieve, remote retrieve, web search), and the model starts picking the wrong one. Registering everything is correct; it is exactly what makes selection hard.</p>
+    <div class="dt-figure"><img src="assets/overlap-selection-pain.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">NEXT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Next: <span class="accent">sharpen the descriptions</span></h1>
+    <p class="dt-body">We do NOT add or remove tools next video. We sharpen each tool's NAME and DESCRIPTION (and typed args), because that is the entire interface the model reasons over.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

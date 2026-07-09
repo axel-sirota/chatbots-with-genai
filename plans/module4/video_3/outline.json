@@ -1,0 +1,45 @@
+{
+  "title": "Register All the Tools on One Agent - MedAssist Module 4 Video 3",
+  "module": "4",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 4 - INTEGRATION",
+      "title": "Register All the Tools on One Agent",
+      "subhead": "One agent, every capability.",
+      "number": "03"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["One entry point ", "is not every tool"],
+      "body": "Video 2 gave us one entry point, but it still rebuilt the OLD Module 3 tool list. The remote Pinecone store is not even on the agent; the private-file retrieval and the utilities sit in the codebase but were never deliberately wired onto the one agent. Consolidated is not complete."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, NAMED",
+      "title": ["Specialists don't exist yet - ", "we need optional slots"],
+      "body": "The Module 5 specialists (a summarizer, a classifier) do not exist yet, so the one agent must accept them LATER without breaking today. We need optional, forward-compatible slots."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT AND THE PRIMARY DIAGRAM",
+      "title": ["Registration is ", "a plain Python list"],
+      "subhead": "No registry object, no router library. The model chooses by each tool's NAME and DESCRIPTION. An empty list still builds, which is what makes optional slots safe.",
+      "diagram": "tools-on-one-agent.mmd"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE PAYOFF AND THE PAIN",
+      "title": ["Every tool reachable - ", "and now they overlap"],
+      "subhead": "Three tools are all some kind of search (local retrieve, remote retrieve, web search), and the model starts picking the wrong one. Registering everything is correct; it is exactly what makes selection hard.",
+      "diagram": "overlap-selection-pain.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "NEXT",
+      "title": ["Next: ", "sharpen the descriptions"],
+      "body": "We do NOT add or remove tools next video. We sharpen each tool's NAME and DESCRIPTION (and typed args), because that is the entire interface the model reasons over."
+    }
+  ]
+}
