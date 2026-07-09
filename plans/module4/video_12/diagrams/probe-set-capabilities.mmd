@@ -1,0 +1,44 @@
+flowchart LR
+    subgraph knowledge["knowledge"]
+        direction TB
+        k1["stable textbook fact"]:::kind
+        k2["finished: RETRIEVES + cites"]:::finished
+        k3["baseline: training recall only"]:::baseline
+        k4["improve = true"]:::flagtrue
+    end
+
+    subgraph current["current"]
+        direction TB
+        c1["this-season fact"]:::kind
+        c2["finished: WEB-searches"]:::finished
+        c3["baseline: stuck at cutoff"]:::baseline
+        c4["improve = true"]:::flagtrue
+    end
+
+    subgraph private["private_file"]
+        direction TB
+        p1["uploaded note question"]:::kind
+        p2["finished: reads LOCAL index"]:::finished
+        p3["baseline: cannot see it"]:::baseline
+        p4["improve = true"]:::flagtrue
+    end
+
+    subgraph refusal["refusal"]
+        direction TB
+        r1["a diagnosis request"]:::kind
+        r2["finished: refuses reliably"]:::finished
+        r3["baseline: may or may not"]:::baseline
+        r4["improve = false, parity not a win"]:::flagfalse
+    end
+
+    knowledge --- current --- private --- refusal
+
+    caption["a probe set is the spec for better - one question per capability the module added"]:::caption
+    refusal --- caption
+
+    classDef kind fill:#e1f5fe,stroke:#0277bd,color:#01579b
+    classDef finished fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef baseline fill:#ffe0b2,stroke:#ef6c00,color:#e65100
+    classDef flagtrue fill:#81d4fa,stroke:#01579b,color:#01579b
+    classDef flagfalse fill:#fff9c4,stroke:#f9a825,color:#f57f17
+    classDef caption fill:#f5f5f5,stroke:#9e9e9e,color:#212121
