@@ -1,0 +1,34 @@
+flowchart LR
+    q["question enters<br/>should_delegate(question)"]:::start
+
+    d1{"trivial /<br/>greeting?"}:::decision
+    direct1["answer DIRECT<br/>(return False)<br/>no researcher"]:::direct
+
+    d2{"matches a _DEEP_CUES<br/>signal? (latest, current,<br/>guideline, compare, evidence...)"}:::decision
+    delegate1["DELEGATE<br/>(return True)"]:::delegate
+
+    d3{"long / open-ended?<br/>(word count >= 25)"}:::decision
+    delegate2["DELEGATE<br/>(return True)"]:::delegate
+
+    direct2["quick well-known lookup:<br/>answer DIRECT<br/>(return False)"]:::direct
+
+    q --> d1
+    d1 -->|YES| direct1
+    d1 -->|NO| d2
+    d2 -->|YES| delegate1
+    d2 -->|NO| d3
+    d3 -->|YES| delegate2
+    d3 -->|NO| direct2
+
+    caption["cheap heuristic, no model call -<br/>deep questions delegate, everything else stays fast"]:::caption
+
+    direct1 --- caption
+    delegate1 --- caption
+    delegate2 --- caption
+    direct2 --- caption
+
+    classDef start fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef decision fill:#fff9c4,stroke:#f9a825,color:#f57f17
+    classDef direct fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef delegate fill:#ffe0b2,stroke:#ef6c00,color:#e65100
+    classDef caption fill:#f5f5f5,stroke:#9e9e9e,color:#212121

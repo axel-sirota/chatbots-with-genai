@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>When One Agent Is Not Enough - MedAssist Module 6 Video 1</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 6 - ONE AGENT TO TWO</p>
+      <h1 class="dt-title">When One Agent Is Not Enough</h1>
+    </div>
+    <p class="dt-subhead">One agent has carried us a long way. Some questions need a second one built for the job.</p>
+    <div class="dt-bignum">01</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHERE WE ARE ON THE JOURNEY</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">From one capable agent <span class="accent">to a coordinated pair</span></h1>
+    <p class="dt-body">Modules 2 to 3: the agent, its tools, and a real retrieval brain. Modules 4 to 5: fold it all into ONE coherent agent, build_medassist, scored in Gradio. Module 6: split off a researcher the chatbot calls only when a question truly needs digging.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Deep research, <span class="accent">in the middle of a chat</span></h1>
+    <p class="dt-body">A patient asks something that needs real digging. Our one agent runs a web search, then another, then a few retrievals, all INLINE, in the same turn. Every raw result gets stuffed into its context window. The turn drags. The agent is not broken. It is doing too much in one place.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">The research clutter <span class="accent">never leaves the chat</span></h1>
+    <p class="dt-body">A model only has so much context. Once a deep-research turn has packed it with raw search dumps, every later turn is reading past all of it. You can FEEL a chat get sluggish after one heavy research question.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">NAMING THE FIX</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">The pattern: a chatbot <span class="accent">that delegates to a researcher</span></h1>
+    <p class="dt-body">The supervisor and sub-agent pattern. Keep one agent as the conversational front, the CHATBOT. Give it a single tool: hand a hard research question to a second agent, the RESEARCHER, that does the digging in its OWN context and hands back a short, cited brief.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE MECHANIC</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">The researcher is <span class="accent">one tool the chatbot calls</span></h1>
+    <p class="dt-body">The researcher is its own agent, but to the chatbot it looks like a single tool, delegate_to_researcher. The researcher runs STATELESS, a fresh context each call, and returns a synthesized cited brief. We build the researcher alone in Video 4, then give the chatbot this exact delegate tool in Video 5.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE FIRST DIAGRAM</p>
+    <h1 class="dt-title">Before and after: <span class="accent">one agent to two</span></h1>
+    <p class="dt-subhead">Module 5: one agent does deep research inline, context overflowing. Module 6: the chatbot delegates via delegate_to_researcher; the researcher owns the searching and returns a cited ResearchBrief.</p>
+    <div class="dt-figure"><img src="assets/one_agent_to_chatbot_researcher.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE SECOND DIAGRAM</p>
+    <h1 class="dt-title">Two agents: <span class="accent">more power, more moving parts</span></h1>
+    <p class="dt-subhead">What it buys you: context isolation, separation of concerns, stateless per call. What it costs you: a handoff/contract, a delegate policy, a timeout/budget/fallback, and one cross-agent trace.</p>
+    <div class="dt-figure"><img src="assets/second_agent_upside_vs_cost.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">8</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE COSTS, MAPPED TO VIDEOS (PART 1)</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Designing the split: <span class="accent">contract and when to delegate</span></h1>
+    <p class="dt-body">We measure the pain first in Video 2, sketch the contract in Video 3, build the researcher alone in Video 4, then give the chatbot its delegate tool in Video 5. Video 6 sets the policy for when to call the researcher at all.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">9</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE COSTS, MAPPED TO VIDEOS (PART 2)</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Making the pair reliable: <span class="accent">typed, guarded, traced, scored</span></h1>
+    <p class="dt-body">Video 7 makes the handoff TYPED. Video 8 wraps the researcher in a timeout, budget, and fallback. Video 9 makes one trace follow a request from the chatbot into the researcher's steps. Video 10 scores the pair against the Module 4 baseline.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">10</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PAYOFF</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Stronger on research, <span class="accent">just as fast on chat</span></h1>
+    <p class="dt-body">In the last video we run the full two-agent MedAssist in the same Gradio window, side by side with the single-agent baseline from Module 4. Deep research questions come back stronger. Simple questions are no slower, because the delegation policy keeps them on the fast direct path.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">11</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">HONEST NOTE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">The caution: <span class="accent">one agent until it cannot keep up</span></h1>
+    <p class="dt-body">A second agent is not automatically better. The coordination between two agents costs real tokens and real latency, and badly split agents produce worse answers than one agent would have. We split deliberately, not by default.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">12</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHERE WE GO NEXT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Next: watch the single agent <span class="accent">struggle</span></h1>
+    <p class="dt-body">In the next video we hand the current single agent a genuinely research-heavy question and watch it run search after search inline, recording the step count, the latency, and how its context grows.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">13</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

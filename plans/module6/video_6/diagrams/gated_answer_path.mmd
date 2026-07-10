@@ -1,0 +1,23 @@
+flowchart LR
+    turn["one turn enters<br/>answer(question)"]:::start
+
+    gate{"should_delegate(question,<br/>context)?"}:::decision
+
+    cheap["CHEAP PATH<br/>chatbot agent .invoke direct<br/>no researcher spun up<br/>LOW latency, LOW cost"]:::cheap
+
+    deep["DEEP PATH<br/>delegate_to_researcher<br/>stateless researcher runs<br/>cited brief folded into reply<br/>HIGHER latency, HIGHER cost"]:::deep
+
+    turn --> gate
+    gate -->|False| cheap
+    gate -->|True| deep
+
+    caption["the gate sits in FRONT of the expensive branch -<br/>simple chats never pay for the researcher"]:::caption
+
+    cheap --- caption
+    deep --- caption
+
+    classDef start fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef decision fill:#fff9c4,stroke:#f9a825,color:#f57f17
+    classDef cheap fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef deep fill:#ffe0b2,stroke:#ef6c00,color:#e65100
+    classDef caption fill:#f5f5f5,stroke:#9e9e9e,color:#212121

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Run the Two-Agent MedAssist in Gradio, Scored - MedAssist Module 6 Video 10</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 6 - ONE AGENT TO TWO</p>
+      <h1 class="dt-title">Run the Two-Agent MedAssist in Gradio, Scored</h1>
+    </div>
+    <p class="dt-subhead">Module 6 split one agent into two. Now we prove the split earned its keep.</p>
+    <div class="dt-bignum">10</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHERE WE ARE ON THE JOURNEY</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Fully wired. <span class="accent">The only thing left is PROOF</span></h1>
+    <p class="dt-body">The two-agent MedAssist is fully wired: chatbot, researcher, delegate tool, delegation policy, typed handoff, guard, one cross-agent trace. But is it actually better, and did simple questions get slower?</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT (SHORTCUT 1)</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Delegate EVERY question - <span class="accent">paying the researcher tax for nothing</span></h1>
+    <p class="dt-body">Deep answers look great, but 'what is a normal heart rate' now spins up the whole researcher (web + remote RAG) for a one-liner: slow and expensive for no benefit.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT (SHORTCUT 2)</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Never delegate - <span class="accent">no fresh evidence, weaker answer</span></h1>
+    <p class="dt-body">Simple stays fast, but deep questions lose the researcher's evidence. Neither extreme is right.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, NAMED</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Which design wins, <span class="accent">and at what cost?</span></h1>
+    <p class="dt-body">You cannot SEE which design is right without putting BOTH deep and simple probes through BOTH the single agent and the two-agent setup, side by side. One good delegated answer does not prove a multi-agent upgrade.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">What makes a two-agent <span class="accent">probe fair</span></h1>
+    <p class="dt-body">Score BOTH directions: the GAIN on deep AND the unchanged speed on simple, and check the delegation DECISION itself.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE FIRST DIAGRAM</p>
+    <h1 class="dt-title">Deep vs simple: <span class="accent">the expected delegation decision</span></h1>
+    <p class="dt-subhead">Deep questions should delegate (the researcher's web + remote RAG strengthen them); simple questions should not (so they stay fast).</p>
+    <div class="dt-figure"><img src="assets/deep_vs_simple_delegation_decision.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE DECISION-CORRECTNESS FLAG</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">decision ok? = <span class="accent">(delegated == should_delegate)</span></h1>
+    <p class="dt-body">A deep probe that did not delegate, or a simple probe that did, is a MISMATCH.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">8</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE SECOND DIAGRAM</p>
+    <h1 class="dt-title">The single-vs-two-agent <span class="accent">scorecard</span></h1>
+    <p class="dt-subhead">Probes fan into the single-agent lane and the two-agent lane, meeting in the TwoAgentRow comparison table.</p>
+    <div class="dt-figure"><img src="assets/single_vs_two_agent_scorecard.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">9</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHAT WE ARE ABOUT TO BUILD</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">TWO_AGENT_PROBES, <span class="accent">score_two_agent, and the Gradio view</span></h1>
+    <p class="dt-body">eval/probes.py TWO_AGENT_PROBES, eval/scorecard.py score_two_agent, and the Gradio two-agent scorecard view (run_two_agent_scorecard, the Accordion), sitting next to the existing Module 4 scorecard.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">10</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHY A VISIBLE DELTA, NOT A NUMBER</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">A human reads the rows: <span class="accent">stronger on deep, same on simple</span></h1>
+    <p class="dt-body">The real metric harness was Module 3 (DeepEval). Here a human reads the rows and sees stronger-on-deep, same-on-simple, and a correct routing decision.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">11</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE TAKE-HOME DIAGRAM</p>
+    <h1 class="dt-title">This probe set is alive - <span class="accent">it guards the cost tradeoff</span></h1>
+    <p class="dt-subhead">Add real over-delegation or missed-delegation cases as new probes, gate releases on it, and re-run it on Bedrock as the epilogue parity check.</p>
+    <div class="dt-figure"><img src="assets/multi_agent_cost_tradeoff_loop.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">12</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHERE WE GO NEXT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Module 6 is done. <span class="accent">Next: both agents on Bedrock</span></h1>
+    <p class="dt-body">The epilogue points BOTH agents at Claude on Bedrock and the researcher's retrieval at the Bedrock Knowledge Base, with no change to the agents or the handoff, then re-runs THIS exact TWO_AGENT_PROBES set as the parity check.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">13</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

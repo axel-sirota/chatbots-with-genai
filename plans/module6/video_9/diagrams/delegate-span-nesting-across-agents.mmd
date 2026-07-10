@@ -1,0 +1,24 @@
+sequenceDiagram
+    participant Timeline
+    participant Stack as open-span stack
+
+    Note over Timeline,Stack: Step 1 - chatbot opens request
+    Timeline->>Stack: push request
+    Note over Stack: stack: [request]
+
+    Note over Timeline,Stack: Step 2 - delegate_to_researcher opens via delegate_span
+    Timeline->>Stack: append to request.children, push
+    Note over Stack: stack: [request, delegate]
+
+    Note over Timeline,Stack: Step 3 - researcher.run opens via researcher_span
+    Timeline->>Stack: append to delegate.children, push
+    Note over Stack: stack: [request, delegate, run]
+
+    Note over Timeline,Stack: Step 4 - researcher's own steps nest deeper, then pop
+    Timeline->>Stack: web_search, retrieve open and close
+
+    Note over Timeline,Stack: Step 5 - run, delegate, request all exit and pop
+    Timeline->>Stack: pop run, pop delegate, pop request
+    Note over Stack: stack: empty
+
+    Note over Timeline,Stack: no parent id crosses the boundary - same shared stack does the nesting

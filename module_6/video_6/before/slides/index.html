@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deciding When to Delegate to the Researcher - MedAssist Module 6 Video 6</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 6 - ONE AGENT TO TWO</p>
+      <h1 class="dt-title">When Should the Chatbot Call the Researcher?</h1>
+    </div>
+    <p class="dt-subhead">Delegating everything is as wrong as delegating nothing.</p>
+    <div class="dt-bignum">06</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM FELT (GROUP 1)</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">A tool with <span class="accent">no trigger</span></h1>
+    <p class="dt-body">Video 5 gave the chatbot the delegate tool, but no rule for WHEN. Two failure modes: it never delegates (deep questions get a thin answer) or it always delegates (a greeting spins up the full researcher, adding seconds and tokens to a turn that needed none).</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT (GROUP 1)</p>
+    <h1 class="dt-title">A cheap trigger, <span class="accent">in front of the expensive researcher</span></h1>
+    <p class="dt-subhead">Delegation is not free, so put a cheap, fast trigger IN FRONT of the expensive researcher: trivial / quick-lookup -&gt; answer direct; deep / current / open-ended -&gt; delegate.</p>
+    <div class="dt-figure"><img src="assets/delegate_decision_flow.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE BRIDGE INTO THE BUILD (GROUP 1)</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">delegate_policy.py: <span class="accent">should_delegate(), no model call</span></h1>
+    <p class="dt-body">One small function, agents/delegate_policy.py should_delegate() - a heuristic with no model call.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 6 - ONE AGENT TO TWO</p>
+      <h1 class="dt-title">Gate the Delegate, Not the Conversation</h1>
+    </div>
+    <p class="dt-subhead">A correct trigger does nothing until the chatbot actually consults it.</p>
+    <div class="dt-bignum">06</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM FELT (GROUP 2)</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">A trigger nobody <span class="accent">checks does nothing</span></h1>
+    <p class="dt-body">Even a correct trigger does nothing if the chatbot does not consult it first. The gate has to sit in answer() before delegate_to_researcher, or the researcher still runs on every turn.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT (GROUP 2)</p>
+    <h1 class="dt-title">Two paths, <span class="accent">two very different costs</span></h1>
+    <p class="dt-subhead">answer() calls should_delegate(question, context) FIRST. False takes the cheap direct-answer path, True takes the deep delegate path.</p>
+    <div class="dt-figure"><img src="assets/gated_answer_path.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE BRIDGE INTO THE BUILD (GROUP 2)</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Next: make the handoff <span class="accent">itself typed</span></h1>
+    <p class="dt-body">The gate decides WHEN to hand off; next video makes the handoff itself TYPED end to end (a structured ResearchRequest in, a structured ResearchBrief out).</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">8</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+{
+  "title": "Run the Two-Agent MedAssist in Gradio, Scored - MedAssist Module 6 Video 10",
+  "module": "6",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 6 - ONE AGENT TO TWO",
+      "title": "Run the Two-Agent MedAssist in Gradio, Scored",
+      "subhead": "Module 6 split one agent into two. Now we prove the split earned its keep.",
+      "number": "10"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "WHERE WE ARE ON THE JOURNEY",
+      "title": ["Fully wired. ", "The only thing left is PROOF"],
+      "body": "The two-agent MedAssist is fully wired: chatbot, researcher, delegate tool, delegation policy, typed handoff, guard, one cross-agent trace. But is it actually better, and did simple questions get slower?"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT (SHORTCUT 1)",
+      "title": ["Delegate EVERY question - ", "paying the researcher tax for nothing"],
+      "body": "Deep answers look great, but 'what is a normal heart rate' now spins up the whole researcher (web + remote RAG) for a one-liner: slow and expensive for no benefit."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT (SHORTCUT 2)",
+      "title": ["Never delegate - ", "no fresh evidence, weaker answer"],
+      "body": "Simple stays fast, but deep questions lose the researcher's evidence. Neither extreme is right."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, NAMED",
+      "title": ["Which design wins, ", "and at what cost?"],
+      "body": "You cannot SEE which design is right without putting BOTH deep and simple probes through BOTH the single agent and the two-agent setup, side by side. One good delegated answer does not prove a multi-agent upgrade."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE CONCEPT",
+      "title": ["What makes a two-agent ", "probe fair"],
+      "body": "Score BOTH directions: the GAIN on deep AND the unchanged speed on simple, and check the delegation DECISION itself."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE FIRST DIAGRAM",
+      "title": ["Deep vs simple: ", "the expected delegation decision"],
+      "subhead": "Deep questions should delegate (the researcher's web + remote RAG strengthen them); simple questions should not (so they stay fast).",
+      "diagram": "deep_vs_simple_delegation_decision.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE DECISION-CORRECTNESS FLAG",
+      "title": ["decision ok? = ", "(delegated == should_delegate)"],
+      "body": "A deep probe that did not delegate, or a simple probe that did, is a MISMATCH."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE SECOND DIAGRAM",
+      "title": ["The single-vs-two-agent ", "scorecard"],
+      "subhead": "Probes fan into the single-agent lane and the two-agent lane, meeting in the TwoAgentRow comparison table.",
+      "diagram": "single_vs_two_agent_scorecard.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "WHAT WE ARE ABOUT TO BUILD",
+      "title": ["TWO_AGENT_PROBES, ", "score_two_agent, and the Gradio view"],
+      "body": "eval/probes.py TWO_AGENT_PROBES, eval/scorecard.py score_two_agent, and the Gradio two-agent scorecard view (run_two_agent_scorecard, the Accordion), sitting next to the existing Module 4 scorecard."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "WHY A VISIBLE DELTA, NOT A NUMBER",
+      "title": ["A human reads the rows: ", "stronger on deep, same on simple"],
+      "body": "The real metric harness was Module 3 (DeepEval). Here a human reads the rows and sees stronger-on-deep, same-on-simple, and a correct routing decision."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE TAKE-HOME DIAGRAM",
+      "title": ["This probe set is alive - ", "it guards the cost tradeoff"],
+      "subhead": "Add real over-delegation or missed-delegation cases as new probes, gate releases on it, and re-run it on Bedrock as the epilogue parity check.",
+      "diagram": "multi_agent_cost_tradeoff_loop.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "WHERE WE GO NEXT",
+      "title": ["Module 6 is done. ", "Next: both agents on Bedrock"],
+      "body": "The epilogue points BOTH agents at Claude on Bedrock and the researcher's retrieval at the Bedrock Knowledge Base, with no change to the agents or the handoff, then re-runs THIS exact TWO_AGENT_PROBES set as the parity check."
+    }
+  ]
+}

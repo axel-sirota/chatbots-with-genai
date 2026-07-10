@@ -1,0 +1,38 @@
+{
+  "title": "Passing Context and Returning a Structured Brief - MedAssist Module 6 Video 7",
+  "module": "6",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 6 - ONE AGENT TO TWO",
+      "title": "Passing Context and Returning a Structured Brief",
+      "subhead": "A typed contract is what keeps a two-agent system reliable.",
+      "number": "07"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM FELT",
+      "title": ["Most multi-agent failures ", "ARE handoff failures"],
+      "body": "Our two agents could pass loose prose. The chatbot says 'look into the latest insulin guidance'; the researcher hands back a blob. The chatbot then guesses where the summary is and whether there are citations. A missing or mis-shaped field surfaces as a wrong medical answer three steps later, not at the boundary where it happened."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT",
+      "title": ["Two typed objects, ", "one validation gate"],
+      "subhead": "ResearchRequest (question required; context, focus, max_sources optional) is what the chatbot passes IN. ResearchBrief (question + summary required; citations, confidence optional) is what the researcher returns OUT.",
+      "diagram": "typed-handoff-contract.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "HOW PYDANTIC ENFORCES IT",
+      "title": ["The contract ", "enforces itself"],
+      "body": "Across the agent boundary the chatbot does request.model_dump() (a plain dict; model_dump(mode='json') for a JSON-safe payload) and the researcher's return is parsed with ResearchBrief.model_validate(...). Required fields (no default) must be present; a missing summary or a wrong type raises pydantic.ValidationError."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE BRIDGE INTO THE BUILD",
+      "title": ["Enforce it inside ", "delegate_to_researcher"],
+      "body": "We ENFORCE this inside the existing delegate_to_researcher: a malformed brief is rejected at the boundary, not woven into the answer. Next video wraps the call in a timeout + budget + fallback so that rejection (and slow / failing researchers) degrades gracefully."
+    }
+  ]
+}

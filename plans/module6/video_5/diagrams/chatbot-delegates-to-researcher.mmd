@@ -1,0 +1,43 @@
+flowchart LR
+    user["user:<br/>What is the current guidance<br/>for resistant hypertension?"]:::user
+
+    subgraph CHATBOT["CHATBOT (build_chatbot = inherited build_medassist + delegate tool)"]
+        direction LR
+        tools["tool belt:<br/>web_search, remote_retrieve, ...<br/>+ delegate_to_researcher"]:::toolbelt
+        decide["react loop decides:<br/>model picks delegate_to_researcher<br/>because the question needs a deep dig"]:::decide
+    end
+
+    delegate["delegate_to_researcher(question, context)<br/>1. builds a ResearchRequest<br/>2. calls researcher.research(request)"]:::delegate
+
+    subgraph BOUNDARY["stateless sub-agent: fresh state, clean context window"]
+        direction LR
+        researcher["RESEARCHER (build_researcher)<br/>own react loop over web_search +<br/>remote_retrieve, several steps"]:::researcher
+        brief["ResearchBrief<br/>{summary, citations}"]:::brief
+        researcher --> brief
+    end
+
+    format["_format_brief:<br/>summary + Sources block"]:::format
+    answer["final answer to the user,<br/>citations woven in"]:::answer
+
+    user --> CHATBOT --> delegate --> BOUNDARY --> format --> answer
+
+    note1["the chatbot already calls tools -<br/>the researcher is just ONE more tool"]:::note
+    note2["the researcher's many steps stay<br/>OUTSIDE the chatbot's context (no bloat)"]:::note
+
+    delegate -.- note1
+    BOUNDARY -.- note2
+
+    caption["the cure for the v2 single-agent struggle:<br/>inline research bloated the one context - now it stays isolated"]:::caption
+
+    answer --- caption
+
+    classDef user fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef toolbelt fill:#eceff1,stroke:#546e7a,color:#263238
+    classDef decide fill:#fff9c4,stroke:#f9a825,color:#f57f17
+    classDef delegate fill:#81d4fa,stroke:#01579b,color:#01579b,stroke-dasharray: 5 5
+    classDef researcher fill:#ffe0b2,stroke:#ef6c00,color:#e65100
+    classDef brief fill:#ffe0b2,stroke:#ef6c00,color:#e65100
+    classDef format fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef answer fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef note fill:#f5f5f5,stroke:#bdbdbd,color:#616161
+    classDef caption fill:#f5f5f5,stroke:#9e9e9e,color:#212121

@@ -1,0 +1,50 @@
+flowchart TB
+    subgraph LOOSE["THE PROBLEM: a loose prose handoff"]
+        direction LR
+        chatbot1["CHATBOT"]:::faded
+        prose1["look into the latest<br/>insulin guidance"]:::badflow
+        researcher1["RESEARCHER"]:::faded
+        blob1["free-text blob"]:::badflow
+        chatbot1 -->|"free text"| prose1 --> researcher1 --> blob1
+    end
+
+    warn["the chatbot guesses the shape;<br/>a missing or wrong field surfaces<br/>as a wrong answer later"]:::warn
+
+    LOOSE --- warn
+
+    subgraph TYPED["THE FIX: a typed contract"]
+        direction LR
+        chatbot2["CHATBOT<br/>builds ResearchRequest<br/>{question (required),<br/>context, focus, max_sources=5}"]:::good
+        boundary["AGENT BOUNDARY<br/>serialize across the boundary"]:::boundary
+        researcher2["RESEARCHER<br/>returns ResearchBrief<br/>{question (required),<br/>summary (required),<br/>citations: list[Citation],<br/>confidence}"]:::good
+        gate{"model_validate(...)<br/>valid?"}:::gate
+
+        chatbot2 -->|"model_dump() -> dict"| boundary --> researcher2
+        researcher2 -->|"ResearchBrief.model_validate(...)"| gate
+    end
+
+    yes["fold the cited brief<br/>into the reply"]:::yesbox
+    no["pydantic.ValidationError -><br/>reject, do NOT use<br/>(v8 guard falls back)"]:::nobox
+
+    gate -->|YES| yes
+    gate -->|NO| no
+
+    note["no default = required (question, summary);<br/>has default = optional (context, focus, citations, confidence)"]:::note
+
+    yes --- note
+    no --- note
+
+    caption["the two agents exchange a typed object, not prose;<br/>a malformed brief is caught at the boundary, not three steps later"]:::caption
+
+    note --- caption
+
+    classDef faded fill:#f5f5f5,stroke:#bdbdbd,color:#9e9e9e
+    classDef badflow fill:#ffcdd2,stroke:#c62828,color:#b71c1c
+    classDef warn fill:#ffcdd2,stroke:#c62828,color:#b71c1c
+    classDef good fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef boundary fill:#eceff1,stroke:#546e7a,color:#263238,stroke-dasharray: 5 5
+    classDef gate fill:#fff9c4,stroke:#f9a825,color:#f57f17
+    classDef yesbox fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef nobox fill:#ffcdd2,stroke:#c62828,color:#b71c1c
+    classDef note fill:#eceff1,stroke:#546e7a,color:#263238
+    classDef caption fill:#f5f5f5,stroke:#9e9e9e,color:#212121

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedAssist Module 6 Epilogue: Both Agents on Bedrock</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 6 EPILOGUE - BEDROCK</p>
+      <h1 class="dt-title">Both Agents on Bedrock</h1>
+    </div>
+    <p class="dt-subhead">The same chatbot and researcher, now with both their models and the research retrieval inside your AWS account - the configuration a regulated multi-agent deployment uses.</p>
+    <div class="dt-bignum">E</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PAIN</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">A second agent means <span class="accent">MORE arrows leave the account</span></h1>
+    <p class="dt-body">Module 6 split the agent into a chatbot and a researcher with a typed handoff, a policy, a guard, and one trace - but now the chatbot calls the model, the researcher ALSO calls the model (a second exit), and the researcher pulls medical text from Pinecone. For a hospital or insurer, adding the researcher made the in-account problem bigger, not smaller.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE MANAGED PICTURE</p>
+    <h1 class="dt-title">Put BOTH agents <span class="accent">in your account</span></h1>
+    <p class="dt-subhead">The same two agents and the same handoff, but both model arrows point to Claude on Bedrock and the researcher's retrieval points to a Bedrock Knowledge Base. Only config changed.</p>
+    <div class="dt-figure"><img src="assets/two_agents_leave_account_twice.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">ONE MODEL SEAM, BOTH AGENTS</p>
+    <h1 class="dt-title">One config string <span class="accent">flips both agents</span></h1>
+    <p class="dt-subhead">Module 2 put the model behind LiteLLM, and BOTH build_agent (the chatbot) and build_researcher read the SAME _model_string(). Set MEDASSIST_MODEL_ID to bedrock/us.anthropic... and both agents flip at once.</p>
+    <div class="dt-figure"><img src="assets/one_model_seam_both_agents.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE GOTCHAS</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Three Bedrock details <span class="accent">that bite</span></h1>
+    <p class="dt-body">The us. inference-profile prefix is required (or a ValidationException about on-demand throughput); LiteLLM reads AWS_REGION_NAME (not AWS_REGION), boto3 reads AWS_DEFAULT_REGION; do not pass an api_key for Bedrock or it breaks the AWS credential chain.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">TWO-AGENT COST AND PARITY</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">One trace, <span class="accent">one cost, two agents</span></h1>
+    <p class="dt-body">A delegated turn is one cross-agent trace (delegate_span with researcher_span nested); the BudgetReport for that turn is the SUM of both agents' model calls, read from LiteLLM. Run the same TWO_AGENT_PROBES through score_two_agent on OpenAI then on Bedrock: deep questions still delegate, simple ones still answer direct.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">TRUST BOUNDARY</p>
+    <h1 class="dt-title">Why a medical team picks <span class="accent">in-account for multi-agent</span></h1>
+    <p class="dt-subhead">Both agent models on Bedrock, the KB, S3, and the index sit inside your AWS account; data is encrypted at rest in-Region; model providers cannot see your prompts or logs; Bedrock is HIPAA eligible under a signed AWS BAA.</p>
+    <div class="dt-figure"><img src="assets/two_agent_cost_and_boundary.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">PRODUCTION NOTE + BRIDGE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Lock both exits, <span class="accent">watch the two-agent cost, then deploy</span></h1>
+    <p class="dt-body">A multi-agent system multiplies the exits to close: lock both model calls and the research retrieval behind the boundary, scope IAM least-privilege, and watch that the researcher's extra steps do not blow the budget. Both agents now run in-account; Module 7/8 containerizes the two agents and ships the HIPAA-ready in-account capstone.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">8</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

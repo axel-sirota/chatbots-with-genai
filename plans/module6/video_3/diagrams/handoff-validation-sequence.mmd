@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant Chatbot
+    participant Researcher
+
+    Chatbot->>Chatbot: build ResearchRequest(question=...)
+    Chatbot->>Researcher: model_dump() sent over the boundary
+    Researcher->>Researcher: dig (web_search + remote_retrieve)
+    Researcher-->>Chatbot: return ResearchBrief
+    Chatbot->>Chatbot: ResearchBrief.model_validate(payload)
+
+    alt good path
+        Chatbot->>Chatbot: valid brief -> weave citations into reply
+    else bad path
+        Note over Chatbot: malformed brief (missing summary / wrong type) raises pydantic.ValidationError - REJECTED, not silently used
+    end
+
+    Note over Chatbot,Researcher: model_dump out, model_validate back - a bad brief is rejected, not trusted
