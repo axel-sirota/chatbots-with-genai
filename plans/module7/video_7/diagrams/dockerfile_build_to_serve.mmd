@@ -1,0 +1,14 @@
+flowchart TB
+    F1["FROM python:3.12-slim"]
+    F2["useradd -m -u 1000 user<br/>USER user<br/>(HF containers run as uid 1000)"]
+    F3["COPY --chown=user requirements.txt<br/>RUN pip install --user -r requirements.txt"]
+    F4["COPY --chown=user app.py<br/>COPY --chown=user medassist<br/>(corpus NOT copied - ephemeral, rebuilt on start)"]
+    F5["ENV GRADIO_SERVER_NAME=0.0.0.0<br/>EXPOSE 7860"]
+    F6["CMD [python, app.py]"]
+    F7["app.py launch() calls<br/>ensure_index_ready()<br/>then serves demo<br/>on 0.0.0.0:7860"]
+    F8["public visitor reaches it<br/>at the Space URL"]
+
+    F1 --> F2 --> F3 --> F4 --> F5 --> F6 --> F7 --> F8
+
+    NOTE["layer caching: deps change rarely,<br/>code changes often"]
+    F3 -.-> NOTE

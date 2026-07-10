@@ -1,0 +1,19 @@
+flowchart TB
+    subgraph LEFT["Managed Gradio SDK"]
+        direction TB
+        L_FM["README frontmatter:<br/>sdk: gradio<br/>sdk_version<br/>app_file: app.py"]
+        L_HF["HF managed runtime:<br/>installs requirements.txt<br/>runs app.py"]
+        L_SERVE["serves demo on 7860"]
+        L_FM --> L_HF --> L_SERVE
+    end
+
+    subgraph RIGHT["Docker (full control: custom system packages, server setup)"]
+        direction TB
+        R_FM["README frontmatter:<br/>sdk: docker<br/>app_port: 7860"]
+        R_DOCKER["HF runs YOUR Dockerfile:<br/>FROM python:3.12-slim<br/>uid-1000 user<br/>COPY + pip install requirements<br/>COPY app.py + medassist<br/>EXPOSE 7860<br/>CMD python app.py"]
+        R_SERVE["serves the SAME demo on 7860"]
+        R_FM --> R_DOCKER --> R_SERVE
+    end
+
+    L_SERVE -.->|"both converge on the<br/>identical running app"| SAME["the SAME MedAssist"]
+    R_SERVE -.-> SAME

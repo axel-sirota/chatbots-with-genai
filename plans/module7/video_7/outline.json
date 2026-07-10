@@ -1,0 +1,39 @@
+{
+  "title": "A Docker Space for Full Control",
+  "module": "7",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 7 - DEPLOY MEDASSIST",
+      "title": "A Docker Space for Full Control",
+      "subhead": "When the managed runtime is not enough",
+      "number": "07"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": "The managed runtime is a sealed box",
+      "body": "The managed Gradio Space installs requirements.txt and runs app.py for you, but you cannot add a custom system package (an apt library, a specific server, a non-Python tool). The moment a dependency is not a pip package, you are boxed in."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "MODULE 7 - THE FIRST DIAGRAM",
+      "title": ["Two build paths, ", "one running app"],
+      "subhead": "sdk: docker tells HF to run YOUR Dockerfile instead of the managed runtime",
+      "diagram": "managed_vs_docker_space.mmd"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "MODULE 7 - THE SECOND DIAGRAM",
+      "title": ["Inside the Dockerfile: ", "build to serve"],
+      "subhead": "python:3.12-slim, uid-1000, bind 0.0.0.0:7860, CMD python app.py",
+      "diagram": "dockerfile_build_to_serve.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "NEXT",
+      "title": "Write, lint, then go live",
+      "body": "We write the Dockerfile and the sdk: docker README variant, lint them, and note the local docker build / docker run and the live Docker Space are the on-camera steps. The bot's brain is unchanged - only the runtime packaging differs. Next video: the public Space is the finished product - we run the probe set against the live hosted MedAssist and share the URL."
+    }
+  ]
+}
