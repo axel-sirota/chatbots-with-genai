@@ -1,0 +1,27 @@
+flowchart TB
+    subgraph LAPTOP["Laptop world (safe)"]
+        direction LR
+        L_APP["your laptop<br/>config reads key"]
+        L_ENV["local .env<br/>(gitignored)"]
+        L_ENV --> L_APP
+        L_APP -->|"authenticated, works"| L_API["OpenAI API"]
+    end
+
+    subgraph BROKEN["The broken move: a hardcoded key pushed to a PUBLIC Space"]
+        direction TB
+        HARDCODE["OPENAI_API_KEY = sk-...<br/>hardcoded in a source file"]
+        PUSH["git push"]
+        REPO["PUBLIC Space repo<br/>(anyone can read every file)"]
+        HARDCODE --> PUSH --> REPO
+    end
+
+    REPO -->|"read in seconds"| SCAN["scrapers / secret scanners"]
+    REPO -->|"read in seconds"| STRANGERS["strangers"]
+    REPO -->|"read in seconds"| BOTS["bots"]
+
+    SCAN --> COMPROMISED["key compromised<br/>revoke and rotate, bill runs up"]
+    STRANGERS --> COMPROMISED
+    BOTS --> COMPROMISED
+
+    TAKEAWAY["a secret committed to a public repo is published to the whole internet.<br/>OpenAI keys are among the most leaked and exploited credentials on GitHub.<br/>The key must NEVER be in the code."]
+    COMPROMISED -.-> TAKEAWAY
