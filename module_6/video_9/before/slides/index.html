@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Observability Across Two Agents - MedAssist Module 6 Video 9</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 6 - ONE AGENT TO TWO</p>
+      <h1 class="dt-title">Who Made It Slow, the Chatbot or the Researcher?</h1>
+    </div>
+    <p class="dt-subhead">A delegated turn touches both agents, but the trace splits at the boundary.</p>
+    <div class="dt-bignum">09</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM FELT (GROUP 1)</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Two agents, <span class="accent">two disconnected traces</span></h1>
+    <p class="dt-body">The researcher is invoked statelessly for a clean context window, so its steps scatter into a separate trace or vanish. When a delegated answer is slow or wrong you cannot tell which agent caused it. Multi-agent LLM systems fail 41 to 86 percent of the time in production, and the diagnosis starts at the trace.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT (GROUP 1)</p>
+    <h1 class="dt-title">A multi-agent request <span class="accent">must still read as ONE trace</span></h1>
+    <p class="dt-subhead">The sub-agent's spans nest UNDER the parent's delegate call, so a delegated turn is one story spanning both agents - the same way OpenTelemetry, Langfuse, and LangSmith keep a multi-agent run in one tree.</p>
+    <div class="dt-figure"><img src="assets/two-traces-vs-one-cross-agent-tree.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE BRIDGE INTO THE BUILD (GROUP 1)</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Name the two <span class="accent">boundary spans</span></h1>
+    <p class="dt-body">We add delegate_span and researcher_span to name the two boundary spans, so the researcher's researcher.run nests under the chatbot's delegate_to_researcher.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 6 - ONE AGENT TO TWO</p>
+      <h1 class="dt-title">How Does the Researcher's Span Find the Delegate Span as Its Parent?</h1>
+    </div>
+    <p class="dt-subhead">We never pass a parent id from the chatbot into the researcher - the agents are decoupled on purpose.</p>
+    <div class="dt-bignum">09</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM FELT (GROUP 2)</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">A span opened alone <span class="accent">is a fresh root</span></h1>
+    <p class="dt-body">If the researcher just opened a span on its own, it would be a disconnected trace, because nothing told it which span it is running inside.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT (GROUP 2)</p>
+    <h1 class="dt-title">Reuse the open-span stack <span class="accent">from the integration video</span></h1>
+    <p class="dt-subhead">The chatbot opens the delegate span (it goes on _STACK). While it is still on the stack, the researcher opens researcher.run, which nests under it automatically - the OpenTelemetry / Langfuse currently-active-span rule, applied across the agent boundary.</p>
+    <div class="dt-figure"><img src="assets/delegate-span-nesting-across-agents.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE BRIDGE INTO THE BUILD (GROUP 2)</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Wrap the real <span class="accent">delegate and research call sites</span></h1>
+    <p class="dt-body">We wrap delegate_to_researcher in delegate_span and research in researcher_span('run'). This is still the dependency-free tracer; Module 6.5 swaps it for Langfuse, which nests observations the same way, and video 10 reads this unified trace to attribute the two-agent scorecard's behavior to the right agent.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">8</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>
