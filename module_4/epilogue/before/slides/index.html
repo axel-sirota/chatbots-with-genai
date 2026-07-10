@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedAssist Module 4 Epilogue: The Whole MedAssist on Bedrock</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 4 EPILOGUE</p>
+      <h1 class="dt-title">The Whole MedAssist on Bedrock</h1>
+    </div>
+    <p class="dt-subhead">The same coherent agent, now inside one AWS account - the path that fits HIPAA.</p>
+    <div class="dt-bignum">E</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PAIN</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Coherent, <span class="accent">but split across vendors</span></h1>
+    <p class="dt-body">Module 4 made the brain one system, yet two arrows still leave the account: the model call goes to the OpenAI API and public-corpus retrieval goes to a laptop's FAISS index or to Pinecone. For regulated medical data, where the model runs and where the data lives is the hard part.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE TWO SEAMS</p>
+    <h1 class="dt-title">Two config seams <span class="accent">already absorb the swap</span></h1>
+    <p class="dt-subhead">The model is behind LiteLLM (config.DEFAULT_MODEL_ID) and retrieval is behind one switch (config.retrieval_source + public_retrieve). Pointing both at AWS is config, because both seams were built in earlier modules.</p>
+    <div class="dt-figure"><img src="assets/medassist_two_config_seams.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE MODEL ON BEDROCK</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Claude on Bedrock <span class="accent">is one model string</span></h1>
+    <p class="dt-body">bedrock/us.anthropic.claude-haiku-4-5-20251001-v1:0 (the us. cross-region profile prefix is required). The react-agent path needs tool calling, so it uses the bedrock_converse provider (ChatBedrockConverse), not the legacy one. Credentials and Region come from the environment; no api_key for Bedrock.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">RETRIEVAL IN A KB</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Retrieval becomes <span class="accent">a Bedrock Knowledge Base</span></h1>
+    <p class="dt-body">The corpus lives in S3 and the KB does chunking, embedding, and indexing in-account. We add the one bedrock branch in public_retrieve calling bedrock_kb.bedrock_retrieve, returning the same {source, text, score} contract.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">ONLY CONFIG CHANGED</p>
+    <h1 class="dt-title">The graph <span class="accent">never moved</span></h1>
+    <p class="dt-subhead">The same agent, the same tools, routing, policy, memory, guardrails, trace, and budget; only the model arrow and the retrieval arrow now point in-account.</p>
+    <div class="dt-figure"><img src="assets/medassist_split_vs_in_account.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PARITY RUN</p>
+    <h1 class="dt-title">Prove it: <span class="accent">the same probe set, the same answers</span></h1>
+    <p class="dt-subhead">Run score_probes over the full PROBES set on the Bedrock build and compare to the OpenAI build. Parity, plus a cost note - LiteLLM reports response_cost per call for Bedrock too, so the budget keeps working.</p>
+    <div class="dt-figure"><img src="assets/medassist_parity_and_boundary.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE TRUST BOUNDARY, AND THE BRIDGE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Why a medical team <span class="accent">picks in-account</span></h1>
+    <p class="dt-body">The model, the KB, the embedding model, the index, and the corpus all inside your AWS account; encrypted at rest in-Region; Bedrock is HIPAA eligible under a signed BAA; least privilege on the KB role. The optional specialist slots (build_medassist(specialists=...)) are filled by Module 5's summarizer and classifier next, then imported onto Bedrock in the Module 5 epilogue.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">8</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

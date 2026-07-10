@@ -1,0 +1,78 @@
+flowchart TB
+    subgraph before["BEFORE: scattered guardrails"]
+        direction TB
+        msg1["user message"]:::start
+        w1["web_search"]:::path
+        w2["retrieve (local)"]:::path
+        w3["remote_retrieve"]:::path
+        w4["a utility"]:::path
+        w5["optional specialist"]:::pathshielded
+        model1["model"]:::model
+
+        msg1 --> w1
+        msg1 --> w2
+        msg1 --> w3
+        msg1 --> w4
+        msg1 --> w5
+
+        w1 --> model1
+        w2 --> model1
+        w3 --> model1
+        w4 --> model1
+        w5 --> model1
+
+        jailbreak1["jailbreak"]:::bad
+        jailbreak1 -.->|slips through unguarded path| w1
+        model1 --> out1["out to user"]:::danger
+    end
+
+    subgraph after["AFTER: one chokepoint"]
+        direction TB
+        msg2["user message"]:::start
+        ingate["INPUT GUARDRAIL<br/>check_input"]:::gate
+
+        msg2 --> ingate
+
+        a1["web_search"]:::path
+        a2["retrieve (local)"]:::path
+        a3["remote_retrieve"]:::path
+        a4["a utility"]:::path
+        a5["optional specialist"]:::path
+        model2["model"]:::model
+
+        ingate --> a1
+        ingate --> a2
+        ingate --> a3
+        ingate --> a4
+        ingate --> a5
+
+        a1 --> model2
+        a2 --> model2
+        a3 --> model2
+        a4 --> model2
+        a5 --> model2
+
+        outgate["OUTPUT GUARDRAIL<br/>check_output"]:::gate
+        model2 --> outgate
+        outgate --> out2["safe answer to user"]:::good
+
+        jailbreak2["jailbreak"]:::bad
+        jailbreak2 -.->|stopped here| ingate
+        slipped["a reply that slipped<br/>into a diagnosis"]:::bad
+        slipped -.->|stopped here| outgate
+    end
+
+    before ~~~ after
+
+    caption["one chokepoint (run_medassist) means one place to screen every path"]:::caption
+    after --> caption
+
+    classDef start fill:#ede7f6,stroke:#5e35b1,color:#311b92
+    classDef path fill:#ffe0b2,stroke:#ef6c00,color:#e65100
+    classDef pathshielded fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef model fill:#81d4fa,stroke:#01579b,color:#01579b
+    classDef bad fill:#ffcdd2,stroke:#c62828,color:#b71c1c
+    classDef danger fill:#ffcdd2,stroke:#c62828,color:#b71c1c
+    classDef good fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef gate fill:#fff9c4,stroke:#f9a825,color:#f57f17
+    classDef caption fill:#f5f5f5,stroke:#9e9e9e,color:#212121

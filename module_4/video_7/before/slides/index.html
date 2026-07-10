@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Routing Retrieval - Local, Remote, or Web - MedAssist Module 4 Video 7</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 4 - INTEGRATION</p>
+      <h1 class="dt-title">Three Sources, One Question: Route It</h1>
+    </div>
+    <p class="dt-subhead">Retrieve first begs the question - retrieve from WHERE?</p>
+    <div class="dt-bignum">07</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">One source <span class="accent">for every question is wrong</span></h1>
+    <p class="dt-body">Grounding-first always hits the SAME source: a latest flu shots this season question searches the static corpus and finds nothing; worse, a what is in my uploaded note question gets sent to the REMOTE store, a private file leaking off the machine.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT</p>
+    <h1 class="dt-title">A deterministic router <span class="accent">decides the source first</span></h1>
+    <p class="dt-subhead">Local for private uploads, remote for the public corpus, web for current info. The classifier is optional and takes precedence; the heuristic is the always-valid default.</p>
+    <div class="dt-figure"><img src="assets/source_routing_decision.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE BUILD</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">One small module: <span class="accent">agent/routing.py</span></h1>
+    <p class="dt-body">route_source() - the source decision made deterministic and testable, with an optional classifier slot.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">CONCEPT 2</p>
+      <h1 class="dt-title">One Router, Three Real Sources, One Shape</h1>
+    </div>
+    <p class="dt-subhead">Dispatch to the routed source.</p>
+    <div class="dt-bignum">07</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">The three sources <span class="accent">do not speak the same shape</span></h1>
+    <p class="dt-body">local and remote return {source,text,score} passages, but web_search returns {title,link,snippet}. The grounding policy expects ONE shape; mixing them breaks citation assembly.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT</p>
+    <h1 class="dt-title">dispatch_retrieval <span class="accent">normalizes every branch</span></h1>
+    <p class="dt-subhead">Runs the routed source and normalizes web results to the common {source,text,score} shape. The private local branch never touches the remote store.</p>
+    <div class="dt-figure"><img src="assets/dispatch_to_three_sources.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE BRIDGE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Next: <span class="accent">hold the PII line at memory</span></h1>
+    <p class="dt-body">Next video (Video 8) holds the PII line at the memory layer so a local-routed private detail is never silently remembered.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">8</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

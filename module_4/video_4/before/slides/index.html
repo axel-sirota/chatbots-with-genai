@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fixing Tool Selection with Better Descriptions - MedAssist Module 4 Video 4</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 4 - INTEGRATION</p>
+      <h1 class="dt-title">Fixing Tool Selection with Better Descriptions</h1>
+    </div>
+    <p class="dt-subhead">Same tools, a sharper contract.</p>
+    <div class="dt-bignum">04</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Three tools that all <span class="accent">say search</span></h1>
+    <p class="dt-body">Video 3 put every tool on the one agent, but three are search of some kind. The model picks by name and description, so a plain corpus question can wrongly hit the web: ungrounded, slower, no citation.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT</p>
+    <h1 class="dt-title">Name + description + schema <span class="accent">IS the interface</span></h1>
+    <p class="dt-subhead">In a react agent, the tool's NAME, DESCRIPTION, and argument schema is the entire selection interface. The model never sees your code.</p>
+    <div class="dt-figure"><img src="assets/selection-by-description.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE FIX</p>
+    <h1 class="dt-title">A positive trigger, <span class="accent">a negative boundary</span></h1>
+    <p class="dt-subhead">A disambiguating description says when to use the tool AND names the sibling to use instead. Argument descriptions go on an explicit args_schema, because create_react_agent can drop docstring-only argument descriptions.</p>
+    <div class="dt-figure"><img src="assets/descriptions-before-after.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PAYOFF AND THE BRIDGE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Same tools, <span class="accent">reliable selection</span></h1>
+    <p class="dt-body">Same seven tools, same wiring, reliable selection - a previously misrouted question now routes right. Descriptions tell the model what each tool IS; next video merges the scattered instructions into ONE system prompt that sets the overall policy.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

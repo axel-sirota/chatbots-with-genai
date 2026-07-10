@@ -1,0 +1,58 @@
+{
+  "title": "Guardrails Across the Whole Flow - MedAssist Module 4 Video 9",
+  "module": "4",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 4 - INTEGRATION",
+      "title": "Our Agent Has Many Paths Now",
+      "subhead": "A guardrail on one path guards one path.",
+      "number": "09"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["A jailbreak on an unguarded path ", "walks straight past"],
+      "body": "A jailbreak or a diagnosis request that takes an unguarded path walks past a per-path check straight to the model and out to the user. Scattered guardrails do not cover the integrated flow. Prompt injection is the leading LLM security risk, and medical chatbots have been manipulated through it."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT",
+      "title": ["One chokepoint: ", "run_medassist"],
+      "subhead": "Put the guardrails at the ONE place every request passes through. Screen the input before any path is chosen; screen the output after the model answers.",
+      "diagram": "guardrails-chokepoint.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE BUILD",
+      "title": ["Change ", "run_medassist"],
+      "body": "Call guardrails.policy.check_input first and check_output last, refusing on either."
+    },
+    {
+      "layout": "opener",
+      "eyebrow": "CONCEPT 2",
+      "title": "Before AND After - Defense in Depth",
+      "subhead": "One gate is not safety; two gates at the boundary are.",
+      "number": "09"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["Input screening alone ", "misses a slipped reply"],
+      "body": "Input screening alone misses a reply where the model slipped into a personalized diagnosis or specific dosing after a retrieval; output screening alone wastes a model call and lets a refused request touch tools. You need both."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT",
+      "title": ["check_input, then ", "check_output"],
+      "subhead": "If refused, return the safe message and never invoke the agent. Run the agent, then check_output on the answer; if refused, return the safe message instead of the unsafe reply.",
+      "diagram": "input-output-verdict.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE BRIDGE",
+      "title": ["Next: ", "one end-to-end trace"],
+      "body": "The rule-based gates are the teaching baseline; production layers a model classifier and audits every refusal. Next video we make the whole turn one trace."
+    }
+  ]
+}

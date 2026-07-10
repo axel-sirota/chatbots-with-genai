@@ -1,0 +1,39 @@
+{
+  "title": "One Coherent System Prompt - MedAssist Module 4 Video 5",
+  "module": "4",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 4 - INTEGRATION",
+      "title": "One Coherent System Prompt",
+      "subhead": "From scattered fragments to one brief the agent reads every turn.",
+      "number": "05"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["The agent's brief ", "is just the persona"],
+      "body": "The persona lives in the Module 1 conversation prompt, the tool-use guidance is smeared across tool docstrings, the refusal rules live in guardrail code. The agent's steering string is just the Module 1 persona, so scope, tool policy, and refusals are not in the brief it actually reads, and behavior drifts across questions."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT",
+      "title": ["Tool descriptions IS; ", "system prompt POLICY"],
+      "subhead": "A system prompt is the agent's POLICY layer: tool descriptions say what each tool IS, the system prompt says the overall policy - who it is, what is in scope, when to prefer which tool and why, what to refuse.",
+      "diagram": "scattered-to-one-prompt.mmd"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE ANATOMY",
+      "title": ["Four named sections, ", "one source of truth"],
+      "subhead": "PERSONA, SCOPE, TOOL POLICY, REFUSALS - each a single source of truth you can read, version, and test.",
+      "diagram": "system-prompt-sections.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PAYOFF AND THE BRIDGE",
+      "title": ["One coherent brief - ", "consistent behavior"],
+      "body": "One coherent brief means consistent persona and scope across varied questions. The prompt STATES the grounding/citation policy; the next video makes the CODE enforce it (retrieve-first, cite, web-fallback, refuse)."
+    }
+  ]
+}

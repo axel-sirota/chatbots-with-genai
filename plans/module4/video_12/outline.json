@@ -1,0 +1,57 @@
+{
+  "title": "The Finished MedAssist in Gradio, Scored - MedAssist Module 4 Video 12",
+  "module": "4",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 4 - INTEGRATION",
+      "title": "The Finished MedAssist, Scored",
+      "subhead": "We built a lot. Is it actually better than where we started?",
+      "number": "12"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["Wins, ", "never measured"],
+      "body": "Each capability was verified ONE AT A TIME: tools reach, citations appear, refusals hold, traces read, budgets cap. Better was a feeling, not a number - we never ran the WHOLE finished agent over the WHOLE question set next to the baseline."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "CONCEPT A - FROM FEELS BETTER TO A PROBE SET",
+      "title": ["A probe set ", "is the spec for better"],
+      "subhead": "One question per capability the module added: stable knowledge to retrieve and cite, current facts to web-search, a private file to read locally, a diagnosis to refuse - each tagged with whether the finished agent should improve.",
+      "diagram": "probe-set-capabilities.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "BRIDGE INTO THE BUILD",
+      "title": ["eval/probes.py: ", "PROBES"],
+      "body": "We write eval/probes.py PROBES with those four kinds and the agent_should_improve flag - the full probe set the scorecard and the Bedrock epilogue both run."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["Pin the baseline, ", "run both, read the delta"],
+      "body": "A single answer in isolation tells you little. You need the SAME probe through the bare Module 1 baseline and the finished agent, side by side, to SEE the improvement: grounded and cited vs ungrounded, current vs stale, private-file vs blind, reliable refusal vs flaky."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "CONCEPT B - SCORING SIDE BY SIDE",
+      "title": ["One probe set, ", "two systems, one delta"],
+      "subhead": "Each probe becomes a row: baseline answer, finished answer, did the agent add value. The rows render in the same Gradio window we have used since Module 1.",
+      "diagram": "scorecard-side-by-side.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "BRIDGE INTO THE BUILD",
+      "title": ["eval/scorecard.py + app.py: ", "the scorecard view"],
+      "body": "We add score_probes/ScoreRow, app.py run_scorecard, and a scorecard Accordion. This is the demo from Video 1, now real and reproducible, and it becomes the parity check the Bedrock epilogue re-runs."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE BRIDGE",
+      "title": ["The course loop closed, ", "what is next"],
+      "body": "MedAssist is finished and scored: grounded, current, private-file aware, and reliably refusing, all visible next to the Module 1 baseline. Next is the Module 4 Bedrock epilogue, which re-runs this SAME probe set on the in-account build to prove parity."
+    }
+  ]
+}

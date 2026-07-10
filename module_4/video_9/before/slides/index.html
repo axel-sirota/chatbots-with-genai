@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guardrails Across the Whole Flow - MedAssist Module 4 Video 9</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 4 - INTEGRATION</p>
+      <h1 class="dt-title">Our Agent Has Many Paths Now</h1>
+    </div>
+    <p class="dt-subhead">A guardrail on one path guards one path.</p>
+    <div class="dt-bignum">09</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">A jailbreak on an unguarded path <span class="accent">walks straight past</span></h1>
+    <p class="dt-body">A jailbreak or a diagnosis request that takes an unguarded path walks past a per-path check straight to the model and out to the user. Scattered guardrails do not cover the integrated flow. Prompt injection is the leading LLM security risk, and medical chatbots have been manipulated through it.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT</p>
+    <h1 class="dt-title">One chokepoint: <span class="accent">run_medassist</span></h1>
+    <p class="dt-subhead">Put the guardrails at the ONE place every request passes through. Screen the input before any path is chosen; screen the output after the model answers.</p>
+    <div class="dt-figure"><img src="assets/guardrails-chokepoint.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE BUILD</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Change <span class="accent">run_medassist</span></h1>
+    <p class="dt-body">Call guardrails.policy.check_input first and check_output last, refusing on either.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">CONCEPT 2</p>
+      <h1 class="dt-title">Before AND After - Defense in Depth</h1>
+    </div>
+    <p class="dt-subhead">One gate is not safety; two gates at the boundary are.</p>
+    <div class="dt-bignum">09</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Input screening alone <span class="accent">misses a slipped reply</span></h1>
+    <p class="dt-body">Input screening alone misses a reply where the model slipped into a personalized diagnosis or specific dosing after a retrieval; output screening alone wastes a model call and lets a refused request touch tools. You need both.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT</p>
+    <h1 class="dt-title">check_input, then <span class="accent">check_output</span></h1>
+    <p class="dt-subhead">If refused, return the safe message and never invoke the agent. Run the agent, then check_output on the answer; if refused, return the safe message instead of the unsafe reply.</p>
+    <div class="dt-figure"><img src="assets/input-output-verdict.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE BRIDGE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Next: <span class="accent">one end-to-end trace</span></h1>
+    <p class="dt-body">The rule-based gates are the teaching baseline; production layers a model classifier and audits every refusal. Next video we make the whole turn one trace.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">8</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

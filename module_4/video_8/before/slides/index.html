@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memory, RAG, and PII Working Together - MedAssist Module 4 Video 8</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 4 - INTEGRATION</p>
+      <h1 class="dt-title">Memory, RAG, and PII Working Together</h1>
+    </div>
+    <p class="dt-subhead">Retrieval is per-turn. Memory is forever.</p>
+    <div class="dt-bignum">08</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Remember everything useful <span class="accent">silently stores PII</span></h1>
+    <p class="dt-body">Memory and retrieval were built and tested separately; together, remember everything useful silently stores a patient name or SSN that a private-file retrieval pulled back. Retrieval is per-turn; memory is forever, so a leak there is permanent.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT</p>
+    <h1 class="dt-title">Split what flows into memory <span class="accent">from what stays in retrieval</span></h1>
+    <p class="dt-subhead">Preferences and context are safe to remember; private-file PII is used to answer this turn but must never be stored.</p>
+    <div class="dt-figure"><img src="assets/memory_vs_retrieval_split.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE BUILD</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">One small gate: <span class="accent">memory/pii_filter.py</span></h1>
+    <p class="dt-body">safe_to_remember() - deterministic and testable.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">CONCEPT 2</p>
+      <h1 class="dt-title">One Gate in Front of the Memory Write</h1>
+    </div>
+    <p class="dt-subhead">A gate with a bypass is not a gate.</p>
+    <div class="dt-bignum">08</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">mem0 stores <span class="accent">whatever it is handed</span></h1>
+    <p class="dt-body">If any code path can call remember directly, the PII line has a hole. We need ONE chokepoint every write goes through.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT</p>
+    <h1 class="dt-title">safe_to_remember, then <span class="accent">safe_remember</span></h1>
+    <p class="dt-subhead">safe_remember(user_id, text) calls mem0_store.remember only when the gate passes. Rule-based now; a model-based detector layers on top in production.</p>
+    <div class="dt-figure"><img src="assets/safe_to_remember_decision.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE BRIDGE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Next: <span class="accent">whole-flow guardrails</span></h1>
+    <p class="dt-body">The gate keeps unsafe data OUT of memory; next video makes guardrails refuse unsafe requests and replies across the whole flow.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">8</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

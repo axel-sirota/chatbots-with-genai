@@ -1,0 +1,22 @@
+flowchart TB
+    q["question"]:::start
+    d1{"retrieval returns<br/>passages?"}:::decision
+    d2{"web returns<br/>results?"}:::decision
+
+    q --> d1
+    d1 -->|YES| a1["answer from passages<br/>grounded_by = retrieval<br/>attach source citations"]:::good
+    d1 -->|NO| d2
+    d2 -->|YES| a2["answer from web<br/>grounded_by = web<br/>cite the links"]:::ok
+    d2 -->|NO| a3["REFUSE: UNGROUNDED_REFUSAL<br/>grounded_by = none<br/>no citations"]:::refuse
+
+    note["retrieve-first, then web-fallback, then refuse -<br/>enforced in CODE, not just suggested in the prompt"]:::note
+    a1 --- note
+    a2 --- note
+    a3 --- note
+
+    classDef start fill:#ede7f6,stroke:#5e35b1,color:#311b92
+    classDef decision fill:#fff9c4,stroke:#f9a825,color:#f57f17
+    classDef good fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef ok fill:#e1f5fe,stroke:#0277bd,color:#01579b
+    classDef refuse fill:#ffcdd2,stroke:#c62828,color:#b71c1c
+    classDef note fill:#f5f5f5,stroke:#9e9e9e,color:#212121

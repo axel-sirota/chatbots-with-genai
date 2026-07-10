@@ -7,19 +7,19 @@ reference_app/module4 code by exact symbol name.
 
 | id          | slug                    | research plan                    | research | verified | card  | build |
 |-------------|-------------------------|----------------------------------|----------|----------|-------|-------|
-| m4-v1       | parts-to-system         | plans/module4/video_1.md         | [x]      | [x]      | [ ]   | [ ]   |
-| m4-v2       | one-project-one-agent   | plans/module4/video_2.md         | [x]      | [x]      | [ ]   | [ ]   |
-| m4-v3       | register-all-tools      | plans/module4/video_3.md         | [x]      | [x]      | [ ]   | [ ]   |
-| m4-v4       | tool-selection          | plans/module4/video_4.md         | [x]      | [x]      | [ ]   | [ ]   |
-| m4-v5       | coherent-system-prompt  | plans/module4/video_5.md         | [x]      | [x]      | [ ]   | [ ]   |
-| m4-v6       | grounding-citation-policy | plans/module4/video_6.md       | [x]      | [x]      | [ ]   | [ ]   |
-| m4-v7       | routing-retrieval       | plans/module4/video_7.md         | [x]      | [x]      | [ ]   | [ ]   |
-| m4-v8       | memory-rag-pii          | plans/module4/video_8.md         | [x]      | [x]      | [ ]   | [ ]   |
-| m4-v9       | guardrails-whole-flow   | plans/module4/video_9.md         | [x]      | [x]      | [ ]   | [ ]   |
-| m4-v10      | end-to-end-trace        | plans/module4/video_10.md        | [x]      | [x]      | [ ]   | [ ]   |
-| m4-v11      | cost-latency-budget     | plans/module4/video_11.md        | [x]      | [x]      | [ ]   | [ ]   |
-| m4-v12      | finished-scored         | plans/module4/video_12.md        | [x]      | [x]      | [ ]   | [ ]   |
-| m4-epilogue | bedrock-whole           | plans/module4/video_epilogue.md  | [x]      | [x]      | [ ]   | [ ]   |
+| m4-v1       | parts-to-system         | plans/module4/video_1.md         | [x]      | [x]      | [x]   | [x]   |
+| m4-v2       | one-project-one-agent   | plans/module4/video_2.md         | [x]      | [x]      | [x]   | [x]   |
+| m4-v3       | register-all-tools      | plans/module4/video_3.md         | [x]      | [x]      | [x]   | [x]   |
+| m4-v4       | tool-selection          | plans/module4/video_4.md         | [x]      | [x]      | [x]   | [x]   |
+| m4-v5       | coherent-system-prompt  | plans/module4/video_5.md         | [x]      | [x]      | [x]   | [x]   |
+| m4-v6       | grounding-citation-policy | plans/module4/video_6.md       | [x]      | [x]      | [x]   | [x]   |
+| m4-v7       | routing-retrieval       | plans/module4/video_7.md         | [x]      | [x]      | [x]   | [x]   |
+| m4-v8       | memory-rag-pii          | plans/module4/video_8.md         | [x]      | [x]      | [x]   | [x]   |
+| m4-v9       | guardrails-whole-flow   | plans/module4/video_9.md         | [x]      | [x]      | [x]   | [x]   |
+| m4-v10      | end-to-end-trace        | plans/module4/video_10.md        | [x]      | [x]      | [x]   | [x]   |
+| m4-v11      | cost-latency-budget     | plans/module4/video_11.md        | [x]      | [x]      | [x]   | [x]   |
+| m4-v12      | finished-scored         | plans/module4/video_12.md        | [x]      | [x]      | [x]   | [x]   |
+| m4-epilogue | bedrock-whole           | plans/module4/video_epilogue.md  | [x]      | [x]      | [x]   | [x]   |
 
 ## Build note
 

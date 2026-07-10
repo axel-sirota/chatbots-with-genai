@@ -1,0 +1,58 @@
+{
+  "title": "MedAssist Module 4 Epilogue: The Whole MedAssist on Bedrock",
+  "module": "4",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 4 EPILOGUE",
+      "title": "The Whole MedAssist on Bedrock",
+      "subhead": "The same coherent agent, now inside one AWS account - the path that fits HIPAA.",
+      "number": "E"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PAIN",
+      "title": ["Coherent, ", "but split across vendors"],
+      "body": "Module 4 made the brain one system, yet two arrows still leave the account: the model call goes to the OpenAI API and public-corpus retrieval goes to a laptop's FAISS index or to Pinecone. For regulated medical data, where the model runs and where the data lives is the hard part."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE TWO SEAMS",
+      "title": ["Two config seams ", "already absorb the swap"],
+      "subhead": "The model is behind LiteLLM (config.DEFAULT_MODEL_ID) and retrieval is behind one switch (config.retrieval_source + public_retrieve). Pointing both at AWS is config, because both seams were built in earlier modules.",
+      "diagram": "medassist_two_config_seams.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE MODEL ON BEDROCK",
+      "title": ["Claude on Bedrock ", "is one model string"],
+      "body": "bedrock/us.anthropic.claude-haiku-4-5-20251001-v1:0 (the us. cross-region profile prefix is required). The react-agent path needs tool calling, so it uses the bedrock_converse provider (ChatBedrockConverse), not the legacy one. Credentials and Region come from the environment; no api_key for Bedrock."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "RETRIEVAL IN A KB",
+      "title": ["Retrieval becomes ", "a Bedrock Knowledge Base"],
+      "body": "The corpus lives in S3 and the KB does chunking, embedding, and indexing in-account. We add the one bedrock branch in public_retrieve calling bedrock_kb.bedrock_retrieve, returning the same {source, text, score} contract."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "ONLY CONFIG CHANGED",
+      "title": ["The graph ", "never moved"],
+      "subhead": "The same agent, the same tools, routing, policy, memory, guardrails, trace, and budget; only the model arrow and the retrieval arrow now point in-account.",
+      "diagram": "medassist_split_vs_in_account.mmd"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE PARITY RUN",
+      "title": ["Prove it: ", "the same probe set, the same answers"],
+      "subhead": "Run score_probes over the full PROBES set on the Bedrock build and compare to the OpenAI build. Parity, plus a cost note - LiteLLM reports response_cost per call for Bedrock too, so the budget keeps working.",
+      "diagram": "medassist_parity_and_boundary.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE TRUST BOUNDARY, AND THE BRIDGE",
+      "title": ["Why a medical team ", "picks in-account"],
+      "body": "The model, the KB, the embedding model, the index, and the corpus all inside your AWS account; encrypted at rest in-Region; Bedrock is HIPAA eligible under a signed BAA; least privilege on the KB role. The optional specialist slots (build_medassist(specialists=...)) are filled by Module 5's summarizer and classifier next, then imported onto Bedrock in the Module 5 epilogue."
+    }
+  ]
+}

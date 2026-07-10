@@ -1,0 +1,31 @@
+flowchart TB
+    hub["build_medassist()"]:::hub
+
+    p1["1. Tool selection:<br/>many tools, model picks<br/>the wrong one (v3, v4)"]:::problem
+    p2["2. One system prompt:<br/>scattered fragments become<br/>one brief (v5)"]:::problem
+    p3["3. Grounding + citation:<br/>retrieve first, web fallback,<br/>then refuse (v6)"]:::problem
+    p4["4. Source routing:<br/>local vs remote vs<br/>web (v7)"]:::problem
+    p5["5. Memory vs PII:<br/>keep preferences, never store<br/>private-file PII (v8)"]:::problem
+    p6["6. Whole-flow guardrails:<br/>wrap every path in<br/>and out (v9)"]:::problem
+    p7["7. One end-to-end trace:<br/>one request, one<br/>story (v10)"]:::problem
+    p8["8. Cost + latency budget:<br/>cap a system that makes<br/>many calls (v11)"]:::problem
+
+    hub --- p1
+    hub --- p2
+    hub --- p3
+    hub --- p4
+    hub --- p5
+    hub --- p6
+    hub --- p7
+    hub --- p8
+
+    footnote["none of these exist when each part runs alone;<br/>all of them appear the moment they run together"]:::footnote
+    banner["v12: the finished MedAssist, scored in Gradio<br/>against the Module 1 baseline"]:::banner
+
+    hub --- footnote
+    footnote --- banner
+
+    classDef hub fill:#81d4fa,stroke:#01579b,color:#01579b
+    classDef problem fill:#ffe0b2,stroke:#ef6c00,color:#e65100
+    classDef footnote fill:#f5f5f5,stroke:#9e9e9e,color:#212121
+    classDef banner fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20

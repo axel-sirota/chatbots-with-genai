@@ -1,0 +1,39 @@
+{
+  "title": "Fixing Tool Selection with Better Descriptions - MedAssist Module 4 Video 4",
+  "module": "4",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 4 - INTEGRATION",
+      "title": "Fixing Tool Selection with Better Descriptions",
+      "subhead": "Same tools, a sharper contract.",
+      "number": "04"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["Three tools that all ", "say search"],
+      "body": "Video 3 put every tool on the one agent, but three are search of some kind. The model picks by name and description, so a plain corpus question can wrongly hit the web: ungrounded, slower, no citation."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT",
+      "title": ["Name + description + schema ", "IS the interface"],
+      "subhead": "In a react agent, the tool's NAME, DESCRIPTION, and argument schema is the entire selection interface. The model never sees your code.",
+      "diagram": "selection-by-description.mmd"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE FIX",
+      "title": ["A positive trigger, ", "a negative boundary"],
+      "subhead": "A disambiguating description says when to use the tool AND names the sibling to use instead. Argument descriptions go on an explicit args_schema, because create_react_agent can drop docstring-only argument descriptions.",
+      "diagram": "descriptions-before-after.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PAYOFF AND THE BRIDGE",
+      "title": ["Same tools, ", "reliable selection"],
+      "body": "Same seven tools, same wiring, reliable selection - a previously misrouted question now routes right. Descriptions tell the model what each tool IS; next video merges the scattered instructions into ONE system prompt that sets the overall policy."
+    }
+  ]
+}

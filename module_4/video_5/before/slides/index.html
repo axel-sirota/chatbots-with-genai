@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One Coherent System Prompt - MedAssist Module 4 Video 5</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 4 - INTEGRATION</p>
+      <h1 class="dt-title">One Coherent System Prompt</h1>
+    </div>
+    <p class="dt-subhead">From scattered fragments to one brief the agent reads every turn.</p>
+    <div class="dt-bignum">05</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">The agent's brief <span class="accent">is just the persona</span></h1>
+    <p class="dt-body">The persona lives in the Module 1 conversation prompt, the tool-use guidance is smeared across tool docstrings, the refusal rules live in guardrail code. The agent's steering string is just the Module 1 persona, so scope, tool policy, and refusals are not in the brief it actually reads, and behavior drifts across questions.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT</p>
+    <h1 class="dt-title">Tool descriptions IS; <span class="accent">system prompt POLICY</span></h1>
+    <p class="dt-subhead">A system prompt is the agent's POLICY layer: tool descriptions say what each tool IS, the system prompt says the overall policy - who it is, what is in scope, when to prefer which tool and why, what to refuse.</p>
+    <div class="dt-figure"><img src="assets/scattered-to-one-prompt.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE ANATOMY</p>
+    <h1 class="dt-title">Four named sections, <span class="accent">one source of truth</span></h1>
+    <p class="dt-subhead">PERSONA, SCOPE, TOOL POLICY, REFUSALS - each a single source of truth you can read, version, and test.</p>
+    <div class="dt-figure"><img src="assets/system-prompt-sections.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PAYOFF AND THE BRIDGE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">One coherent brief - <span class="accent">consistent behavior</span></h1>
+    <p class="dt-body">One coherent brief means consistent persona and scope across varied questions. The prompt STATES the grounding/citation policy; the next video makes the CODE enforce it (retrieve-first, cite, web-fallback, refuse).</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

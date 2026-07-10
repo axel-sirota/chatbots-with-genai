@@ -1,0 +1,46 @@
+flowchart LR
+    subgraph before["Scattered: each caller wires it themselves"]
+        direction TB
+        a["script A"]:::caller
+        b["notebook B"]:::caller
+        c["test C"]:::caller
+        wa["assemble the thing<br/>(duplicated)"]:::dashed
+        wb["assemble the thing<br/>(duplicated)"]:::dashed
+        wc["assemble the thing<br/>(duplicated)"]:::dashed
+        svc1(["service"]):::cloud
+
+        a --> wa --> svc1
+        b --> wb --> svc1
+        c --> wc --> svc1
+
+        cap1["every caller re-wires it; change one knob and you edit three places"]:::captionred
+    end
+
+    subgraph after["One factory: callers just ask for it"]
+        direction TB
+        a2["script A"]:::caller
+        b2["notebook B"]:::caller
+        c2["test C"]:::caller
+        factory["build_thing()"]:::hub
+        svc2(["built object"]):::cloud
+
+        a2 --> factory
+        b2 --> factory
+        c2 --> factory
+        factory --> svc2
+
+        cap2["one factory = one place to wire; callers just ask for the built object"]:::captiongreen
+    end
+
+    before ~~~ after
+
+    footnote["this is a factory function / composition root:<br/>centralize construction in one spot"]:::footnote
+    after ~~~ footnote
+
+    classDef caller fill:#ede7f6,stroke:#5e35b1,color:#311b92
+    classDef dashed fill:#ffe0b2,stroke:#ef6c00,color:#e65100,stroke-dasharray: 5 5
+    classDef cloud fill:#e1f5fe,stroke:#0277bd,color:#01579b
+    classDef hub fill:#81d4fa,stroke:#01579b,color:#01579b
+    classDef captionred fill:#ffcdd2,stroke:#c62828,color:#b71c1c
+    classDef captiongreen fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef footnote fill:#f5f5f5,stroke:#9e9e9e,color:#212121

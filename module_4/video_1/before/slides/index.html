@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>From Parts to a System - MedAssist Module 4 Video 1</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 4 - INTEGRATION</p>
+      <h1 class="dt-title">From Parts to a System</h1>
+    </div>
+    <p class="dt-subhead">Over the last three modules we built a lot. Every piece works. There is still no single program you can point at and call MedAssist.</p>
+    <div class="dt-bignum">01</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHERE WE ARE ON THE JOURNEY</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Three modules of parts, <span class="accent">now one system</span></h1>
+    <p class="dt-body">Module 2: the agent, tools, guardrails, tracing, the LiteLLM swap, mem0. Module 3: a retrieval brain, local, remote, and private-file RAG, evaluated and tuned. Module 4: fold all of it into ONE coherent MedAssist agent.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">A pile of working parts <span class="accent">is not a working system</span></h1>
+    <p class="dt-body">A patient types a question. Where does it go? The honest answer: it depends which notebook you happen to run. Every part works in isolation, but there is no one front door. That is not a product. That is a folder of experiments.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Combining the parts creates <span class="accent">brand-new problems</span></h1>
+    <p class="dt-body">Put many tools on one agent and the model starts reaching for the wrong one. Stack three modules of instruction fragments and they contradict each other. None of these problems existed when each part ran alone.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">NAMING THE PROBLEM</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Integration is its own <span class="accent">engineering discipline</span></h1>
+    <p class="dt-body">Getting each part to work is component engineering. Getting the parts to cooperate reliably in one program is integration, with its own failure modes. Teams that bolt every tool onto one agent get the 'god agent' and it collapses in production.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE IDEA</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">The fix: <span class="accent">one agent, one front door</span></h1>
+    <p class="dt-body">We stop running notebooks and build ONE project with ONE agent entry point, build_medassist, where tools, memory, and guardrails are wired together. We build it in the very next video.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE FIRST DIAGRAM</p>
+    <h1 class="dt-title">Before and after: <span class="accent">parts to a system</span></h1>
+    <p class="dt-subhead">On the left, Module 3 as it really is: disconnected. On the right, the same parts, all wired into one entry point, build_medassist, with Gradio as the one way in and out.</p>
+    <div class="dt-figure"><img src="assets/scattered_parts_to_one_agent.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE SECOND DIAGRAM</p>
+    <h1 class="dt-title">Eight problems that only appear <span class="accent">when it all runs together</span></h1>
+    <p class="dt-subhead">Wiring the parts into one agent does not make the problems go away, it reveals them. Each one is a video in this module.</p>
+    <div class="dt-figure"><img src="assets/integration_problems_emerge.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">8</div>
+  </section>
+
+  <section class="dt-table">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <h1 class="dt-title">Choosing, <span class="accent">grounding, routing</span></h1>
+    <table>
+      <thead><tr><th>Problem</th><th>The Fix</th><th>Video</th></tr></thead>
+      <tbody><tr><td>Tool selection</td><td>Better descriptions the model reads</td><td>v3, v4</td></tr><tr><td>One system prompt</td><td>Merge scattered fragments</td><td>v5</td></tr><tr><td>Grounding + citation</td><td>Retrieve first, web fallback, cite, refuse</td><td>v6</td></tr><tr><td>Source routing</td><td>Local vs remote vs web</td><td>v7</td></tr></tbody>
+    </table>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">9</div>
+  </section>
+
+  <section class="dt-table">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <h1 class="dt-title">Memory, safety, <span class="accent">observability, cost</span></h1>
+    <table>
+      <thead><tr><th>Problem</th><th>The Fix</th><th>Video</th></tr></thead>
+      <tbody><tr><td>Memory vs PII</td><td>Hold the PII line at the memory layer</td><td>v8</td></tr><tr><td>Whole-flow guardrails</td><td>Wrap every path in and out</td><td>v9</td></tr><tr><td>One end-to-end trace</td><td>One request, one readable story</td><td>v10</td></tr><tr><td>Cost + latency budget</td><td>Measure and cap</td><td>v11</td></tr></tbody>
+    </table>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">10</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PAYOFF</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Where this lands: <span class="accent">the product we promised</span></h1>
+    <p class="dt-body">In the last video of the module we run the fully integrated MedAssist on the entire probe set, side by side with the Module 1 baseline, in the same Gradio window we have used the whole course.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">11</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">HONEST NOTE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">What integration <span class="accent">costs you</span></h1>
+    <p class="dt-body">Wiring parts together adds its own work: one more thing to test, more ways for a request to go sideways, and a real bill. That is exactly why this module ends with guardrails, one trace, and a cost/latency budget.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">12</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">NEXT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Next: <span class="accent">one project, one agent</span></h1>
+    <p class="dt-body">In the next video we make the first move real: build_medassist, the single place where tools, memory, and guardrails come together. Nothing new will behave yet, that is the point.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">13</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

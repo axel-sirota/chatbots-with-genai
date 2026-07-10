@@ -1,0 +1,97 @@
+{
+  "title": "From Parts to a System - MedAssist Module 4 Video 1",
+  "module": "4",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 4 - INTEGRATION",
+      "title": "From Parts to a System",
+      "subhead": "Over the last three modules we built a lot. Every piece works. There is still no single program you can point at and call MedAssist.",
+      "number": "01"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "WHERE WE ARE ON THE JOURNEY",
+      "title": ["Three modules of parts, ", "now one system"],
+      "body": "Module 2: the agent, tools, guardrails, tracing, the LiteLLM swap, mem0. Module 3: a retrieval brain, local, remote, and private-file RAG, evaluated and tuned. Module 4: fold all of it into ONE coherent MedAssist agent."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["A pile of working parts ", "is not a working system"],
+      "body": "A patient types a question. Where does it go? The honest answer: it depends which notebook you happen to run. Every part works in isolation, but there is no one front door. That is not a product. That is a folder of experiments."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["Combining the parts creates ", "brand-new problems"],
+      "body": "Put many tools on one agent and the model starts reaching for the wrong one. Stack three modules of instruction fragments and they contradict each other. None of these problems existed when each part ran alone."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "NAMING THE PROBLEM",
+      "title": ["Integration is its own ", "engineering discipline"],
+      "body": "Getting each part to work is component engineering. Getting the parts to cooperate reliably in one program is integration, with its own failure modes. Teams that bolt every tool onto one agent get the 'god agent' and it collapses in production."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE IDEA",
+      "title": ["The fix: ", "one agent, one front door"],
+      "body": "We stop running notebooks and build ONE project with ONE agent entry point, build_medassist, where tools, memory, and guardrails are wired together. We build it in the very next video."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE FIRST DIAGRAM",
+      "title": ["Before and after: ", "parts to a system"],
+      "subhead": "On the left, Module 3 as it really is: disconnected. On the right, the same parts, all wired into one entry point, build_medassist, with Gradio as the one way in and out.",
+      "diagram": "scattered_parts_to_one_agent.mmd"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE SECOND DIAGRAM",
+      "title": ["Eight problems that only appear ", "when it all runs together"],
+      "subhead": "Wiring the parts into one agent does not make the problems go away, it reveals them. Each one is a video in this module.",
+      "diagram": "integration_problems_emerge.mmd"
+    },
+    {
+      "layout": "table",
+      "title": ["Choosing, ", "grounding, routing"],
+      "headers": ["Problem", "The Fix", "Video"],
+      "rows": [
+        ["Tool selection", "Better descriptions the model reads", "v3, v4"],
+        ["One system prompt", "Merge scattered fragments", "v5"],
+        ["Grounding + citation", "Retrieve first, web fallback, cite, refuse", "v6"],
+        ["Source routing", "Local vs remote vs web", "v7"]
+      ]
+    },
+    {
+      "layout": "table",
+      "title": ["Memory, safety, ", "observability, cost"],
+      "headers": ["Problem", "The Fix", "Video"],
+      "rows": [
+        ["Memory vs PII", "Hold the PII line at the memory layer", "v8"],
+        ["Whole-flow guardrails", "Wrap every path in and out", "v9"],
+        ["One end-to-end trace", "One request, one readable story", "v10"],
+        ["Cost + latency budget", "Measure and cap", "v11"]
+      ]
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PAYOFF",
+      "title": ["Where this lands: ", "the product we promised"],
+      "body": "In the last video of the module we run the fully integrated MedAssist on the entire probe set, side by side with the Module 1 baseline, in the same Gradio window we have used the whole course."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "HONEST NOTE",
+      "title": ["What integration ", "costs you"],
+      "body": "Wiring parts together adds its own work: one more thing to test, more ways for a request to go sideways, and a real bill. That is exactly why this module ends with guardrails, one trace, and a cost/latency budget."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "NEXT",
+      "title": ["Next: ", "one project, one agent"],
+      "body": "In the next video we make the first move real: build_medassist, the single place where tools, memory, and guardrails come together. Nothing new will behave yet, that is the point."
+    }
+  ]
+}

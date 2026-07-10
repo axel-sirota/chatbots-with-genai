@@ -1,0 +1,30 @@
+flowchart LR
+    passages["passages:<br/>[{source, text, score}, ...]"]:::input
+
+    fmt["_format_passages()"]:::fn
+
+    passages --> fmt
+
+    text["answer TEXT<br/>each line prefixed [source]"]:::output
+    citations["CITATIONS list<br/>distinct sources,<br/>first-seen order, deduped"]:::output
+
+    fmt --> text
+    fmt --> citations
+
+    ga["GroundedAnswer<br/>(grounded_by, text, citations)"]:::pack
+
+    text --> ga
+    citations --> ga
+
+    webnote["web branch instead builds<br/>citations from result LINKS"]:::note
+    ga -.-> webnote
+
+    caption["citations are derived from the sources ACTUALLY USED,<br/>never invented"]:::caption
+    ga --> caption
+
+    classDef input fill:#ede7f6,stroke:#5e35b1,color:#311b92
+    classDef fn fill:#81d4fa,stroke:#01579b,color:#01579b
+    classDef output fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef pack fill:#ffe0b2,stroke:#ef6c00,color:#e65100
+    classDef note fill:#fff9c4,stroke:#f9a825,color:#f57f17
+    classDef caption fill:#f5f5f5,stroke:#9e9e9e,color:#212121

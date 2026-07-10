@@ -1,0 +1,58 @@
+{
+  "title": "Memory, RAG, and PII Working Together - MedAssist Module 4 Video 8",
+  "module": "4",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 4 - INTEGRATION",
+      "title": "Memory, RAG, and PII Working Together",
+      "subhead": "Retrieval is per-turn. Memory is forever.",
+      "number": "08"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["Remember everything useful ", "silently stores PII"],
+      "body": "Memory and retrieval were built and tested separately; together, remember everything useful silently stores a patient name or SSN that a private-file retrieval pulled back. Retrieval is per-turn; memory is forever, so a leak there is permanent."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT",
+      "title": ["Split what flows into memory ", "from what stays in retrieval"],
+      "subhead": "Preferences and context are safe to remember; private-file PII is used to answer this turn but must never be stored.",
+      "diagram": "memory_vs_retrieval_split.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE BUILD",
+      "title": ["One small gate: ", "memory/pii_filter.py"],
+      "body": "safe_to_remember() - deterministic and testable."
+    },
+    {
+      "layout": "opener",
+      "eyebrow": "CONCEPT 2",
+      "title": "One Gate in Front of the Memory Write",
+      "subhead": "A gate with a bypass is not a gate.",
+      "number": "08"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["mem0 stores ", "whatever it is handed"],
+      "body": "If any code path can call remember directly, the PII line has a hole. We need ONE chokepoint every write goes through."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT",
+      "title": ["safe_to_remember, then ", "safe_remember"],
+      "subhead": "safe_remember(user_id, text) calls mem0_store.remember only when the gate passes. Rule-based now; a model-based detector layers on top in production.",
+      "diagram": "safe_to_remember_decision.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE BRIDGE",
+      "title": ["Next: ", "whole-flow guardrails"],
+      "body": "The gate keeps unsafe data OUT of memory; next video makes guardrails refuse unsafe requests and replies across the whole flow."
+    }
+  ]
+}

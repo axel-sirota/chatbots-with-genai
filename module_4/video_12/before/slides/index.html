@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Finished MedAssist in Gradio, Scored - MedAssist Module 4 Video 12</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 4 - INTEGRATION</p>
+      <h1 class="dt-title">The Finished MedAssist, Scored</h1>
+    </div>
+    <p class="dt-subhead">We built a lot. Is it actually better than where we started?</p>
+    <div class="dt-bignum">12</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Wins, <span class="accent">never measured</span></h1>
+    <p class="dt-body">Each capability was verified ONE AT A TIME: tools reach, citations appear, refusals hold, traces read, budgets cap. Better was a feeling, not a number - we never ran the WHOLE finished agent over the WHOLE question set next to the baseline.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">CONCEPT A - FROM FEELS BETTER TO A PROBE SET</p>
+    <h1 class="dt-title">A probe set <span class="accent">is the spec for better</span></h1>
+    <p class="dt-subhead">One question per capability the module added: stable knowledge to retrieve and cite, current facts to web-search, a private file to read locally, a diagnosis to refuse - each tagged with whether the finished agent should improve.</p>
+    <div class="dt-figure"><img src="assets/probe-set-capabilities.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">BRIDGE INTO THE BUILD</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">eval/probes.py: <span class="accent">PROBES</span></h1>
+    <p class="dt-body">We write eval/probes.py PROBES with those four kinds and the agent_should_improve flag - the full probe set the scorecard and the Bedrock epilogue both run.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Pin the baseline, <span class="accent">run both, read the delta</span></h1>
+    <p class="dt-body">A single answer in isolation tells you little. You need the SAME probe through the bare Module 1 baseline and the finished agent, side by side, to SEE the improvement: grounded and cited vs ungrounded, current vs stale, private-file vs blind, reliable refusal vs flaky.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">CONCEPT B - SCORING SIDE BY SIDE</p>
+    <h1 class="dt-title">One probe set, <span class="accent">two systems, one delta</span></h1>
+    <p class="dt-subhead">Each probe becomes a row: baseline answer, finished answer, did the agent add value. The rows render in the same Gradio window we have used since Module 1.</p>
+    <div class="dt-figure"><img src="assets/scorecard-side-by-side.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">BRIDGE INTO THE BUILD</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">eval/scorecard.py + app.py: <span class="accent">the scorecard view</span></h1>
+    <p class="dt-body">We add score_probes/ScoreRow, app.py run_scorecard, and a scorecard Accordion. This is the demo from Video 1, now real and reproducible, and it becomes the parity check the Bedrock epilogue re-runs.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE BRIDGE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">The course loop closed, <span class="accent">what is next</span></h1>
+    <p class="dt-body">MedAssist is finished and scored: grounded, current, private-file aware, and reliably refusing, all visible next to the Module 1 baseline. Next is the Module 4 Bedrock epilogue, which re-runs this SAME probe set on the in-account build to prove parity.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">8</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>
