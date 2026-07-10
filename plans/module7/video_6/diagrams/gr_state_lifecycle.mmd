@@ -1,0 +1,14 @@
+flowchart LR
+    S1["STEP 1: session opens<br/>gr.State(new_session) creates a<br/>fresh empty SessionUploads (index=None)"]
+    S2["STEP 2: user uploads a file<br/>upload.change -> index_into_session(session, paths)<br/>builds a PER-SESSION FAISS index"]
+    S3["STEP 3: Gradio writes the updated<br/>session back into THIS session's gr.State"]
+    S4["STEP 4: user chats<br/>session_retrieve_local(session, query)<br/>reads ONLY this session's index"]
+    S5["STEP 5: session ends<br/>the gr.State and its index are dropped<br/>(nothing persisted, nothing shared)"]
+
+    S1 --> S2 --> S3 --> S4 --> S5
+
+    NOTE1["a NEW SessionUploads per browser session,<br/>never a module global"]
+    S1 -.-> NOTE1
+
+    NOTE4["the shared corpus index and the module<br/>upload global are NEVER touched"]
+    S4 -.-> NOTE4

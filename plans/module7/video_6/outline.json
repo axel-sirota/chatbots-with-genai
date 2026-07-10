@@ -1,0 +1,46 @@
+{
+  "title": "Handle Multiple Users and File Uploads",
+  "module": "7",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 7 - DEPLOY MEDASSIST",
+      "title": "Handle Multiple Users and File Uploads",
+      "subhead": "The Space is now public - many people at once, in one process",
+      "number": "06"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": "Two users, one shared global",
+      "body": "A stranger's uploaded note (potential PII) could leak into another user's retrieval. Two browser tabs open the same Space: tab A uploads a private note, then tab B - a different user - can see tab A's content through the shared upload global."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "MODULE 7 - THE FIRST DIAGRAM",
+      "title": ["A module global is shared; ", "gr.State is private"],
+      "subhead": "Anything per-user must live in gr.State",
+      "diagram": "global_vs_session_state.mmd"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "MODULE 7 - THE SECOND DIAGRAM",
+      "title": ["The session store: ", "a private per-session index"],
+      "subhead": "SessionUploads lives in gr.State; uploads never enter the shared corpus index",
+      "diagram": "gr_state_lifecycle.mmd"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "MODULE 7 - THE THIRD DIAGRAM",
+      "title": ["Real concurrency ", "for a public Space"],
+      "subhead": "The queue default is 1 - raise it because MedAssist is I/O-bound",
+      "diagram": "concurrency_queue.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "NEXT",
+      "title": "Rewrite build_demo - the brain stays untouched",
+      "body": "We rewrite build_demo to use gr.State plus the new deploy.session module and explicit queue concurrency, leaving respond (the brain) untouched. Next video: when the managed Gradio runtime is too limiting, we wrap this same app in a Dockerfile - the escape hatch for full control."
+    }
+  ]
+}

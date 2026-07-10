@@ -1,0 +1,34 @@
+flowchart TB
+    subgraph LEFT["Today: a module global is SHARED"]
+        direction TB
+        PROC1["Gradio process (one Space, many users)"]
+        GLOBAL["local_upload._upload_index<br/>(module global)"]
+        USERA1["User A (browser tab 1)"]
+        USERB1["User B (browser tab 2)"]
+        PROC1 --> GLOBAL
+        USERA1 --> GLOBAL
+        USERB1 --> GLOBAL
+        GLOBAL -.->|"B can retrieve A's<br/>private file (PII LEAK)"| USERB1
+        LEFTCAP["one global, shared across every visitor:<br/>a stranger's upload becomes everyone's RAG"]
+        GLOBAL -.-> LEFTCAP
+    end
+
+    subgraph RIGHT["Fixed: gr.State is per-session"]
+        direction TB
+        PROC2["Gradio process (one Space, many users)"]
+        USERA2["User A (browser tab 1)"]
+        USERB2["User B (browser tab 2)"]
+        STATEA["gr.State -> SessionUploads<br/>(this session only)"]
+        STATEB["gr.State -> SessionUploads<br/>(this session only)"]
+        PUBLIC["public corpus index<br/>(get_index) - untouched"]
+        USERA2 --> STATEA
+        USERB2 --> STATEB
+        PROC2 -.-> PUBLIC
+        RIGHTCAP["each session has its own private upload index;<br/>nothing leaks across users"]
+        STATEA -.-> RIGHTCAP
+        STATEB -.-> RIGHTCAP
+    end
+
+    FOOTNOTE["the chat answer (respond) is the SAME two-agent brain in both panels;<br/>only WHERE uploads live changed"]
+    LEFT ~~~ RIGHT
+    RIGHT -.-> FOOTNOTE
