@@ -1,0 +1,40 @@
+flowchart LR
+    subgraph PROBES["probe cards"]
+        direction TB
+        d1["deep: latest evidence for<br/>resistant hypertension"]:::deep
+        d2["deep: compare ACE inhibitors<br/>vs ARBs"]:::deep
+        d3["deep: current CDC flu recs"]:::deep
+        s1["simple: normal resting<br/>heart rate"]:::simple
+        s2["simple: what does<br/>insulin do"]:::simple
+    end
+
+    top["Module 4 single agent (baseline)<br/>run_medassist(q) - one agent does<br/>retrieval + web inline"]:::single
+    bottom["Module 6 two agents<br/>agents.medassist.answer(q) -<br/>should_delegate(q)? deep -> delegate_to_researcher<br/>(fresh researcher: web + remote RAG, cited brief),<br/>simple -> answer direct"]:::two
+
+    PROBES -->|"single-agent lane"| top
+    PROBES -->|"two-agent lane"| bottom
+
+    table["TwoAgentRow:<br/>kind | question | delegated? | decision ok? |<br/>single answer | two-agent answer"]:::table
+
+    top --> table
+    bottom --> table
+
+    capdeep["deep -> delegated = yes, decision ok;<br/>two-agent answer is stronger (cited brief folded in)"]:::capdeep
+    capsimple["simple -> delegated = no, decision ok;<br/>same fast direct answer, no researcher spun up"]:::capsimple
+
+    table --- capdeep
+    table --- capsimple
+
+    footnote["the score is the visible delta plus a decision-correctness flag, side by side -<br/>not a numeric metric (that was Module 3 / DeepEval)"]:::footnote
+
+    capdeep --- footnote
+    capsimple --- footnote
+
+    classDef deep fill:#ffe0b2,stroke:#ef6c00,color:#e65100
+    classDef simple fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef single fill:#eceff1,stroke:#546e7a,color:#263238
+    classDef two fill:#81d4fa,stroke:#01579b,color:#01579b
+    classDef table fill:#fff9c4,stroke:#f9a825,color:#f57f17
+    classDef capdeep fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef capsimple fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef footnote fill:#f5f5f5,stroke:#9e9e9e,color:#212121
