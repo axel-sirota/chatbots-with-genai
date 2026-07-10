@@ -1,0 +1,25 @@
+flowchart LR
+    subgraph REPO["Hugging Face Space = a git repo the build reads"]
+        direction TB
+        APPPY["app.py<br/>the entry point: exposes a Gradio demo object<br/>(built, NOT launched on import)"]
+        REQ["requirements.txt<br/>every runtime dep pinned to an EXACT version (==)<br/>so the build is reproducible"]
+        README["README.md (faded)<br/>SDK frontmatter - added in video 3"]
+    end
+
+    REPO -->|"Space build (fresh, empty machine)"| RUNTIME
+
+    subgraph RUNTIME["Space build runtime"]
+        direction TB
+        STEP1["pip install -r requirements.txt"]
+        STEP2["import app.py -> discover demo"]
+        STEP3["serve demo"]
+        STEP1 --> STEP2 --> STEP3
+    end
+
+    WARN1["if importing it launches a server<br/>or hits the network, the build breaks"]
+    WARN2["if a version floats,<br/>today's build differs from tomorrow's"]
+    WARN1 -.-> APPPY
+    WARN2 -.-> REQ
+
+    NOTE["video 2 builds the two green files locally;<br/>video 3 adds the README and pushes"]
+    REPO -.-> NOTE
