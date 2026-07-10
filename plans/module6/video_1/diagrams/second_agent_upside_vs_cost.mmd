@@ -1,0 +1,33 @@
+flowchart TB
+    rule["split only when one agent visibly struggles"]:::rule
+
+    subgraph BUYS["What the second agent BUYS you"]
+        direction TB
+        b1["Context isolation:<br/>the researcher's many searches run in a<br/>CLEAN, separate context window,<br/>so the chat does not bloat"]:::buy
+        b2["Separation of concerns:<br/>a specialist tuned for deep digging,<br/>the chatbot stays light and conversational"]:::buy
+        b3["Stateless per call:<br/>fresh context every research run,<br/>no leftover clutter"]:::buy
+    end
+
+    subgraph COSTS["What the second agent COSTS you"]
+        direction TB
+        c1["A handoff / contract to design so they<br/>do not misunderstand each other (v3, v7)"]:::cost
+        c2["A policy for WHEN to delegate,<br/>or simple chats get slow (v6)"]:::cost
+        c3["Timeout + budget + fallback so a slow<br/>or failing researcher cannot hang the chat (v8)"]:::cost
+        c4["More tokens and latency from coordination,<br/>and one trace that must span both agents (v9, v10)"]:::cost
+    end
+
+    rule --> BUYS
+    rule --> COSTS
+
+    footnote["two agents is more power AND more moving parts;<br/>reach for the second one ONLY when the<br/>single agent cannot keep up"]:::footnote
+    banner["v10: the two-agent MedAssist scored in Gradio<br/>against the Module 4 single-agent baseline"]:::banner
+
+    BUYS --- footnote
+    COSTS --- footnote
+    footnote --- banner
+
+    classDef rule fill:#ffe0b2,stroke:#ef6c00,color:#e65100
+    classDef buy fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef cost fill:#ffcdd2,stroke:#c62828,color:#b71c1c
+    classDef footnote fill:#fff9c4,stroke:#f9a825,color:#f57f17
+    classDef banner fill:#eceff1,stroke:#546e7a,color:#263238
