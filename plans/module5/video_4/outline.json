@@ -1,0 +1,44 @@
+{
+  "title": "Fine-Tune the Summarizer with LoRA - MedAssist Module 5 Video 4",
+  "module": "5",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 5 - FINE-TUNED SPECIALISTS",
+      "title": "Fine-Tune the Summarizer with LoRA",
+      "subhead": "We have the data; now we teach a small model to do one thing well.",
+      "number": "04"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["Full fine-tuning ", "is overkill"],
+      "body": "Video 2 showed the generalist is slow and inconsistent summarizing passages. Full fine-tuning of the whole model is expensive and needs big hardware; retraining all the weights for one narrow task is overkill. We want the quality of a specialist without the cost."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT - LORA",
+      "title": ["Freeze the base, ", "train a tiny add-on"],
+      "subhead": "Freeze the pretrained base weights W and learn a tiny low-rank update B*A alongside them; for FLAN-T5 we attach it to the attention q and v projections. Only the small adapter trains, which print_trainable_parameters() confirms.",
+      "diagram": "lora-seq2seq-attach.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE TRAINING LOOP",
+      "title": ["Seq2SeqTrainer ", "over the tokenized dataset"],
+      "body": "Feed video 3's tokenized dataset to a Seq2SeqTrainer with Seq2SeqTrainingArguments and a DataCollatorForSeq2Seq(label_pad_token_id=-100) so padded labels are ignored by the loss; trainer.train(). In the lesson we smoke-train FLAN-T5-small for a few steps on CPU; production runs a full pass on a GPU."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE ARTIFACT",
+      "title": ["Save only ", "the adapter"],
+      "body": "model.save_pretrained(out_dir) writes ONLY the adapter (adapter_config.json + adapter_model.safetensors, a few MB), and it reloads onto a fresh base via PeftModel.from_pretrained. This is what makes LoRA cheap to train, store, and ship."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE BRIDGE",
+      "title": ["medassist/specialists/train_summarizer.py: ", "train_summarizer"],
+      "body": "We add train_summarizer(data, out_dir), a sibling of video 3's data_summ.py. Next video reloads this exact adapter and reads the summaries on held-out passages."
+    }
+  ]
+}

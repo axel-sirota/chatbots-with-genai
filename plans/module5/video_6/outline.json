@@ -1,0 +1,38 @@
+{
+  "title": "Prepare the Classification Data - MedAssist Module 5 Video 6",
+  "module": "5",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 5 - FINE-TUNED SPECIALISTS",
+      "title": "Prepare the Classification Data",
+      "subhead": "The second specialist needs a different data shape.",
+      "number": "06"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["An encoder classifier ", "needs a different shape"],
+      "body": "We just built the summarizer end to end. Now we want a classifier to tag each question with where its answer should come from. But an encoder classifier cannot learn from raw text plus a string label. It needs tokenized text plus an INTEGER label and a fixed label mapping."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT AND THE DATA",
+      "title": ["Text tokenized, ", "label encoded"],
+      "subhead": "Text = a medical question; label = one of three routing classes, encoded to an integer 0/1/2 by a fixed label2id. Contrasted with the summarizer's two text lanes: the classifier has one text lane plus one label-encoding lane.",
+      "diagram": "clf-data-pipeline.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE SHAPE GOTCHA",
+      "title": ["Not seq2seq: ", "no target, one integer"],
+      "body": "There is no target sequence and no text_target= here. You tokenize only the text into input_ids + attention_mask, and the label stays a single integer the head will predict. The id2label / label2id mapping is a CONTRACT defined once and reused by both training and inference."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE BRIDGE",
+      "title": ["medassist/specialists/data_clf.py: ", "load_clf_data"],
+      "body": "We add load_clf_data(...), a sibling of video 3's data_summ.py, with LABELS = the three Module 4 routing sources. Next video feeds this exact dataset and label set to a DistilBERT encoder plus a classification head with LoRA (SEQ_CLS), the other main fine-tuning shape."
+    }
+  ]
+}

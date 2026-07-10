@@ -1,0 +1,44 @@
+{
+  "title": "Did It Help? Measure Specialist vs Generalist - MedAssist Module 5 Video 11",
+  "module": "5",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 5 - FINE-TUNED SPECIALISTS",
+      "title": "Did It Help? Measure Specialist vs Generalist",
+      "subhead": "Settle the fine-tune decision with numbers, not intuition.",
+      "number": "11"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["We never ", "measured"],
+      "body": "We built two specialists, wired them in, and gave the agent a delegation policy, all on the ASSUMPTION they beat the generalist. The manual Gradio checks felt right, but \"feels right\" is not a decision."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT",
+      "title": ["One ruler, ", "two lanes"],
+      "subhead": "We already have the ruler: the Module 3 DeepEval harness run_eval. Feed it the specialist-backed answers, then the generalist-backed answers, with the SAME judge, and compare the means.",
+      "diagram": "compare-harness.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE TWO DIMENSIONS",
+      "title": ["Quality AND ", "cost"],
+      "body": "A specialist that is cheaper but worse is not a win; one that is better but pricier may not be either. The verdict reads both: quality_winner() and cost_winner()."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE FAIRNESS RULE",
+      "title": ["SAME judge, ", "SAME test set"],
+      "body": "An LLM judge agrees with humans about as often as two humans agree with each other, but only if you do not bias it. On camera the judge is a real OpenAI model; in CI it is a deterministic stub so the test makes no live call."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE BRIDGE",
+      "title": ["medassist/specialists/compare_eval.py: ", "compare_specialists"],
+      "body": "Reuses rag.eval.run_eval by exact name, plus a tiny fixture case set. The verdict closes Module 5: the specialists earned their place. The epilogue re-serves the same two specialists inside AWS."
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Delegate to the Specialists from the Agent - MedAssist Module 5 Video 9</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 5 - FINE-TUNED SPECIALISTS</p>
+      <h1 class="dt-title">Delegate to the Specialists from the Agent</h1>
+    </div>
+    <p class="dt-subhead">We trained two good specialists. Ask the bot a question and nothing changed. Why?</p>
+    <div class="dt-bignum">09</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHERE WE ARE ON THE JOURNEY</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">One agent, <span class="accent">an empty slot</span></h1>
+    <p class="dt-body">Module 4 gave us ONE integrated agent with an empty specialists= slot. Videos 2 through 8 built the two specialists in isolation. Video 9 finally connects them.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">A model nothing calls <span class="accent">is useless</span></h1>
+    <p class="dt-body">Our summarizer and classifier only run standalone in notebooks. The product has no way to reach them. A trained model with no inbound arrow is not part of the product.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, NAMED</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Wrap it as a TOOL, <span class="accent">fill the slot</span></h1>
+    <p class="dt-body">To make a model reachable, wrap it as a tool the agent can select by NAME and DESCRIPTION, and fill the slot the integration left open. trained model + @tool(name, description) + filled slot = a specialist the agent can delegate to.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT, PRIMARY DEVICE</p>
+    <h1 class="dt-title">Trapped vs <span class="accent">reachable</span></h1>
+    <p class="dt-subhead">Today: an empty specialists=[] slot, two disconnected specialists. After v9: each wrapped as a @tool, the slot filled, the agent delegates.</p>
+    <div class="dt-figure"><img src="assets/specialist_trapped_vs_reachable.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONTRACT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Name and description <span class="accent">are what the model reads</span></h1>
+    <p class="dt-body">The model chooses a tool by reading its name and description. So we give each specialist a sharp description: classify "use FIRST to route", summarize "use AFTER retrieving".</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT, SECOND DEVICE</p>
+    <h1 class="dt-title">How the agent <span class="accent">delegates in one turn</span></h1>
+    <p class="dt-subhead">question -&gt; classify (tag + route) -&gt; retrieve -&gt; summarize (condense) -&gt; answer. Each narrow job goes to the small specialist, not the generalist.</p>
+    <div class="dt-figure"><img src="assets/delegate_flow_classify_then_summarize.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">DOUBLE DUTY</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Classify routes <span class="accent">AND flags</span></h1>
+    <p class="dt-body">The classify tool does double duty: it ROUTES (local / remote / web) and it FLAGS a sensitive or current topic so the answer can carry an extra-care note.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">8</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">MEDICAL SAFETY</p>
+    <h1 class="dt-title">The care flag, <span class="accent">explained</span></h1>
+    <p class="dt-subhead">label in sensitive_labels = web? YES adds an extra-care note; NO adds nothing. 2026 guidance: current/recall topics warrant extra care, informational not diagnostic.</p>
+    <div class="dt-figure"><img src="assets/classify_tool_care_flag.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">9</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHAT WE ARE ABOUT TO BUILD</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">specialist_tools(...) <span class="accent">fills the slot</span></h1>
+    <p class="dt-body">specialist_tools(summarizer_dir, classifier_dir) returns the two @tools, and build_medassist(specialists=specialist_tools(...)) fills the slot. The inherited tools stay present alongside the specialists.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">10</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">HONEST NOTE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Reachable is not yet <span class="accent">well-governed</span></h1>
+    <p class="dt-body">We are only WIRING here. The agent can now over-call a specialist (classify a greeting, summarize a short snippet); that is real, and Video 10 fixes it with a delegation policy. We prove the win with numbers in Video 11.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">11</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHERE WE GO NEXT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Video 10: <span class="accent">the delegation policy</span></h1>
+    <p class="dt-body">Video 10 adds a delegation policy that decides classify / summarize / inline per turn, integrating with the inherited source router, so neither specialist is over-called.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">12</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>When to Delegate and to Which Specialist - MedAssist Module 5 Video 10</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 5 - FINE-TUNED SPECIALISTS</p>
+      <h1 class="dt-title">When to Delegate and to Which Specialist</h1>
+    </div>
+    <p class="dt-subhead">Last video we wired both specialists into the agent. So are we done?</p>
+    <div class="dt-bignum">10</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHERE WE ARE ON THE JOURNEY</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">CAN call is not <span class="accent">SHOULD call</span></h1>
+    <p class="dt-body">v9 filled the optional specialists= slot; the agent CAN call classify and summarize. But CAN is not SHOULD.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">The agent <span class="accent">over-reaches</span></h1>
+    <p class="dt-body">With the tools right there, the agent over-calls: it classifies a greeting and summarizes a one-line note. Every turn fires every specialist.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, NAMED</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Available is not <span class="accent">the same as needed</span></h1>
+    <p class="dt-body">Over-calling tools burns tokens and adds latency for jobs that did not need them. Having a specialist is not knowing when to call it.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT, PRIMARY DEVICE</p>
+    <h1 class="dt-title">No policy vs <span class="accent">with policy</span></h1>
+    <p class="dt-subhead">No policy: six specialist calls for three turns, a greeting included. With a delegation_policy gate: three calls, no waste.</p>
+    <div class="dt-figure"><img src="assets/over_calling_pain.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE FIX, IN ONE IDEA</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">A small deterministic <span class="accent">gate</span></h1>
+    <p class="dt-body">In front of the expensive tool calls: classify-first to route, summarize-only-when-the-context-is-long, trivial turns inline.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT, SECOND DEVICE</p>
+    <h1 class="dt-title">The delegation <span class="accent">decision tree</span></h1>
+    <p class="dt-subhead">Trivial? -&gt; inline. Else classify + route. Long context? -&gt; summarize. Everything merges into one DelegationPlan.</p>
+    <div class="dt-figure"><img src="assets/delegation_decision_flow.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHY DETERMINISTIC, NOT A MODEL GUESS</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Cheap and <span class="accent">predictable</span></h1>
+    <p class="dt-body">A cheap, predictable gate is more reliable and cheaper than asking the model to decide every turn; the policy is the same every time.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">8</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">INTEGRATION</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Calls route_source <span class="accent">by exact name</span></h1>
+    <p class="dt-body">The policy does not re-route by itself; it calls the Module 4 route_source by exact name, so the fine-tuned classifier assists routing and, with no classifier, the heuristic still stands.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">9</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE APP VIEW, THIRD DEVICE</p>
+    <h1 class="dt-title">The policy meets <span class="accent">the router</span></h1>
+    <p class="dt-subhead">delegation_policy calls route_source by exact name, feeding the v9 classify / summarize tools. The policy decides; the agent still executes.</p>
+    <div class="dt-figure"><img src="assets/policy_meets_router.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">10</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">NO OVER-CALL RULE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Never wasted, <span class="accent">always honest</span></h1>
+    <p class="dt-body">The policy NEVER summarizes a short context and NEVER calls a specialist on a trivial turn; that is what keeps the v11 comparison honest.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">11</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHERE WE GO NEXT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Video 11: <span class="accent">did it help?</span></h1>
+    <p class="dt-body">Video 11 MEASURES it: a DeepEval comparison of specialist-backed answers (gated by this policy) against the generalist, on quality and cost.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">12</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

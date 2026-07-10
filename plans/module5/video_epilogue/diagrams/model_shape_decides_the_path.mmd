@@ -1,0 +1,35 @@
+flowchart TB
+    subgraph TOP["the summarizer: generative seq2seq (Flan)"]
+        direction LR
+        flan["FLAN-T5<br/>encoder-decoder<br/>generative seq2seq family"]:::flanModel
+        merge["merge the LoRA adapter into the base<br/>PeftModel.from_pretrained(...).merge_and_unload()<br/>then save_pretrained (Safetensors)"]:::step
+        upload["upload to S3"]:::step
+        importJob["bedrock create_model_import_job<br/>supports Llama, Mistral, Flan, Granite"]:::step
+        arn["imported model ARN"]:::result
+        invoke["bedrock-runtime invoke_model<br/>on-demand"]:::final
+
+        flan --> merge --> upload --> importJob --> arn --> invoke
+    end
+
+    subgraph BOTTOM["the classifier: discriminative encoder + head"]
+        direction LR
+        distil["DistilBERT<br/>bare encoder + classification HEAD<br/>discriminative model"]:::distilModel
+        notImport["X Custom Model Import<br/>not a supported architecture"]:::blocked
+        deploy["deploy a SageMaker real-time endpoint<br/>sagemaker.serve.ModelBuilder<br/>.build() then .deploy()"]:::step
+        endpoint["SageMaker endpoint"]:::result
+        invokeEp["sagemaker-runtime invoke_endpoint"]:::final
+
+        distil --> notImport --> deploy --> endpoint --> invokeEp
+    end
+
+    rule["Custom Model Import takes generative decoder / seq2seq families;<br/>a bare encoder classifier does not fit that surface,<br/>so it is a managed endpoint"]:::caption
+
+    TOP --- rule --- BOTTOM
+
+    classDef flanModel fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef distilModel fill:#ce93d8,stroke:#6a1b9a,color:#4a148c
+    classDef step fill:#81d4fa,stroke:#01579b,color:#01579b
+    classDef result fill:#ffe0b2,stroke:#ef6c00,color:#e65100
+    classDef final fill:#a5d6a7,stroke:#1b5e20,color:#1b5e20
+    classDef blocked fill:#ffcdd2,stroke:#c62828,color:#b71c1c
+    classDef caption fill:#fff9c4,stroke:#f9a825,color:#f57f17

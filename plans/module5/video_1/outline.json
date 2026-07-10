@@ -1,0 +1,81 @@
+{
+  "title": "Fine-Tuning and PEFT - MedAssist Module 5 Video 1",
+  "module": "5",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 5 - FINE-TUNED SPECIALISTS",
+      "title": "Fine-Tuning and PEFT",
+      "subhead": "Is a giant general model really the right tool for a small, repeated job?",
+      "number": "01"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "WHERE WE ARE",
+      "title": ["Four modules of capability, ", "one empty slot"],
+      "body": "Modules 2-3 built the agent, tools, memory, guardrails, tracing, and a retrieval brain. Module 4 folded all of it into ONE agent, build_medassist, with one front door, and left a specialists slot open on purpose. Module 5 fills that slot with two small fine-tuned specialists, and teaches the agent to delegate to them."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE SETUP, FELT",
+      "title": ["The narrow job ", "that looks free"],
+      "body": "The agent already summarizes a retrieved passage and classifies a question with the general model. It works, on one example. The problem is invisible on one call: a giant general model is billed per token and slow per call, and these narrow jobs run constantly. Do a narrow job a thousand times with a giant model and the bill and the latency are very real."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE IDEA",
+      "title": ["Fine-tuning: ", "teach a small model one job"],
+      "body": "Instead of renting a giant generalist for a narrow job, take a small base model and TEACH it that one job on examples, so it does the job well by itself. A small fine-tuned model that only summarizes, or only classifies, is faster, cheaper, and more consistent on that one job than prompting a giant generalist every time."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE CATCH, AND THE FIX",
+      "title": ["Full fine-tuning is expensive; ", "PEFT and LoRA make it cheap"],
+      "body": "Classic fine-tuning updates ALL of a model's weights - heavy. PEFT freezes the original weights entirely and injects a tiny pair of low-rank matrices into the attention layers, training ONLY those - roughly 100 to 1000x fewer trainable parameters, fitting on modest hardware."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "SAME JOB, TWO TOOLS",
+      "title": ["Prompt the generalist ", "vs fine-tune a specialist"],
+      "subhead": "One big general model does both narrow jobs, billed per token, with tall cost and latency bars. A small fine-tuned specialist per job - frozen base plus tiny LoRA adapter - runs short cost and latency bars.",
+      "diagram": "prompting_vs_finetuned_specialist.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "TWO SHAPES",
+      "title": ["Fine-tuning is not one thing: ", "two shapes"],
+      "body": "A sequence-to-sequence model reads text and writes text - perfect for summarizing a passage into a shorter one (FLAN-T5). An encoder with a classification head reads text and picks one label from a fixed set - perfect for tagging a question (DistilBERT). Same LoRA idea, two different model shapes."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE MECHANISM AND THE TWO SHAPES",
+      "title": ["What LoRA does, ", "and the two shapes we build"],
+      "subhead": "Freeze the base weights; inject a small pair of low-rank matrices into the attention projections and train only those. Then the two shapes: seq2seq summarizer (FLAN-T5, SEQ_2_SEQ_LM) and encoder classifier (DistilBERT, SEQ_CLS, head learned too).",
+      "diagram": "lora_two_shapes.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "WHERE THEY LAND",
+      "title": ["They fill the slot ", "Module 4 left open"],
+      "body": "Remember the empty specialists slot on build_medassist from Module 4? That is exactly where these go. Once trained and checked, the summarizer and the classifier become two tools, summarize and classify, that the integrated agent can delegate to. The agent does not change shape, it just gains two sharp new tools."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PLAN",
+      "title": ["Prepare, train, ", "check, delegate, measure"],
+      "body": "v2 measures the generalist baseline. v3-5 prepare, train, and check the summarizer. v6-8 prepare, train, and check the classifier. v9-10 wire both into the agent and add a delegation policy. v11 measures, with DeepEval, whether the specialists actually beat the generalist on quality and cost."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "AN HONEST CAVEAT",
+      "title": ["Fine-tune deliberately, ", "not by default"],
+      "body": "Fine-tuning costs you: task data, a training run, an artifact to store and version, and a model to serve. For most problems, prompting a good general model is simpler and good enough. Reach for a fine-tuned specialist when a narrow task is high volume, when prompting is too costly or inconsistent at that scale, and when you can get the data."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "NEXT UP",
+      "title": ["Measure the generalist ", "first"],
+      "body": "Before we fine-tune anything, we have to earn the decision with a number. Next we make the integrated agent do the summarize and classify jobs with the general model and RECORD what it costs in latency and dollars. That recorded baseline is what every fine-tuned specialist in this module gets measured against."
+    }
+  ]
+}

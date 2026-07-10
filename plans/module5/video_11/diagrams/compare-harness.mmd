@@ -1,0 +1,43 @@
+flowchart LR
+    cases["comparison cases (SPECIALIST_CASES)<br/>question, retrieval_context, expected_output (gold),<br/>specialist_output, generalist_output,<br/>specialist_cost_usd, generalist_cost_usd"]:::cases
+
+    specOut["actual_output = specialist_output"]:::specLane
+    specBuild["_to_eval_cases(..., 'specialist')<br/>produces rag.eval.EvalCase rows"]:::specLane
+
+    genOut["actual_output = generalist_output"]:::genLane
+    genBuild["_to_eval_cases(..., 'generalist')<br/>produces EvalCase rows"]:::genLane
+
+    judge["judge (shared)<br/>real OpenAI model on camera /<br/>deterministic stub in CI (no live call)"]:::judge
+
+    runEval["run_eval(cases, judge)<br/>shared harness"]:::harness
+
+    metrics["Faithfulness, Answer Relevancy,<br/>Contextual Precision, Contextual Recall<br/>(the ruler)"]:::metrics
+
+    report["CompareReport<br/>specialist_metrics (per-metric means)<br/>generalist_metrics (per-metric means)<br/>specialist_cost_usd, generalist_cost_usd"]:::report
+
+    qWinner["quality_winner()<br/>higher mean across metrics"]:::verdict
+    cWinner["cost_winner()<br/>lower total cost"]:::verdict
+
+    verdict["fixture result:<br/>specialist wins on BOTH"]:::final
+
+    cases --> specOut --> specBuild --> runEval
+    cases --> genOut --> genBuild --> runEval
+    judge -.->|SAME judge, SAME test set = fair comparison| runEval
+    runEval --- metrics
+    runEval --> report
+    report --> qWinner --> verdict
+    report --> cWinner --> verdict
+
+    caption["same ruler, two systems, read off the winner;<br/>the fine-tune decision is settled with numbers, not intuition"]:::caption
+    verdict --- caption
+
+    classDef cases fill:#e1f5fe,stroke:#0277bd,color:#01579b
+    classDef specLane fill:#81d4fa,stroke:#01579b,color:#01579b
+    classDef genLane fill:#ce93d8,stroke:#6a1b9a,color:#4a148c
+    classDef judge fill:#fff9c4,stroke:#f9a825,color:#f57f17
+    classDef harness fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef metrics fill:#eceff1,stroke:#546e7a,color:#263238
+    classDef report fill:#ffe0b2,stroke:#ef6c00,color:#e65100
+    classDef verdict fill:#a5d6a7,stroke:#1b5e20,color:#1b5e20
+    classDef final fill:#ffcc80,stroke:#e65100,color:#e65100
+    classDef caption fill:#f5f5f5,stroke:#9e9e9e,color:#212121

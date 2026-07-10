@@ -1,0 +1,82 @@
+{
+  "title": "When to Delegate and to Which Specialist - MedAssist Module 5 Video 10",
+  "module": "5",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 5 - FINE-TUNED SPECIALISTS",
+      "title": "When to Delegate and to Which Specialist",
+      "subhead": "Last video we wired both specialists into the agent. So are we done?",
+      "number": "10"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "WHERE WE ARE ON THE JOURNEY",
+      "title": ["CAN call is not ", "SHOULD call"],
+      "body": "v9 filled the optional specialists= slot; the agent CAN call classify and summarize. But CAN is not SHOULD."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["The agent ", "over-reaches"],
+      "body": "With the tools right there, the agent over-calls: it classifies a greeting and summarizes a one-line note. Every turn fires every specialist."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, NAMED",
+      "title": ["Available is not ", "the same as needed"],
+      "body": "Over-calling tools burns tokens and adds latency for jobs that did not need them. Having a specialist is not knowing when to call it."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT, PRIMARY DEVICE",
+      "title": ["No policy vs ", "with policy"],
+      "subhead": "No policy: six specialist calls for three turns, a greeting included. With a delegation_policy gate: three calls, no waste.",
+      "diagram": "over_calling_pain.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE FIX, IN ONE IDEA",
+      "title": ["A small deterministic ", "gate"],
+      "body": "In front of the expensive tool calls: classify-first to route, summarize-only-when-the-context-is-long, trivial turns inline."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT, SECOND DEVICE",
+      "title": ["The delegation ", "decision tree"],
+      "subhead": "Trivial? -> inline. Else classify + route. Long context? -> summarize. Everything merges into one DelegationPlan.",
+      "diagram": "delegation_decision_flow.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "WHY DETERMINISTIC, NOT A MODEL GUESS",
+      "title": ["Cheap and ", "predictable"],
+      "body": "A cheap, predictable gate is more reliable and cheaper than asking the model to decide every turn; the policy is the same every time."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "INTEGRATION",
+      "title": ["Calls route_source ", "by exact name"],
+      "body": "The policy does not re-route by itself; it calls the Module 4 route_source by exact name, so the fine-tuned classifier assists routing and, with no classifier, the heuristic still stands."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE APP VIEW, THIRD DEVICE",
+      "title": ["The policy meets ", "the router"],
+      "subhead": "delegation_policy calls route_source by exact name, feeding the v9 classify / summarize tools. The policy decides; the agent still executes.",
+      "diagram": "policy_meets_router.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "NO OVER-CALL RULE",
+      "title": ["Never wasted, ", "always honest"],
+      "body": "The policy NEVER summarizes a short context and NEVER calls a specialist on a trivial turn; that is what keeps the v11 comparison honest."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "WHERE WE GO NEXT",
+      "title": ["Video 11: ", "did it help?"],
+      "body": "Video 11 MEASURES it: a DeepEval comparison of specialist-backed answers (gated by this policy) against the generalist, on quality and cost."
+    }
+  ]
+}

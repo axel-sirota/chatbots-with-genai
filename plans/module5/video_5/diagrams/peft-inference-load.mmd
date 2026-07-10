@@ -1,0 +1,47 @@
+flowchart TB
+    subgraph training["TRAINING - video 4 (faded reference)"]
+        direction LR
+        frozenbase["base FLAN-T5<br/>frozen"]:::faded
+        loratrained["small LoRA adapters<br/>trained"]:::faded
+        savestep["model.save_pretrained(out_dir)"]:::faded
+        artifact["adapter artifact:<br/>adapter_config.json<br/>adapter_model.safetensors<br/>only the adapter is saved, NOT a full model"]:::artifact
+
+        frozenbase --> loratrained --> savestep --> artifact
+    end
+
+    subgraph inference["INFERENCE - this video"]
+        direction TB
+
+        subgraph cache["CACHE - keyed by (base_model, adapter_dir)<br/>load once, reuse: repeat calls skip the reload"]
+            direction LR
+            freshbase["AutoModelForSeq2SeqLM.from_pretrained('google/flan-t5-small')<br/>fresh frozen base"]:::loadstep
+            mergestep["PeftModel.from_pretrained(base, adapter_dir)"]:::loadstep
+            loaded["loaded summarizer<br/>base + adapters<br/>model.eval()"]:::loaded
+
+            freshbase --> mergestep
+            mergestep --> loaded
+        end
+
+        reqinput["input passage"]:::reqstep
+        prefix["prepend SUMM_PREFIX 'summarize: '<br/>same prefix the data used"]:::reqstep
+        tok["tokenizer(...)"]:::reqstep
+        gen["model.generate(max_new_tokens, min_new_tokens)<br/>inside torch.no_grad()"]:::reqstep
+        decode["tokenizer.decode(skip_special_tokens=True)"]:::reqstep
+        output["output summary string"]:::result
+
+        reqinput --> prefix --> tok --> gen --> decode --> output
+        loaded -.-> gen
+    end
+
+    artifact -.->|dashed - the saved adapter feeds the load| mergestep
+
+    caption["a LoRA fine-tune is the SAME frozen base plus a tiny adapter snapped on at load time;<br/>inference mirrors the data contract - same prefix in, special tokens stripped out"]:::caption
+    inference --- caption
+
+    classDef faded fill:#eceff1,stroke:#90a4ae,color:#607d8b
+    classDef artifact fill:#ffe0b2,stroke:#ef6c00,color:#e65100
+    classDef loadstep fill:#81d4fa,stroke:#01579b,color:#01579b
+    classDef loaded fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef reqstep fill:#e1f5fe,stroke:#0277bd,color:#01579b
+    classDef result fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef caption fill:#f5f5f5,stroke:#9e9e9e,color:#212121

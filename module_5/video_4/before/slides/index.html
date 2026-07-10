@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fine-Tune the Summarizer with LoRA - MedAssist Module 5 Video 4</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 5 - FINE-TUNED SPECIALISTS</p>
+      <h1 class="dt-title">Fine-Tune the Summarizer with LoRA</h1>
+    </div>
+    <p class="dt-subhead">We have the data; now we teach a small model to do one thing well.</p>
+    <div class="dt-bignum">04</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Full fine-tuning <span class="accent">is overkill</span></h1>
+    <p class="dt-body">Video 2 showed the generalist is slow and inconsistent summarizing passages. Full fine-tuning of the whole model is expensive and needs big hardware; retraining all the weights for one narrow task is overkill. We want the quality of a specialist without the cost.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT - LORA</p>
+    <h1 class="dt-title">Freeze the base, <span class="accent">train a tiny add-on</span></h1>
+    <p class="dt-subhead">Freeze the pretrained base weights W and learn a tiny low-rank update B*A alongside them; for FLAN-T5 we attach it to the attention q and v projections. Only the small adapter trains, which print_trainable_parameters() confirms.</p>
+    <div class="dt-figure"><img src="assets/lora-seq2seq-attach.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE TRAINING LOOP</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Seq2SeqTrainer <span class="accent">over the tokenized dataset</span></h1>
+    <p class="dt-body">Feed video 3's tokenized dataset to a Seq2SeqTrainer with Seq2SeqTrainingArguments and a DataCollatorForSeq2Seq(label_pad_token_id=-100) so padded labels are ignored by the loss; trainer.train(). In the lesson we smoke-train FLAN-T5-small for a few steps on CPU; production runs a full pass on a GPU.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE ARTIFACT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Save only <span class="accent">the adapter</span></h1>
+    <p class="dt-body">model.save_pretrained(out_dir) writes ONLY the adapter (adapter_config.json + adapter_model.safetensors, a few MB), and it reloads onto a fresh base via PeftModel.from_pretrained. This is what makes LoRA cheap to train, store, and ship.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE BRIDGE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">medassist/specialists/train_summarizer.py: <span class="accent">train_summarizer</span></h1>
+    <p class="dt-body">We add train_summarizer(data, out_dir), a sibling of video 3's data_summ.py. Next video reloads this exact adapter and reads the summaries on held-out passages.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

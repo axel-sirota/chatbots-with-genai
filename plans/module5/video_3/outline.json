@@ -1,0 +1,44 @@
+{
+  "title": "Prepare the Summarization Data - MedAssist Module 5 Video 3",
+  "module": "5",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 5 - FINE-TUNED SPECIALISTS",
+      "title": "Prepare the Summarization Data",
+      "subhead": "A fine-tune is only as good as its data.",
+      "number": "03"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "WHERE WE ARE",
+      "title": ["We start building ", "the first specialist"],
+      "body": "Video 2 measured the generalist baseline and felt the pain. Now we start building the first specialist, a FLAN-T5 summarizer. Step zero is its data."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["A seq2seq model ", "cannot learn from raw text"],
+      "body": "Video 2 showed the generalist is slow and inconsistent summarizing passages. The fix is a fine-tuned summarizer, but it needs input/target pairs tokenized in a specific shape, and the TARGET is tokenized DIFFERENTLY from the input. Get the data shape wrong and training in the next video fails or learns nothing."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT AND THE DATA",
+      "title": ["Input = passage + prefix; ", "target = short summary"],
+      "subhead": "Source is a medical summarization set (MeQSum or a PubMed subset) via datasets.load_dataset; in the notebook we use a tiny offline fixture with the same shape.",
+      "diagram": "summ-data-pipeline.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE SEQ2SEQ GOTCHA",
+      "title": ["Inputs and targets ", "tokenize differently"],
+      "body": "Inputs go through tokenizer(...), targets go through tokenizer(text_target=...); the result is input_ids + attention_mask + labels. Later the collator pads labels with -100 so the loss ignores padding. That is what makes the dataset trainer-ready rather than just clean text."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE BRIDGE",
+      "title": ["medassist/specialists/data_summ.py: ", "load_summ_data"],
+      "body": "We add load_summ_data(...), a sibling of video 2's baseline.py. Next video feeds this exact dataset to a FLAN-T5 + LoRA Seq2SeqTrainer."
+    }
+  ]
+}

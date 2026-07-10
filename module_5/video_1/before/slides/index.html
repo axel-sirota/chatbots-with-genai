@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fine-Tuning and PEFT - MedAssist Module 5 Video 1</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 5 - FINE-TUNED SPECIALISTS</p>
+      <h1 class="dt-title">Fine-Tuning and PEFT</h1>
+    </div>
+    <p class="dt-subhead">Is a giant general model really the right tool for a small, repeated job?</p>
+    <div class="dt-bignum">01</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHERE WE ARE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Four modules of capability, <span class="accent">one empty slot</span></h1>
+    <p class="dt-body">Modules 2-3 built the agent, tools, memory, guardrails, tracing, and a retrieval brain. Module 4 folded all of it into ONE agent, build_medassist, with one front door, and left a specialists slot open on purpose. Module 5 fills that slot with two small fine-tuned specialists, and teaches the agent to delegate to them.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE SETUP, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">The narrow job <span class="accent">that looks free</span></h1>
+    <p class="dt-body">The agent already summarizes a retrieved passage and classifies a question with the general model. It works, on one example. The problem is invisible on one call: a giant general model is billed per token and slow per call, and these narrow jobs run constantly. Do a narrow job a thousand times with a giant model and the bill and the latency are very real.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE IDEA</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Fine-tuning: <span class="accent">teach a small model one job</span></h1>
+    <p class="dt-body">Instead of renting a giant generalist for a narrow job, take a small base model and TEACH it that one job on examples, so it does the job well by itself. A small fine-tuned model that only summarizes, or only classifies, is faster, cheaper, and more consistent on that one job than prompting a giant generalist every time.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CATCH, AND THE FIX</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Full fine-tuning is expensive; <span class="accent">PEFT and LoRA make it cheap</span></h1>
+    <p class="dt-body">Classic fine-tuning updates ALL of a model's weights - heavy. PEFT freezes the original weights entirely and injects a tiny pair of low-rank matrices into the attention layers, training ONLY those - roughly 100 to 1000x fewer trainable parameters, fitting on modest hardware.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">SAME JOB, TWO TOOLS</p>
+    <h1 class="dt-title">Prompt the generalist <span class="accent">vs fine-tune a specialist</span></h1>
+    <p class="dt-subhead">One big general model does both narrow jobs, billed per token, with tall cost and latency bars. A small fine-tuned specialist per job - frozen base plus tiny LoRA adapter - runs short cost and latency bars.</p>
+    <div class="dt-figure"><img src="assets/prompting_vs_finetuned_specialist.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">TWO SHAPES</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Fine-tuning is not one thing: <span class="accent">two shapes</span></h1>
+    <p class="dt-body">A sequence-to-sequence model reads text and writes text - perfect for summarizing a passage into a shorter one (FLAN-T5). An encoder with a classification head reads text and picks one label from a fixed set - perfect for tagging a question (DistilBERT). Same LoRA idea, two different model shapes.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE MECHANISM AND THE TWO SHAPES</p>
+    <h1 class="dt-title">What LoRA does, <span class="accent">and the two shapes we build</span></h1>
+    <p class="dt-subhead">Freeze the base weights; inject a small pair of low-rank matrices into the attention projections and train only those. Then the two shapes: seq2seq summarizer (FLAN-T5, SEQ_2_SEQ_LM) and encoder classifier (DistilBERT, SEQ_CLS, head learned too).</p>
+    <div class="dt-figure"><img src="assets/lora_two_shapes.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">8</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHERE THEY LAND</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">They fill the slot <span class="accent">Module 4 left open</span></h1>
+    <p class="dt-body">Remember the empty specialists slot on build_medassist from Module 4? That is exactly where these go. Once trained and checked, the summarizer and the classifier become two tools, summarize and classify, that the integrated agent can delegate to. The agent does not change shape, it just gains two sharp new tools.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">9</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PLAN</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Prepare, train, <span class="accent">check, delegate, measure</span></h1>
+    <p class="dt-body">v2 measures the generalist baseline. v3-5 prepare, train, and check the summarizer. v6-8 prepare, train, and check the classifier. v9-10 wire both into the agent and add a delegation policy. v11 measures, with DeepEval, whether the specialists actually beat the generalist on quality and cost.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">10</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">AN HONEST CAVEAT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Fine-tune deliberately, <span class="accent">not by default</span></h1>
+    <p class="dt-body">Fine-tuning costs you: task data, a training run, an artifact to store and version, and a model to serve. For most problems, prompting a good general model is simpler and good enough. Reach for a fine-tuned specialist when a narrow task is high volume, when prompting is too costly or inconsistent at that scale, and when you can get the data.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">11</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">NEXT UP</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Measure the generalist <span class="accent">first</span></h1>
+    <p class="dt-body">Before we fine-tune anything, we have to earn the decision with a number. Next we make the integrated agent do the summarize and classify jobs with the general model and RECORD what it costs in latency and dollars. That recorded baseline is what every fine-tuned specialist in this module gets measured against.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">12</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

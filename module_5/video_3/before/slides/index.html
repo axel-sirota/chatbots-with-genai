@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prepare the Summarization Data - MedAssist Module 5 Video 3</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 5 - FINE-TUNED SPECIALISTS</p>
+      <h1 class="dt-title">Prepare the Summarization Data</h1>
+    </div>
+    <p class="dt-subhead">A fine-tune is only as good as its data.</p>
+    <div class="dt-bignum">03</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHERE WE ARE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">We start building <span class="accent">the first specialist</span></h1>
+    <p class="dt-body">Video 2 measured the generalist baseline and felt the pain. Now we start building the first specialist, a FLAN-T5 summarizer. Step zero is its data.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">A seq2seq model <span class="accent">cannot learn from raw text</span></h1>
+    <p class="dt-body">Video 2 showed the generalist is slow and inconsistent summarizing passages. The fix is a fine-tuned summarizer, but it needs input/target pairs tokenized in a specific shape, and the TARGET is tokenized DIFFERENTLY from the input. Get the data shape wrong and training in the next video fails or learns nothing.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT AND THE DATA</p>
+    <h1 class="dt-title">Input = passage + prefix; <span class="accent">target = short summary</span></h1>
+    <p class="dt-subhead">Source is a medical summarization set (MeQSum or a PubMed subset) via datasets.load_dataset; in the notebook we use a tiny offline fixture with the same shape.</p>
+    <div class="dt-figure"><img src="assets/summ-data-pipeline.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE SEQ2SEQ GOTCHA</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Inputs and targets <span class="accent">tokenize differently</span></h1>
+    <p class="dt-body">Inputs go through tokenizer(...), targets go through tokenizer(text_target=...); the result is input_ids + attention_mask + labels. Later the collator pads labels with -100 so the loss ignores padding. That is what makes the dataset trainer-ready rather than just clean text.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE BRIDGE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">medassist/specialists/data_summ.py: <span class="accent">load_summ_data</span></h1>
+    <p class="dt-body">We add load_summ_data(...), a sibling of video 2's baseline.py. Next video feeds this exact dataset to a FLAN-T5 + LoRA Seq2SeqTrainer.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

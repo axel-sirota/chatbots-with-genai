@@ -1,0 +1,38 @@
+{
+  "title": "Check the Classifier on Its Own - MedAssist Module 5 Video 8",
+  "module": "5",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 5 - FINE-TUNED SPECIALISTS",
+      "title": "Check the Classifier on Its Own",
+      "subhead": "A classifier does not hand you a label, it hands you logits.",
+      "number": "08"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["A saved adapter ", "is not a prediction"],
+      "body": "We trained the classifier in video 7, but a trained adapter on disk is not a prediction. To USE it we have to reload it correctly (SEQ_CLS reload has a trap), run a forward pass, and turn the raw output into a label we can act on AND a confidence we can trust. Skip a step and you get the wrong label, a crash, or a number you should not believe."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT AND THE PIPELINE",
+      "title": ["Logits to ", "label and confidence"],
+      "subhead": "text -> tokenizer -> encoder + adapters + head -> logits -> softmax -> probabilities -> argmax -> id2label. The probability of the winning class is the confidence.",
+      "diagram": "classifier-inference.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE SEQ_CLS RELOAD GOTCHA",
+      "title": ["num_labels and id2label live ", "on the BASE, not the adapter"],
+      "body": "With PEFT sequence classification, num_labels and the id2label/label2id maps live in the BASE model config, NOT in the saved adapter. You must pass them again to AutoModelForSequenceClassification.from_pretrained before wrapping with PeftModel.from_pretrained, or the head is the wrong shape. Also: softmax confidence is not a calibrated probability, treat low confidence as a fall-back signal."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE BRIDGE",
+      "title": ["medassist/specialists/classifier.py: ", "classify"],
+      "body": "A sibling of video 5's summarizer.py. Load once and cache, then read labels and confidence on sample medical questions. Next video the agent delegates routing to this exact classify and condensing to summarize."
+    }
+  ]
+}

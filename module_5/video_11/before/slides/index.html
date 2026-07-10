@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Did It Help? Measure Specialist vs Generalist - MedAssist Module 5 Video 11</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 5 - FINE-TUNED SPECIALISTS</p>
+      <h1 class="dt-title">Did It Help? Measure Specialist vs Generalist</h1>
+    </div>
+    <p class="dt-subhead">Settle the fine-tune decision with numbers, not intuition.</p>
+    <div class="dt-bignum">11</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">We never <span class="accent">measured</span></h1>
+    <p class="dt-body">We built two specialists, wired them in, and gave the agent a delegation policy, all on the ASSUMPTION they beat the generalist. The manual Gradio checks felt right, but "feels right" is not a decision.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT</p>
+    <h1 class="dt-title">One ruler, <span class="accent">two lanes</span></h1>
+    <p class="dt-subhead">We already have the ruler: the Module 3 DeepEval harness run_eval. Feed it the specialist-backed answers, then the generalist-backed answers, with the SAME judge, and compare the means.</p>
+    <div class="dt-figure"><img src="assets/compare-harness.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE TWO DIMENSIONS</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Quality AND <span class="accent">cost</span></h1>
+    <p class="dt-body">A specialist that is cheaper but worse is not a win; one that is better but pricier may not be either. The verdict reads both: quality_winner() and cost_winner().</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE FAIRNESS RULE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">SAME judge, <span class="accent">SAME test set</span></h1>
+    <p class="dt-body">An LLM judge agrees with humans about as often as two humans agree with each other, but only if you do not bias it. On camera the judge is a real OpenAI model; in CI it is a deterministic stub so the test makes no live call.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE BRIDGE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">medassist/specialists/compare_eval.py: <span class="accent">compare_specialists</span></h1>
+    <p class="dt-body">Reuses rag.eval.run_eval by exact name, plus a tiny fixture case set. The verdict closes Module 5: the specialists earned their place. The epilogue re-serves the same two specialists inside AWS.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

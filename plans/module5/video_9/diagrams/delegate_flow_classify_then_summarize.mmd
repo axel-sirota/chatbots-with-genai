@@ -1,0 +1,29 @@
+flowchart LR
+    q["user question"]:::input
+
+    classify["agent calls @tool classify FIRST<br/>wraps classifier.classify"]:::tool
+    classifyOut["label + confidence<br/>(+ care flag)"]:::output
+
+    route["route retrieval to the<br/>labeled source<br/>local / remote / web"]:::step
+
+    retrieve["retrieve long passages"]:::step
+
+    summarize["agent calls @tool summarize<br/>on the passages<br/>wraps summarizer.summarize"]:::tool
+    summarizeOut["short faithful summary"]:::output
+
+    answer["general model writes the<br/>final answer from the summary<br/>(+ extra-care note if flagged)"]:::final
+
+    q --> classify --> classifyOut --> route --> retrieve --> summarize --> summarizeOut --> answer
+
+    capClassify["classify to TAG and ROUTE,<br/>the narrow job the small model<br/>does cheaper than the generalist"]:::caption
+    capSummarize["summarize to CONDENSE before<br/>the answer, so the answer<br/>prompt is short"]:::caption
+
+    classify -.- capClassify
+    summarize -.- capSummarize
+
+    classDef input fill:#e1f5fe,stroke:#0277bd,color:#01579b
+    classDef tool fill:#81d4fa,stroke:#01579b,color:#01579b
+    classDef output fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef step fill:#eceff1,stroke:#546e7a,color:#263238
+    classDef final fill:#ce93d8,stroke:#6a1b9a,color:#4a148c
+    classDef caption fill:#fff9c4,stroke:#f9a825,color:#f57f17
