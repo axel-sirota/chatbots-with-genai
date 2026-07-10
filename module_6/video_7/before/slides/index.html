@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Passing Context and Returning a Structured Brief - MedAssist Module 6 Video 7</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 6 - ONE AGENT TO TWO</p>
+      <h1 class="dt-title">Passing Context and Returning a Structured Brief</h1>
+    </div>
+    <p class="dt-subhead">A typed contract is what keeps a two-agent system reliable.</p>
+    <div class="dt-bignum">07</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Most multi-agent failures <span class="accent">ARE handoff failures</span></h1>
+    <p class="dt-body">Our two agents could pass loose prose. The chatbot says 'look into the latest insulin guidance'; the researcher hands back a blob. The chatbot then guesses where the summary is and whether there are citations. A missing or mis-shaped field surfaces as a wrong medical answer three steps later, not at the boundary where it happened.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT</p>
+    <h1 class="dt-title">Two typed objects, <span class="accent">one validation gate</span></h1>
+    <p class="dt-subhead">ResearchRequest (question required; context, focus, max_sources optional) is what the chatbot passes IN. ResearchBrief (question + summary required; citations, confidence optional) is what the researcher returns OUT.</p>
+    <div class="dt-figure"><img src="assets/typed-handoff-contract.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">HOW PYDANTIC ENFORCES IT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">The contract <span class="accent">enforces itself</span></h1>
+    <p class="dt-body">Across the agent boundary the chatbot does request.model_dump() (a plain dict; model_dump(mode='json') for a JSON-safe payload) and the researcher's return is parsed with ResearchBrief.model_validate(...). Required fields (no default) must be present; a missing summary or a wrong type raises pydantic.ValidationError.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE BRIDGE INTO THE BUILD</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Enforce it inside <span class="accent">delegate_to_researcher</span></h1>
+    <p class="dt-body">We ENFORCE this inside the existing delegate_to_researcher: a malformed brief is rejected at the boundary, not woven into the answer. Next video wraps the call in a timeout + budget + fallback so that rejection (and slow / failing researchers) degrades gracefully.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>
