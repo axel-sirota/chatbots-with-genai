@@ -1,0 +1,42 @@
+# MedAssist Module 5 reference app - resolved deps (built into the shared ~/.venv/ai-global,
+# CPython 3.12.12 arm64, via uv). Versions confirmed working together 2026-06-24.
+# Module 5 = Module 4 deps PLUS the fine-tuning layer (peft, datasets, accelerate) on top of the
+# inherited transformers / torch. Module 4 carried the integration layer over Module 3's RAG stack.
+
+# inherited from Module 1
+openai==2.43.0
+gradio==6.19.0
+sentence-transformers==5.6.0
+transformers==5.12.1
+tokenizers==0.22.2
+huggingface-hub==1.20.1
+faiss-cpu==1.14.3
+httpx==0.28.1
+python-dotenv==1.2.2
+numpy==1.26.4
+torch==2.12.0
+
+# Module 2 (agent layer)
+litellm==1.89.3
+langgraph==1.2.4
+mem0ai==2.0.8
+
+# Module 3 new (RAG layer: local FAISS already present; remote Pinecone+Haystack; DeepEval)
+haystack-ai==2.30.2
+pinecone-haystack==6.2.0
+pinecone==9.1.0
+deepeval==4.0.7
+
+# Module 5 new (fine-tuning layer: PEFT/LoRA on the inherited transformers + torch)
+peft==0.19.1
+datasets==5.0.0
+accelerate==1.13.0
+safetensors==0.7.0
+
+# Module 6 epilogue (both agents on Bedrock: LiteLLM converse route + the Bedrock Knowledge Base
+# Retrieve API for the researcher's public-corpus retrieval)
+boto3==1.43.19
+langchain-aws==1.6.1
+
+# dev
+pytest==9.1.1

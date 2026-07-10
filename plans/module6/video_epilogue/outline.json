@@ -1,0 +1,58 @@
+{
+  "title": "MedAssist Module 6 Epilogue: Both Agents on Bedrock",
+  "module": "6",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 6 EPILOGUE - BEDROCK",
+      "title": "Both Agents on Bedrock",
+      "subhead": "The same chatbot and researcher, now with both their models and the research retrieval inside your AWS account - the configuration a regulated multi-agent deployment uses.",
+      "number": "E"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PAIN",
+      "title": ["A second agent means ", "MORE arrows leave the account"],
+      "body": "Module 6 split the agent into a chatbot and a researcher with a typed handoff, a policy, a guard, and one trace - but now the chatbot calls the model, the researcher ALSO calls the model (a second exit), and the researcher pulls medical text from Pinecone. For a hospital or insurer, adding the researcher made the in-account problem bigger, not smaller."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE MANAGED PICTURE",
+      "title": ["Put BOTH agents ", "in your account"],
+      "subhead": "The same two agents and the same handoff, but both model arrows point to Claude on Bedrock and the researcher's retrieval points to a Bedrock Knowledge Base. Only config changed.",
+      "diagram": "two_agents_leave_account_twice.mmd"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "ONE MODEL SEAM, BOTH AGENTS",
+      "title": ["One config string ", "flips both agents"],
+      "subhead": "Module 2 put the model behind LiteLLM, and BOTH build_agent (the chatbot) and build_researcher read the SAME _model_string(). Set MEDASSIST_MODEL_ID to bedrock/us.anthropic... and both agents flip at once.",
+      "diagram": "one_model_seam_both_agents.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE GOTCHAS",
+      "title": ["Three Bedrock details ", "that bite"],
+      "body": "The us. inference-profile prefix is required (or a ValidationException about on-demand throughput); LiteLLM reads AWS_REGION_NAME (not AWS_REGION), boto3 reads AWS_DEFAULT_REGION; do not pass an api_key for Bedrock or it breaks the AWS credential chain."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "TWO-AGENT COST AND PARITY",
+      "title": ["One trace, ", "one cost, two agents"],
+      "body": "A delegated turn is one cross-agent trace (delegate_span with researcher_span nested); the BudgetReport for that turn is the SUM of both agents' model calls, read from LiteLLM. Run the same TWO_AGENT_PROBES through score_two_agent on OpenAI then on Bedrock: deep questions still delegate, simple ones still answer direct."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "TRUST BOUNDARY",
+      "title": ["Why a medical team picks ", "in-account for multi-agent"],
+      "subhead": "Both agent models on Bedrock, the KB, S3, and the index sit inside your AWS account; data is encrypted at rest in-Region; model providers cannot see your prompts or logs; Bedrock is HIPAA eligible under a signed AWS BAA.",
+      "diagram": "two_agent_cost_and_boundary.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "PRODUCTION NOTE + BRIDGE",
+      "title": ["Lock both exits, ", "watch the two-agent cost, then deploy"],
+      "body": "A multi-agent system multiplies the exits to close: lock both model calls and the research retrieval behind the boundary, scope IAM least-privilege, and watch that the researcher's extra steps do not blow the budget. Both agents now run in-account; Module 7/8 containerizes the two agents and ships the HIPAA-ready in-account capstone."
+    }
+  ]
+}
