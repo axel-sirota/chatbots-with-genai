@@ -14,7 +14,7 @@ reference_app/module6 code by exact symbol name.
 | m6-v5       | delegate-to-researcher-tool       | plans/module6/video_5.md          | [x]      | [x]      | [x]   | [x]   |
 | m6-v6       | when-to-delegate                  | plans/module6/video_6.md          | [x]      | [x]      | [x]   | [x]   |
 | m6-v7       | typed-handoff                     | plans/module6/video_7.md          | [x]      | [x]      | [x]   | [x]   |
-| m6-v8       | errors-timeouts-cost-two-agents   | plans/module6/video_8.md          | [x]      | [x]      | [x]   | [ ]   |
+| m6-v8       | errors-timeouts-cost-two-agents   | plans/module6/video_8.md          | [x]      | [x]      | [x]   | [x]   |
 | m6-v9       | observability-two-agents          | plans/module6/video_9.md          | [x]      | [x]      | [x]   | [ ]   |
 | m6-v10      | two-agent-scored                  | plans/module6/video_10.md         | [x]      | [x]      | [x]   | [ ]   |
 | m6-epilogue | both-agents-bedrock               | plans/module6/video_epilogue.md   | [x]      | [x]      | [x]   | [ ]   |
