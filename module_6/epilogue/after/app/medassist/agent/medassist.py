@@ -29,17 +29,21 @@ from medassist.observability import trace
 
 
 def remote_retrieve(query: str) -> str:
-    """Look up passages in MedAssist's REMOTE public medical library (the Pinecone store), with sources.
+    """Look up passages in MedAssist's public medical library, with sources.
 
-    Use this for the public medical-textbook corpus when it is hosted remotely. Returns the retrieved
-    passages each tagged with its source textbook so the answer can cite them. For the user's own
-    UPLOADED private files use retrieve_local; for the local public index use retrieve.
+    Use this for the public medical-textbook corpus. Routes through rag.retrieve.public_retrieve, so
+    it follows config.retrieval_source ("remote" -> Pinecone, "bedrock" -> the Bedrock Knowledge Base,
+    else the local FAISS index) - Module 6 epilogue (both-agents-bedrock) fix: this is the researcher's
+    ONLY public-corpus tool (RESEARCHER_TOOLS), so it must honor the same retrieval switch the
+    chatbot's tools do, or the researcher's deep-dig retrieval stays pinned to Pinecone even when the
+    rest of the two-agent system is configured for Bedrock. For the user's own UPLOADED private files
+    use retrieve_local; for a local-only call use rag.retrieve.retrieve directly.
     """
     # Imported lazily (like Module 3's public_retrieve) so the package imports without the
     # Haystack/Pinecone stack being pulled in at module load.
-    from medassist.rag import remote as remote_mod
+    from medassist.rag import retrieve as retrieve_mod
 
-    results = remote_mod.remote_retrieve(query)
+    results = retrieve_mod.public_retrieve(query)
     return graph_mod._format_passages(
         results, "No relevant passages found in the remote medical library."
     )

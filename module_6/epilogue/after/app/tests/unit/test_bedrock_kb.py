@@ -14,6 +14,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
+from medassist.agent.medassist import remote_retrieve as researcher_remote_retrieve
 from medassist.config import get_settings
 from medassist.rag import bedrock_kb
 from medassist.rag.retrieve import public_retrieve
@@ -88,3 +89,23 @@ def test_settings_read_kb_id_and_aws_region():
     finally:
         os.environ.pop("MEDASSIST_BEDROCK_KB_ID", None)
         os.environ.pop("AWS_REGION_NAME", None)
+
+
+def test_researchers_remote_retrieve_tool_honors_the_bedrock_config():
+    """VE.1/VE.3 regression: the researcher's ONLY public-corpus tool
+    (agents.researcher.RESEARCHER_TOOLS -> agent.medassist.remote_retrieve) must route through
+    public_retrieve, not call rag.remote.remote_retrieve directly - otherwise the researcher's deep-dig
+    retrieval stays pinned to Pinecone even when the rest of the two-agent system is configured for
+    Bedrock, and "both agents in-account" is not actually true. Gate 2 caught this as a real defect;
+    this test locks the fix in place."""
+    os.environ["MEDASSIST_RETRIEVAL"] = "bedrock"
+    try:
+        with patch(
+            "medassist.rag.bedrock_kb.bedrock_retrieve",
+            return_value=[{"source": "Cardiology_Tiny.txt", "text": "resistant hypertension...", "score": 0.9}],
+        ) as br:
+            out = researcher_remote_retrieve("resistant hypertension")
+        br.assert_called_once()
+        assert "Cardiology_Tiny.txt" in out
+    finally:
+        os.environ.pop("MEDASSIST_RETRIEVAL", None)
