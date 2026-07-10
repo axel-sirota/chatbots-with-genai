@@ -1,0 +1,18 @@
+flowchart TB
+    SYS["SYSTEM (index 0)<br/>persona + scope<br/>informational, not diagnostic"]:::sys
+    MSGS["messages list<br/>system, user, assistant, ..."]:::list
+    API["chat.completions.create"]:::api
+    REPLY["reply, steered by the<br/>system prompt every turn"]:::reply
+
+    SYS -->|"always first"| MSGS
+    MSGS --> API
+    API --> REPLY
+
+    NOTE[/"The system prompt rides on EVERY call,<br/>not just the first one - that is how the<br/>persona holds across the whole conversation"/]:::note
+    NOTE -.-> SYS
+
+    classDef sys fill:#16a34a,stroke:#0b6b2f,color:#ffffff,font-weight:bold;
+    classDef list fill:#ede9fe,stroke:#6d28d9,color:#2e1065;
+    classDef api fill:#f5f3ff,stroke:#a78bfa,color:#3b0764;
+    classDef reply fill:#ede9fe,stroke:#6d28d9,color:#2e1065;
+    classDef note fill:#ecfdf5,stroke:#16a34a,color:#065f46,font-style:italic;

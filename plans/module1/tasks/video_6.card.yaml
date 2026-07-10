@@ -10,6 +10,6 @@ files_owned:
   - module_1/video_6/before/
   - module_1/video_6/after/
   - plans/module1/video_6/diagrams/
-app_artifact_in: [medassist_app, web_search]
-app_artifact_out: [medassist_app, web_search, file_search]
+app_artifact_in: [medassist_app, messages, SYSTEM_PROMPT, web_search]
+app_artifact_out: [medassist_app, messages, SYSTEM_PROMPT, web_search, file_search]
 sub_folders: [app, notebooks, slides]

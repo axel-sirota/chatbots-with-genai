@@ -1,0 +1,26 @@
+flowchart TB
+    UI["Gradio UI<br/>(unchanged)"]:::same
+    MEM["messages memory list<br/>+ SYSTEM_PROMPT (unchanged)"]:::same
+    CALL["call_model(messages)"]:::swap
+    TOOLS["web_search, file_search<br/>(unchanged)"]:::same
+
+    UI --> MEM --> CALL
+    CALL --> TOOLS
+
+    subgraph INSIDE["inside call_model"]
+        direction TB
+        OLD["client.chat.completions.create(...)"]:::bad
+        NEW["bedrock.converse(...)"]:::good
+        OLD -.->|"struck through"| NEW
+    end
+
+    CALL --- INSIDE
+
+    NOTE[/"System prompt moves OUT of the messages list<br/>into Bedrock's separate system parameter.<br/>Bedrock messages must start with a user turn."/]:::note
+    NOTE -.-> NEW
+
+    classDef same fill:#ede9fe,stroke:#6d28d9,color:#2e1065;
+    classDef swap fill:#f5f3ff,stroke:#a78bfa,color:#3b0764,font-weight:bold;
+    classDef bad fill:#dc2626,stroke:#7f1d1d,color:#ffffff,font-weight:bold;
+    classDef good fill:#16a34a,stroke:#0b6b2f,color:#ffffff,font-weight:bold;
+    classDef note fill:#ecfdf5,stroke:#16a34a,color:#065f46,font-style:italic;

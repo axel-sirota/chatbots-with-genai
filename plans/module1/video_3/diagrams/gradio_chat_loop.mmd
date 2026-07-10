@@ -1,0 +1,19 @@
+flowchart LR
+    U["You type in the browser"]:::ui
+    H["respond(message, history)<br/>our one handler function"]:::handler
+    API["OpenAI API<br/>chat.completions.create"]:::api
+    R["Reply travels back"]:::ui
+
+    U -->|"message"| H
+    H -->|"chat(messages)"| API
+    API -->|"reply text"| H
+    H -->|"return string"| R
+    R -.->|"Gradio renders the bubble"| U
+
+    NOTE[/"Gradio runs the window and the plumbing.<br/>We only write respond() in the middle."/]:::note
+    NOTE -.-> H
+
+    classDef ui fill:#ede9fe,stroke:#6d28d9,color:#2e1065;
+    classDef handler fill:#16a34a,stroke:#0b6b2f,color:#ffffff,font-weight:bold;
+    classDef api fill:#f5f3ff,stroke:#a78bfa,color:#3b0764;
+    classDef note fill:#ecfdf5,stroke:#16a34a,color:#065f46,font-style:italic;

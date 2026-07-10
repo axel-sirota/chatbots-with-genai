@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your First Call to OpenAI, Automated - MedAssist Module 1 Video 2</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 1 - YOUR FIRST CALL, AUTOMATED</p>
+      <h1 class="dt-title">MedAssist starts with a single sentence sent to a model</h1>
+    </div>
+    <p class="dt-subhead">There is nothing here yet except an API key. By the end of this video MedAssist can answer a question from code.</p>
+    <div class="dt-bignum">02</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Typing questions into a chat window <span class="accent">does not scale</span></h1>
+    <p class="dt-body">A human can paste one question into a website. We want our software to ask, on its own, from code, and to repeat that for many questions. To do that we have to learn how the call actually works.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">An LLM call is a plain <span class="accent">request and response</span></h1>
+    <p class="dt-body">We send a list of messages, each with a role. We get back a completion object. We read the reply out of it. No magic, no hidden memory.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">ONE QUESTION, ONE ROUND TRIP</p>
+    <h1 class="dt-title">One question makes <span class="accent">one round trip</span></h1>
+    <p class="dt-subhead">Script sends the messages, the API runs the model, the answer comes back.</p>
+    <div class="dt-figure"><img src="assets/round_trip.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">MESSAGE ROLES</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Roles tell the model <span class="accent">who is speaking</span></h1>
+    <p class="dt-body">system sets behavior and scope, user is the question, assistant is the model's reply. Today we send system and user. The growing list of messages is how memory will work later.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">AUTOMATING THE CALLS</p>
+    <h1 class="dt-title">One call becomes many <span class="accent">with a simple loop</span></h1>
+    <p class="dt-subhead">Each call is independent. The model remembers nothing between them.</p>
+    <div class="dt-figure"><img src="assets/automation_loop.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHERE WE GO NEXT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Next: <span class="accent">medassist.llm.client.chat</span></h1>
+    <p class="dt-body">We turn this into MedAssist's real call layer: config.get_settings() plus one function, chat(messages), that the rest of the app reuses. That function is the seed of MedAssist, and Video 3 wraps it in a Gradio chat window.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

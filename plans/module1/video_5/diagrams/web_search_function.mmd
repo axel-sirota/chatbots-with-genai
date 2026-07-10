@@ -1,0 +1,22 @@
+flowchart TB
+    Q["query in"]:::io
+    KEY["read SERPER_API_KEY<br/>from settings"]:::step
+    CHECK{"key set?"}:::decision
+    ERR["raise RuntimeError:<br/>clear missing-key message"]:::bad
+    POST["httpx.post to<br/>google.serper.dev/search"]:::step
+    RAISE["raise_for_status"]:::step
+    READ["read data.get('organic', [])"]:::step
+    OUT["return list of<br/>{title, link, snippet} dicts"]:::io
+
+    Q --> KEY --> CHECK
+    CHECK -->|"no"| ERR
+    CHECK -->|"yes"| POST --> RAISE --> READ --> OUT
+
+    NOTE[/"web_search's signature and docstring are<br/>the seed of a future agent tool - Module 2's<br/>agent reads them to decide when to call it"/]:::note
+    NOTE -.-> OUT
+
+    classDef io fill:#ede9fe,stroke:#6d28d9,color:#2e1065;
+    classDef step fill:#f5f3ff,stroke:#a78bfa,color:#3b0764;
+    classDef decision fill:#fef3c7,stroke:#d97706,color:#78350f,font-weight:bold;
+    classDef bad fill:#dc2626,stroke:#7f1d1d,color:#ffffff,font-weight:bold;
+    classDef note fill:#ecfdf5,stroke:#16a34a,color:#065f46,font-style:italic;

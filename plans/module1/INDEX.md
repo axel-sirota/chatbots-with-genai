@@ -12,7 +12,7 @@ Continuity chain verified end to end.
 | m1-v4     | simple-memory         | plans/module1/video_4.md            | [x]      | [x]      | [x]   | [x]   |
 | m1-v5     | web-search-serper     | plans/module1/video_5.md            | [x]      | [x]      | [x]   | [x]   |
 | m1-v6     | file-search           | plans/module1/video_6.md            | [x]      | [x]      | [x]   | [x]   |
-| m1-epilogue | bedrock-same-calls  | plans/module1/video_epilogue.md     | [x]      | [x]      | [x]   | [ ]   |
+| m1-epilogue | bedrock-same-calls  | plans/module1/video_epilogue.md     | [x]      | [x]      | [x]   | [x]   |
 
 Cards + transitions emitted by /workflow-plan (GATE 2): see plans/module1/WORKFLOW.md,
 plans/module1/tasks/, and plans/module1/transitions/. Build run command: /workflow-execute plans/module1.

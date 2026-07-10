@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build a Web Search Function with serper.dev - MedAssist Module 1 Video 5</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 1 - WEB SEARCH WITH SERPER.DEV</p>
+      <h1 class="dt-title">MedAssist remembers. But it is frozen in time</h1>
+    </div>
+    <p class="dt-subhead">A chatbot with memory still cannot tell you what changed after its training cutoff.</p>
+    <div class="dt-bignum">05</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Ask for the latest guideline, <span class="accent">watch it hedge or guess</span></h1>
+    <p class="dt-body">Memory fixed forgetting the conversation. It did not fix the model's knowledge being frozen at training time. Ask MedAssist about the newest 2026 guideline and it stalls or invents an answer.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">CONCEPT A - THE KNOWLEDGE CUTOFF</p>
+    <h1 class="dt-title">The model is trained once, <span class="accent">then frozen</span></h1>
+    <p class="dt-subhead">New events happened after the model stopped learning.</p>
+    <div class="dt-figure"><img src="assets/knowledge_cutoff_gap.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">CONCEPT B - THE SERPER ROUND TRIP</p>
+    <h1 class="dt-title">A web search API sends a query, <span class="accent">gets ranked results back</span></h1>
+    <p class="dt-subhead">serper.dev forwards the query to Google and returns JSON.</p>
+    <div class="dt-figure"><img src="assets/serper_round_trip.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">CONCEPT C - THE web_search FUNCTION</p>
+    <h1 class="dt-title">Wrap the raw call into <span class="accent">one reusable function</span></h1>
+    <p class="dt-subhead">query in, a clean list of {title, link, snippet} results out.</p>
+    <div class="dt-figure"><img src="assets/web_search_function.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-table">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <h1 class="dt-title">Production practices for <span class="accent">web search as a capability</span></h1>
+    <table>
+      <thead><tr><th>Practice</th><th>Why</th></tr></thead>
+      <tbody><tr><td>Cache repeated queries</td><td>Save cost and latency on duplicates</td></tr><tr><td>Respect rate limits and credits</td><td>serper.dev bills and throttles per key</td></tr><tr><td>Return citations (title, link)</td><td>Lets the user verify the source</td></tr><tr><td>Keep the function pure</td><td>So it can become an agent tool later</td></tr></tbody>
+    </table>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHERE WE GO NEXT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Next: <span class="accent">a second tool, file search</span></h1>
+    <p class="dt-body">Video 6 gives MedAssist a second tool: search over your own medical files. In Module 2, an agent learns to call both tools itself instead of us calling them directly.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

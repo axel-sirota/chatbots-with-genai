@@ -1,0 +1,34 @@
+flowchart TB
+    subgraph KW["Panel A: Keyword search"]
+        direction LR
+        Q["query: heart attack"]:::q
+        KT["tokens: heart, attack"]:::tok
+        DOC["text: myocardial infarction"]:::doc
+        DT["tokens: myocardial, infarction"]:::tok
+        OVL{"shared words?"}:::decision
+        MISS["NO MATCH"]:::bad
+
+        Q --> KT --> OVL
+        DOC --> DT --> OVL
+        OVL -->|"none"| MISS
+    end
+
+    subgraph EMB["Panel B: Embedding search"]
+        direction LR
+        Q2["query vector"]:::q
+        DOC2["doc vector"]:::doc
+        SPACE(("embedding<br/>space")):::space
+        HIT["MATCH"]:::good
+
+        Q2 --> SPACE
+        DOC2 --> SPACE
+        SPACE -->|"vectors are close"| HIT
+    end
+
+    classDef q fill:#ede9fe,stroke:#6d28d9,color:#2e1065;
+    classDef doc fill:#ede9fe,stroke:#6d28d9,color:#2e1065;
+    classDef tok fill:#f5f3ff,stroke:#a78bfa,color:#3b0764;
+    classDef decision fill:#fef3c7,stroke:#d97706,color:#78350f,font-weight:bold;
+    classDef bad fill:#dc2626,stroke:#7f1d1d,color:#ffffff,font-weight:bold;
+    classDef good fill:#16a34a,stroke:#0b6b2f,color:#ffffff,font-weight:bold;
+    classDef space fill:#f5f3ff,stroke:#a78bfa,color:#3b0764,font-weight:bold;

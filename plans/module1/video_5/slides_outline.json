@@ -1,0 +1,57 @@
+{
+  "title": "Build a Web Search Function with serper.dev - MedAssist Module 1 Video 5",
+  "module": "1",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 1 - WEB SEARCH WITH SERPER.DEV",
+      "title": "MedAssist remembers. But it is frozen in time",
+      "subhead": "A chatbot with memory still cannot tell you what changed after its training cutoff.",
+      "number": "05"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM FELT",
+      "title": ["Ask for the latest guideline, ", "watch it hedge or guess"],
+      "body": "Memory fixed forgetting the conversation. It did not fix the model's knowledge being frozen at training time. Ask MedAssist about the newest 2026 guideline and it stalls or invents an answer."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "CONCEPT A - THE KNOWLEDGE CUTOFF",
+      "title": ["The model is trained once, ", "then frozen"],
+      "subhead": "New events happened after the model stopped learning.",
+      "diagram": "knowledge_cutoff_gap.mmd"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "CONCEPT B - THE SERPER ROUND TRIP",
+      "title": ["A web search API sends a query, ", "gets ranked results back"],
+      "subhead": "serper.dev forwards the query to Google and returns JSON.",
+      "diagram": "serper_round_trip.mmd"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "CONCEPT C - THE web_search FUNCTION",
+      "title": ["Wrap the raw call into ", "one reusable function"],
+      "subhead": "query in, a clean list of {title, link, snippet} results out.",
+      "diagram": "web_search_function.mmd"
+    },
+    {
+      "layout": "table",
+      "title": ["Production practices for ", "web search as a capability"],
+      "headers": ["Practice", "Why"],
+      "rows": [
+        ["Cache repeated queries", "Save cost and latency on duplicates"],
+        ["Respect rate limits and credits", "serper.dev bills and throttles per key"],
+        ["Return citations (title, link)", "Lets the user verify the source"],
+        ["Keep the function pure", "So it can become an agent tool later"]
+      ]
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "WHERE WE GO NEXT",
+      "title": ["Next: ", "a second tool, file search"],
+      "body": "Video 6 gives MedAssist a second tool: search over your own medical files. In Module 2, an agent learns to call both tools itself instead of us calling them directly."
+    }
+  ]
+}

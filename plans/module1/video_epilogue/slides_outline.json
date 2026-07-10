@@ -1,0 +1,61 @@
+{
+  "title": "MedAssist Epilogue: The Same Calls on Bedrock - Module 1",
+  "module": "1",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 1 EPILOGUE - THE SAME CALLS ON BEDROCK",
+      "title": "MedAssist works great on OpenAI. Some teams cannot send data to an outside API",
+      "subhead": "Same chatbot, now running inside your own AWS account.",
+      "number": "EPILOGUE"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PAIN",
+      "title": ["Some teams cannot send data ", "to an outside API"],
+      "body": "A hospital or insurer handling medical text often cannot ship prompts to a third-party endpoint. Module 1 sends every call to OpenAI. That is a non-starter for a regulated team."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "WHAT CHANGES",
+      "title": ["Bedrock hosts Claude ", "in your account"],
+      "subhead": "Prompts and completions stay in the account, are not used to train base models, and Bedrock is HIPAA eligible (SOC, ISO, GDPR).",
+      "diagram": "why_bedrock_in_account.mmd"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT",
+      "title": ["We change only ", "the call layer"],
+      "subhead": "Same Gradio app, memory, and tools. Only call_model swaps from client.chat.completions.create to bedrock.converse.",
+      "diagram": "call_layer_swap.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE GOTCHA",
+      "title": ["Two things ", "that trip people up"],
+      "body": "Use the inference profile id (the us. prefix) or you will hit a ValidationException about on-demand throughput. And the model is still stateless: we still resend the whole messages list every turn."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "GOING FURTHER - A REFERENCE PATTERN",
+      "title": ["Search could become ", "a managed Knowledge Base"],
+      "subhead": "The same in-place-swap pattern applied to file_search: S3 corpus -> Bedrock chunks -> Titan embeddings -> S3 Vectors, then retrieve at query time. Not built into MedAssist this video.",
+      "diagram": "bedrock_kb_rag_flow.mmd"
+    },
+    {
+      "layout": "table",
+      "title": ["Pick the cheap ", "vector store"],
+      "headers": ["Vector store", "Cost profile"],
+      "rows": [
+        ["S3 Vectors (GA Dec 2025)", "Storage-first, no idle cost, cheap default"],
+        ["OpenSearch Serverless", "About 2 OCU minimum (~$350/mo) even when idle, not deleted with the Knowledge Base"]
+      ]
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PAYOFF AND THE BRIDGE",
+      "title": ["Same MedAssist, ", "now in-account"],
+      "body": "The chat behaves the same; every answer now comes from inside the AWS account. Editing the call function by hand for each provider is the friction that Module 2 fixes with LiteLLM, turning a provider swap into a one-line change."
+    }
+  ]
+}

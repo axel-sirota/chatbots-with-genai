@@ -1,0 +1,26 @@
+flowchart LR
+    HERE[you are here]:::here
+    N1["1. OpenAI chat call<br/>M1 v2"]:::m1
+    N2["2. Automation<br/>M1 v2"]:::m1
+    N3["3. Gradio chat UI<br/>M1 v3"]:::m1
+    N4["4. Memory list + persona<br/>M1 v4"]:::m1
+    N5["5. Web search serper<br/>M1 v5"]:::m1
+    N6["6. Keyword file search<br/>M1 v6"]:::m1
+    N7["7. LangGraph agent + tools<br/>M2"]:::later
+    N8["8. RAG embeddings + FAISS<br/>M3"]:::later
+    N9["9. mem0 + PEFT + sub-agent + Langfuse<br/>M4 to M6"]:::later
+    N10["10. Bedrock in-account, HIPAA-ready<br/>M7 to M8"]:::aws
+
+    HERE -.-> N1
+    N1 --> N2 --> N3 --> N4 --> N5 --> N6 --> N7 --> N8 --> N9 --> N10
+
+    GAP["closes a gap you<br/>feel in the demo"]:::note
+    GAP -.-> N4
+    GAP -.-> N5
+    GAP -.-> N6
+
+    classDef m1 fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#1e1b4b;
+    classDef later fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#0f172a;
+    classDef aws fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#052e16;
+    classDef here fill:#7c3aed,stroke:#4c1d95,stroke-width:2px,color:#ffffff;
+    classDef note fill:#fff7ed,stroke:#ea580c,stroke-width:1px,color:#7c2d12;

@@ -1,0 +1,15 @@
+flowchart TB
+    Q["User asks a question"]:::start
+    D{"Answer dated after<br/>training cutoff?"}:::decision
+    NO["Frozen weights<br/>answer correctly"]:::good
+
+    Q --> D
+    D -->|"No"| NO
+
+    D -->|"Yes"| M1["Model only<br/>hits the wall:<br/>stale or guessed"]:::bad
+    D -->|"Yes"| M2["Model + web_search<br/>fetches current results<br/>answers grounded"]:::good
+
+    classDef start fill:#ede9fe,stroke:#6d28d9,color:#2e1065;
+    classDef decision fill:#f5f3ff,stroke:#a78bfa,color:#3b0764,font-weight:bold;
+    classDef good fill:#16a34a,stroke:#0b6b2f,color:#ffffff,font-weight:bold;
+    classDef bad fill:#dc2626,stroke:#7f1d1d,color:#ffffff,font-weight:bold;

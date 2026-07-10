@@ -1,7 +1,7 @@
 flowchart LR
     Q["questions list"]:::data
     LOOP{"for each<br/>question"}:::loop
-    ASK["ask(question)<br/>one API call"]:::apicall
+    ASK["chat(messages)<br/>one API call"]:::apicall
     ANS["answers list"]:::data
 
     Q --> LOOP

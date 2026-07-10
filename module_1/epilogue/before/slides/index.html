@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedAssist Epilogue: The Same Calls on Bedrock - Module 1</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 1 EPILOGUE - THE SAME CALLS ON BEDROCK</p>
+      <h1 class="dt-title">MedAssist works great on OpenAI. Some teams cannot send data to an outside API</h1>
+    </div>
+    <p class="dt-subhead">Same chatbot, now running inside your own AWS account.</p>
+    <div class="dt-bignum">EPILOGUE</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PAIN</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Some teams cannot send data <span class="accent">to an outside API</span></h1>
+    <p class="dt-body">A hospital or insurer handling medical text often cannot ship prompts to a third-party endpoint. Module 1 sends every call to OpenAI. That is a non-starter for a regulated team.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHAT CHANGES</p>
+    <h1 class="dt-title">Bedrock hosts Claude <span class="accent">in your account</span></h1>
+    <p class="dt-subhead">Prompts and completions stay in the account, are not used to train base models, and Bedrock is HIPAA eligible (SOC, ISO, GDPR).</p>
+    <div class="dt-figure"><img src="assets/why_bedrock_in_account.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT</p>
+    <h1 class="dt-title">We change only <span class="accent">the call layer</span></h1>
+    <p class="dt-subhead">Same Gradio app, memory, and tools. Only call_model swaps from client.chat.completions.create to bedrock.converse.</p>
+    <div class="dt-figure"><img src="assets/call_layer_swap.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE GOTCHA</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Two things <span class="accent">that trip people up</span></h1>
+    <p class="dt-body">Use the inference profile id (the us. prefix) or you will hit a ValidationException about on-demand throughput. And the model is still stateless: we still resend the whole messages list every turn.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">GOING FURTHER - A REFERENCE PATTERN</p>
+    <h1 class="dt-title">Search could become <span class="accent">a managed Knowledge Base</span></h1>
+    <p class="dt-subhead">The same in-place-swap pattern applied to file_search: S3 corpus -&gt; Bedrock chunks -&gt; Titan embeddings -&gt; S3 Vectors, then retrieve at query time. Not built into MedAssist this video.</p>
+    <div class="dt-figure"><img src="assets/bedrock_kb_rag_flow.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-table">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <h1 class="dt-title">Pick the cheap <span class="accent">vector store</span></h1>
+    <table>
+      <thead><tr><th>Vector store</th><th>Cost profile</th></tr></thead>
+      <tbody><tr><td>S3 Vectors (GA Dec 2025)</td><td>Storage-first, no idle cost, cheap default</td></tr><tr><td>OpenSearch Serverless</td><td>About 2 OCU minimum (~$350/mo) even when idle, not deleted with the Knowledge Base</td></tr></tbody>
+    </table>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PAYOFF AND THE BRIDGE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Same MedAssist, <span class="accent">now in-account</span></h1>
+    <p class="dt-body">The chat behaves the same; every answer now comes from inside the AWS account. Editing the call function by hand for each provider is the friction that Module 2 fixes with LiteLLM, turning a provider swap into a one-line change.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">8</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+{
+  "title": "Your First Call to OpenAI, Automated - MedAssist Module 1 Video 2",
+  "module": "1",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 1 - YOUR FIRST CALL, AUTOMATED",
+      "title": "MedAssist starts with a single sentence sent to a model",
+      "subhead": "There is nothing here yet except an API key. By the end of this video MedAssist can answer a question from code.",
+      "number": "02"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM FELT",
+      "title": ["Typing questions into a chat window ", "does not scale"],
+      "body": "A human can paste one question into a website. We want our software to ask, on its own, from code, and to repeat that for many questions. To do that we have to learn how the call actually works."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE CONCEPT",
+      "title": ["An LLM call is a plain ", "request and response"],
+      "body": "We send a list of messages, each with a role. We get back a completion object. We read the reply out of it. No magic, no hidden memory."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "ONE QUESTION, ONE ROUND TRIP",
+      "title": ["One question makes ", "one round trip"],
+      "subhead": "Script sends the messages, the API runs the model, the answer comes back.",
+      "diagram": "round_trip.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "MESSAGE ROLES",
+      "title": ["Roles tell the model ", "who is speaking"],
+      "body": "system sets behavior and scope, user is the question, assistant is the model's reply. Today we send system and user. The growing list of messages is how memory will work later."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "AUTOMATING THE CALLS",
+      "title": ["One call becomes many ", "with a simple loop"],
+      "subhead": "Each call is independent. The model remembers nothing between them.",
+      "diagram": "automation_loop.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "WHERE WE GO NEXT",
+      "title": ["Next: ", "medassist.llm.client.chat"],
+      "body": "We turn this into MedAssist's real call layer: config.get_settings() plus one function, chat(messages), that the rest of the app reuses. That function is the seed of MedAssist, and Video 3 wraps it in a Gradio chat window."
+    }
+  ]
+}

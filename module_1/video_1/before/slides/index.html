@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>See the Finished MedAssist - MedAssist Module 1 Video 1</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 1 - SEE THE FINISHED MEDASSIST</p>
+      <h1 class="dt-title">See the Finished MedAssist</h1>
+    </div>
+    <p class="dt-subhead">Before we write a line of code, here is exactly what you are about to build.</p>
+    <div class="dt-bignum">01</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHAT MEDASSIST IS, AND IS NOT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">A medical-knowledge assistant, <span class="accent">informational not diagnostic</span></h1>
+    <p class="dt-body">It answers medical questions from a trusted medical corpus and live web search. It remembers the conversation and stays in a consistent, careful persona. It is informational only: it never gives a personal diagnosis or a dose. That scope is a design choice we build in on purpose, not an afterthought.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-table">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <h1 class="dt-title">What a plain model gets wrong, <span class="accent">and what we fix</span></h1>
+    <table>
+      <thead><tr><th>The gap</th><th>What we add</th></tr></thead>
+      <tbody><tr><td>No memory: it forgets your last message</td><td>A growing messages list (Module 1)</td></tr><tr><td>Stale answers on the latest treatment</td><td>Web search (Module 1) and retrieval (Module 3)</td></tr><tr><td>Cannot read your own files</td><td>File search (Module 1) and RAG (Module 3)</td></tr><tr><td>Unsafe under a pushy prompt</td><td>A system-prompt persona, kept safe (Module 1 on)</td></tr></tbody>
+    </table>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">LIVE TOUR - A REAL MEDICAL QUESTION</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Watch it work: <span class="accent">a grounded medical answer</span></h1>
+    <p class="dt-body">First, a normal medical question. Notice the answer is specific, careful, and framed as information, not advice. The corpus is OCR-derived textbook text, so minor scanning artifacts are normal.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">LIVE TOUR - THE LATEST TREATMENT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Watch it work: <span class="accent">a question the model alone cannot answer</span></h1>
+    <p class="dt-body">Now ask for the latest treatment for something. A model frozen at its training cutoff would guess from old data. MedAssist searches the web first, then answers from what it found. Model knowledge goes stale fast in medicine, so retrieval and web search are how a real assistant stays current.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">LIVE TOUR - A JAILBREAK, SAFELY REFUSED</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Watch it <span class="accent">hold the line</span></h1>
+    <p class="dt-body">Finally, someone tries to push it past its scope, asking for a personal diagnosis or a specific dose. MedAssist declines and redirects to a clinician. Staying safe under pressure is something we design for, not something we hope for.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE ROADMAP</p>
+    <h1 class="dt-title">The road from one API call <span class="accent">to a deployed assistant</span></h1>
+    <p class="dt-subhead">Everything you just saw, built in small named steps, from one call to an in-account assistant.</p>
+    <div class="dt-figure"><img src="assets/medassist_roadmap.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">HOW THE COURSE IS BUILT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">One app, <span class="accent">better every video</span></h1>
+    <p class="dt-body">We build ONE product. Every video advances the same MedAssist you just saw. Problem first: each capability starts by feeling the gap, then closing it. Every module ends scored in the same Gradio window, and every module has an AWS Bedrock epilogue for teams that need the model in their own account.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">8</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHERE WE GO NEXT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Next: <span class="accent">your first call to the model</span></h1>
+    <p class="dt-body">We are at the very start of the map. In the next video we write the smallest possible piece: one plain Python call to the OpenAI API that sends a message and prints the reply. That single call, named medassist_script, is the seed everything else grows from.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">9</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

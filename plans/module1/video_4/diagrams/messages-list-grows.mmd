@@ -1,0 +1,18 @@
+sequenceDiagram
+    autonumber
+    participant App as App (holds the list)
+    participant API as OpenAI API (stateless)
+
+    Note over App: messages = [system]
+    App->>App: add_user(messages, "turn 1")
+    App->>API: send FULL messages list
+    API-->>App: assistant reply
+    App->>App: add_assistant(messages, reply)
+
+    Note over App: messages = [system, user1, assistant1]
+    App->>App: add_user(messages, "turn 2")
+    App->>API: send FULL messages list (all prior turns included)
+    API-->>App: assistant reply (uses turn 1 for context)
+    App->>App: add_assistant(messages, reply)
+
+    Note over App: The list only grows. Memory is resending it every call.
