@@ -1,0 +1,17 @@
+flowchart TB
+    START["Space start -> ensure_index_ready()"]
+    START --> CACHED{"is the in-memory index<br/>cached (retrieve._index is not None)?"}
+
+    CACHED -->|"NO"| BUILD["build_index() reads the corpus from<br/>assets/medical_textbooks/ (in memory)<br/>-> retrieve caches it"]
+    BUILD --> READY["index READY"]
+
+    CACHED -->|"YES (idempotent)"| NOOP["no rebuild, return"]
+    NOOP --> READY
+
+    READY --> SERVE["retrieve(query) serves grounded passages"]
+
+    ALT["Storage Bucket mounted at /data<br/>with a prebuilt index -><br/>load instead of rebuild<br/>(same READY contract)"]
+    READY -.dimmed alternative.-> ALT
+
+    NOTE["the index lives in MEMORY built from the corpus,<br/>so a wiped disk loses NO durable file - it is simply rebuilt;<br/>ensure_index_ready makes that explicit and testable"]
+    SERVE -.-> NOTE

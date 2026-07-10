@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Choosing Hardware and Handling Persistence</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 7 - DEPLOY MEDASSIST</p>
+      <h1 class="dt-title">Choosing Hardware and Handling Persistence</h1>
+    </div>
+    <p class="dt-subhead">Two settings can quietly break a live Space: the hardware tier, and the disk you assume survives a restart</p>
+    <div class="dt-bignum">05</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">MODULE 7 - THE FIRST DIAGRAM</p>
+    <h1 class="dt-title">The Space filesystem <span class="accent">is ephemeral</span></h1>
+    <p class="dt-subhead">Wiped on every restart - old Persistent Storage is discontinued</p>
+    <div class="dt-figure"><img src="assets/ephemeral_wipe_pain.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">MODULE 7 - THE SECOND DIAGRAM</p>
+    <h1 class="dt-title">The fix: <span class="accent">rebuild on start, idempotently</span></h1>
+    <p class="dt-subhead">ensure_index_ready() - the in-memory index is simply rebuilt</p>
+    <div class="dt-figure"><img src="assets/rebuild_on_start_contract.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">MODULE 7 - THE THIRD DIAGRAM</p>
+    <h1 class="dt-title">Size the tier <span class="accent">to the work it does</span></h1>
+    <p class="dt-subhead">Remote inference means CPU-bound - a GPU would be wasted money</p>
+    <div class="dt-figure"><img src="assets/hardware_tier_choice.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">TAKE-HOME</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Stateless-app discipline</h1>
+    <p class="dt-body">Never assume the local disk persists; rebuild derived state on start or store it durably (Storage Bucket / Hub repo / object store). Size hardware to measured need, not a worst-case guess. For a medical app, ephemeral-by-default is also a safety feature: per-user uploads (potential PII) should NOT persist into shared durable storage.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">NEXT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Restart-safe and right-sized - now for many users</h1>
+    <p class="dt-body">Next video: the app is restart-safe and right-sized, but not yet safe for MANY simultaneous users. Video 6 adds per-session gr.State, sensible queue concurrency, and stranger-upload isolation so a stranger's upload never enters the shared FAISS index that ensure_index_ready() rebuilds.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

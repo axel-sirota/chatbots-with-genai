@@ -1,0 +1,14 @@
+flowchart LR
+    WRITE["app writes derived state<br/>to local disk (e.g. an index file)"]
+    RUN["Running:<br/>answers work,<br/>disk is full of runtime files"]
+    RESTART["Restart or rebuild<br/>(deploy, idle timeout, crash)"]
+    WRITE --> RUN --> RESTART
+
+    RESTART -->|"filesystem WIPED"| WIPE["up to ~50GB non-persistent disk reset<br/>old Persistent Storage feature discontinued"]
+
+    WIPE --> FRESH["Fresh process, empty disk:<br/>any file written at runtime is GONE"]
+
+    FRESH -->|"if MedAssist depended on a<br/>durable on-disk index file"| BROKEN["no retrieval brain -><br/>broken answers after the first restart"]
+
+    SAFE["two safe options:<br/>1) rebuild derived state on start from the source corpus<br/>2) load it from a mounted Storage Bucket (durable volume)"]
+    FRESH -.-> SAFE
