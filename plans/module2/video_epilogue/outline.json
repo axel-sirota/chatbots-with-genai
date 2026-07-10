@@ -1,0 +1,58 @@
+{
+  "title": "The Agent on Bedrock - MedAssist Module 2 Epilogue",
+  "module": "2",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 2 EPILOGUE - BEDROCK AGENT",
+      "title": "The Agent on Bedrock",
+      "subhead": "The full production agent, now running inside your own AWS account, by changing one config string.",
+      "number": "EP"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PAIN",
+      "title": ["Some teams cannot send ", "medical text to an outside API"],
+      "body": "A hospital or insurer often cannot ship prompts to a third-party endpoint. The Module 2 agent calls OpenAI by default."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "WHY THIS IS EASY NOW",
+      "title": ["We already paid ", "for this in video 6"],
+      "subhead": "The whole agent sits on one LiteLLM call layer, so the provider is just a string. Contrast: the Module 1 epilogue had to hand-edit the call function.",
+      "diagram": "litellm_provider_swap_bedrock.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE SWAP",
+      "title": ["Change ", "one string"],
+      "body": "MEDASSIST_MODEL_ID=openai/gpt-4o-mini becomes bedrock/us.anthropic.claude-3-5-haiku-20241022-v1:0. The graph, tools, mem0, and guardrails do not change. Use the us. cross-region inference profile id, or Bedrock raises a ValidationException about on-demand throughput."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE SUBTLETY",
+      "title": ["Two paths ", "read the same string"],
+      "subhead": "The direct LiteLLM call uses bedrock/... as-is; the LangGraph agent path converts it to bedrock:... for init_chat_model. LiteLLM reads AWS_REGION_NAME (not AWS_REGION); bedrock_converse/... selects the newer Converse model.",
+      "diagram": "bedrock_model_string_two_paths.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "CREDENTIALS",
+      "title": ["Credentials and region ", "stay in the environment"],
+      "body": "AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_REGION_NAME via getpass; never hardcode; do not pass an api_key for Bedrock."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "TRUST BOUNDARY",
+      "title": ["Why a medical team ", "picks in-account"],
+      "subhead": "Prompts and completions stay in the AWS account, are not stored or logged, are not used to train base models, and Bedrock is HIPAA eligible.",
+      "diagram": "bedrock_trust_boundary.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "PRODUCTION NOTE + BRIDGE",
+      "title": ["Retry the right errors; ", "one weakness remains"],
+      "body": "Retry ThrottlingException / ModelTimeoutException / ServiceUnavailableException with exponential backoff plus jitter; do NOT retry ValidationException / AccessDeniedException. The agent is now in-account, but file_search is still keyword only, which is what Module 3 fixes with real RAG."
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Swapping the Model Provider with LiteLLM - MedAssist Module 2 Video 6</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 2 - LITELLM PROVIDER SWAP</p>
+      <h1 class="dt-title">Your Agent Works. Now Your Boss Wants Claude Sonnet.</h1>
+    </div>
+    <p class="dt-subhead">A great agent welded to one vendor is one request away from a rewrite.</p>
+    <div class="dt-bignum">06</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <h1 class="dt-title">Provider lock-in: <span class="accent">welded to OpenAI</span></h1>
+    <p class="dt-subhead">chat() imports OpenAI(), calls .chat.completions.create, and parses an OpenAI response. Switching providers means a new import, a new client, and new response parsing.</p>
+    <div class="dt-figure"><img src="assets/provider_lockin_pain.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE FIX - ONE CALL, ANY PROVIDER</p>
+    <h1 class="dt-title">The LiteLLM hub: <span class="accent">one call, any provider</span></h1>
+    <p class="dt-subhead">litellm.completion(model=string, messages=...) speaks OpenAI format in and out for openai/, anthropic/, and bedrock/ models alike. The provider is just the prefix.</p>
+    <div class="dt-figure"><img src="assets/litellm_hub.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE FIX - CONFIG-DRIVEN SWAP</p>
+    <h1 class="dt-title">Put the provider <span class="accent">in config</span></h1>
+    <p class="dt-subhead">The model string moves into config.get_settings().model_id. chat(messages) -&gt; str never changes shape, so the graph and every tool built on top of it keep working untouched.</p>
+    <div class="dt-figure"><img src="assets/config_string_swap.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-table">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <h1 class="dt-title">Production take-homes <span class="accent">for a swappable model layer</span></h1>
+    <table>
+      <thead><tr><th>Practice</th><th>Why it matters</th></tr></thead>
+      <tbody><tr><td>Fallback model list</td><td>A rate limit or outage on one provider does not take the assistant down</td></tr><tr><td>completion_cost(response)</td><td>Compare and budget spend per model across providers</td></tr><tr><td>Provider as a residency decision</td><td>Bedrock in-region keeps PHI inside your AWS account</td></tr><tr><td>Pin litellm &gt;=1.89</td><td>Avoid the compromised 1.82.7 / 1.82.8 supply-chain builds</td></tr></tbody>
+    </table>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHERE WE GO NEXT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">The model sits behind LiteLLM. <span class="accent">Next: real memory.</span></h1>
+    <p class="dt-body">The Bedrock epilogue for this module is now just a model-string change, not a rewrite. Next video, we give MedAssist real memory with mem0, so it remembers salient facts across turns and sessions instead of only replaying the message list.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Hand Loop Gets Clunky, Enter LangGraph - MedAssist Module 2 Video 5</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 2  -  VIDEO 5</p>
+      <h1 class="dt-title">Enter LangGraph</h1>
+    </div>
+    <p class="dt-subhead">Our loop works, but we wrote all of it</p>
+    <div class="dt-bignum">05</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">The plumbing <span class="accent">does not scale</span></h1>
+    <p class="dt-body">To add memory or retries next, we would thread more code through run_loop. The mechanic is sound, but every new capability means more hand-written wiring in one function.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">CONCEPT A  -  AN AGENT IS A GRAPH</p>
+    <h1 class="dt-title">An agent is a <span class="accent">state graph</span></h1>
+    <p class="dt-subhead">A model node, a tool node, and a loop edge - create_react_agent gives us exactly this</p>
+    <div class="dt-figure"><img src="assets/react-agent-graph.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">INTO THE BUILD</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Same tools, <span class="accent">same prompt</span></h1>
+    <p class="dt-body">We hand LangGraph our two tools and our system prompt, and get the same agent back as a compiled graph. Nothing new is invented; the graph is a mature implementation of the loop we already know.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">CONCEPT B  -  WHAT ACTUALLY CHANGES</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">The behavior is <span class="accent">identical</span></h1>
+    <p class="dt-body">Switching to a library is only worth it if the agent behaves the same. The hand loop chose a tool, ran it, observed, and looped until it answered. The graph does exactly that - only the amount of code we maintain changes.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-imgright">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <div class="dt-left">
+      <h1 class="dt-title">Boxes we <span class="accent">no longer own</span></h1>
+      <ul class="dt-bullets"><li>build tool specs</li><li>call the model and parse tool_calls</li><li>dispatch each call by name</li><li>append the result and re-loop</li><li>the max_steps cap</li></ul>
+    </div>
+    <div class="dt-card"><img src="assets/handloop-to-graph.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">CONCEPT B  -  HAND LOOP TO ONE CALL</p>
+    <h1 class="dt-title">One call replaces <span class="accent">the whole loop</span></h1>
+    <p class="dt-subhead">Every hand-loop box maps to a single create_react_agent(model, tools, prompt)</p>
+    <div class="dt-figure"><img src="assets/handloop-to-graph.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">INTO THE BUILD</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Write <span class="accent">graph.py</span></h1>
+    <p class="dt-body">We add build_agent and run_agent in agent/graph.py, keep loop.py as the teaching reference, and confirm the graph answers a tool-using turn just like the loop did - same string in, same string out.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">8</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

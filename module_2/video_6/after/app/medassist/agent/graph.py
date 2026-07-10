@@ -1,0 +1,72 @@
+"""medassist.agent.graph - the LangGraph react agent (replaces the hand loop).
+
+Video 5: the hand-rolled loop gets clunky once tools, retries, and routing pile up. LangGraph gives
+us the same reason-act-observe agent as a battle-tested graph in one call. graph.py becomes the spine
+the Gradio app uses; loop.py stays only as the teaching reference.
+
+We use create_react_agent from langgraph.prebuilt (the function the course teaches). Note: in
+LangGraph v1 this is being superseded by langchain.agents.create_agent (same idea, system_prompt=
+instead of prompt=); create_react_agent still works and is the clearest name for teaching the concept.
+Tools are plain Python functions; the model is selected by an init-chat-model string ("openai:...").
+"""
+
+from __future__ import annotations
+
+from langgraph.prebuilt import create_react_agent
+
+from medassist.config import get_settings
+from medassist.memory.conversation import SYSTEM_PROMPT
+from medassist.tools import file_search as file_search_mod
+from medassist.tools import web_search as web_search_mod
+
+
+def web_search(query: str) -> str:
+    """Search the public web for current information."""
+    results = web_search_mod.web_search(query)
+    return "\n".join(f"{r['title']}: {r['snippet']} ({r['link']})" for r in results[:5])
+
+
+def file_search(query: str) -> str:
+    """Search MedAssist's local medical-textbook library for relevant passages."""
+    results = file_search_mod.file_search(query)
+    return "\n".join(f"[{r['source']}] {r['text'][:300]}" for r in results)
+
+
+# The default toolset for the agent: the two Module 1 functions, by exact name.
+DEFAULT_TOOLS = [web_search, file_search]
+
+
+def _model_string() -> str:
+    """The init-chat-model string for the agent's model (from config).
+
+    Module 5/config uses plain 'gpt-4o-mini'; LangGraph/LiteLLM want a provider-prefixed string.
+    Video 6 makes config return the LiteLLM form; here we accept either and prefix with openai: if
+    no provider is present.
+    """
+    model_id = get_settings().model_id
+    if ":" in model_id or "/" in model_id:
+        return model_id.replace("/", ":", 1)
+    return f"openai:{model_id}"
+
+
+def build_agent(tools: list | None = None, prompt: str = SYSTEM_PROMPT):
+    """Build the MedAssist LangGraph react agent.
+
+    tools defaults to web_search + file_search; prompt defaults to the Module 1 SYSTEM_PROMPT (the
+    MedAssist persona). Returns a compiled graph; call .invoke({"messages": [...]}) to run a turn.
+    """
+    return create_react_agent(
+        _model_string(),
+        tools=tools if tools is not None else DEFAULT_TOOLS,
+        prompt=prompt,
+    )
+
+
+def run_agent(user_message: str, tools: list | None = None) -> str:
+    """Convenience: build the agent, run one user message, and return the final answer string.
+
+    This gives the graph the same simple answer contract the hand loop had (run_loop).
+    """
+    agent = build_agent(tools=tools)
+    result = agent.invoke({"messages": [{"role": "user", "content": user_message}]})
+    return result["messages"][-1].content

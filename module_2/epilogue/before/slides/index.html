@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Agent on Bedrock - MedAssist Module 2 Epilogue</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 2 EPILOGUE - BEDROCK AGENT</p>
+      <h1 class="dt-title">The Agent on Bedrock</h1>
+    </div>
+    <p class="dt-subhead">The full production agent, now running inside your own AWS account, by changing one config string.</p>
+    <div class="dt-bignum">EP</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PAIN</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Some teams cannot send <span class="accent">medical text to an outside API</span></h1>
+    <p class="dt-body">A hospital or insurer often cannot ship prompts to a third-party endpoint. The Module 2 agent calls OpenAI by default.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHY THIS IS EASY NOW</p>
+    <h1 class="dt-title">We already paid <span class="accent">for this in video 6</span></h1>
+    <p class="dt-subhead">The whole agent sits on one LiteLLM call layer, so the provider is just a string. Contrast: the Module 1 epilogue had to hand-edit the call function.</p>
+    <div class="dt-figure"><img src="assets/litellm_provider_swap_bedrock.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE SWAP</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Change <span class="accent">one string</span></h1>
+    <p class="dt-body">MEDASSIST_MODEL_ID=openai/gpt-4o-mini becomes bedrock/us.anthropic.claude-3-5-haiku-20241022-v1:0. The graph, tools, mem0, and guardrails do not change. Use the us. cross-region inference profile id, or Bedrock raises a ValidationException about on-demand throughput.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE SUBTLETY</p>
+    <h1 class="dt-title">Two paths <span class="accent">read the same string</span></h1>
+    <p class="dt-subhead">The direct LiteLLM call uses bedrock/... as-is; the LangGraph agent path converts it to bedrock:... for init_chat_model. LiteLLM reads AWS_REGION_NAME (not AWS_REGION); bedrock_converse/... selects the newer Converse model.</p>
+    <div class="dt-figure"><img src="assets/bedrock_model_string_two_paths.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">CREDENTIALS</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Credentials and region <span class="accent">stay in the environment</span></h1>
+    <p class="dt-body">AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_REGION_NAME via getpass; never hardcode; do not pass an api_key for Bedrock.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">TRUST BOUNDARY</p>
+    <h1 class="dt-title">Why a medical team <span class="accent">picks in-account</span></h1>
+    <p class="dt-subhead">Prompts and completions stay in the AWS account, are not stored or logged, are not used to train base models, and Bedrock is HIPAA eligible.</p>
+    <div class="dt-figure"><img src="assets/bedrock_trust_boundary.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">PRODUCTION NOTE + BRIDGE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Retry the right errors; <span class="accent">one weakness remains</span></h1>
+    <p class="dt-body">Retry ThrottlingException / ModelTimeoutException / ServiceUnavailableException with exponential backoff plus jitter; do NOT retry ValidationException / AccessDeniedException. The agent is now in-account, but file_search is still keyword only, which is what Module 3 fixes with real RAG.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">8</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Add a Few Small Tools for Practice - MedAssist Module 2 Video 8</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 2 - SMALL TOOLS</p>
+      <h1 class="dt-title">Ask the Agent to Multiply Two Awkward Numbers</h1>
+    </div>
+    <p class="dt-subhead">It answers instantly and confidently, and it is wrong.</p>
+    <div class="dt-bignum">08</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">A model pattern-matches <span class="accent">math, it does not compute</span></h1>
+    <p class="dt-body">Common sums it has seen a lot look right; unusual ones quietly fail, and the model is just as confident either way. "What is today's date" has no answer inside a frozen model at all.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT - DELEGATE THE EXACT JOBS</p>
+    <h1 class="dt-title">Not a better prompt, <span class="accent">a deterministic tool</span></h1>
+    <p class="dt-subhead">Hand exact math and the current time to deterministic tools the agent calls. The model decides WHEN to compute; the tool decides WHAT the number is.</p>
+    <div class="dt-figure"><img src="assets/why-tools-not-the-model.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">BRIDGE INTO THE BUILD</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">A calculator <span class="accent">that never guesses</span></h1>
+    <p class="dt-body">We write a calculator tool that parses and computes safely (no eval), so the agent gets the exact answer every time.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE HOOK</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Adding a tool <span class="accent">should be boring now</span></h1>
+    <p class="dt-body">We spent four videos earning a clean tool contract; this is where we cash it in.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">A tool used to mean <span class="accent">a schema and a detector</span></h1>
+    <p class="dt-body">Early on, wiring a tool meant a schema, a detector, and dispatch code. After LangGraph, a tool is just a plain Python function with a good docstring. Proving it is the point of this video.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT - REGISTER AND ROUTE</p>
+    <h1 class="dt-title">One list line, <span class="accent">the agent routes by docstring</span></h1>
+    <p class="dt-subhead">Register a function by adding it to DEFAULT_TOOLS; the agent reads each docstring and routes by description. More is not better: keep descriptions tight and the surface small.</p>
+    <div class="dt-figure"><img src="assets/tool-list-grows.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">BRIDGE INTO THE BUILD</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Five tools, <span class="accent">one discipline</span></h1>
+    <p class="dt-body">We add now() and a medical-flavored bmi(), drop all three into the same list, and watch the agent pick the right one. A tool must be deterministic, return a clean string, and report errors instead of throwing.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">8</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

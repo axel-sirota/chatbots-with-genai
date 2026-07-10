@@ -1,0 +1,58 @@
+{
+  "title": "See Inside the Agent with Observability - MedAssist Module 2 Video 11",
+  "module": "2",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 2 - OBSERVABILITY",
+      "title": "Your Agent Works. But When It Misbehaves, Can You See Why?",
+      "subhead": "A hardened agent that still cannot tell you which step ran, how long, or what it cost.",
+      "number": "11"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["A slow or expensive run, ", "with nowhere to look"],
+      "body": "Retries and guardrails made the agent safe. They did not make it inspectable. When a run is slow or costly, there is no way to attribute the time or the dollars to any one step."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "CONCEPT A - THE AGENT AS A BLACK BOX",
+      "title": ["A trace is just ", "an ordered list of spans"],
+      "subhead": "Observability means one span per step: a name, a latency, tokens, and cost. A trace is the ordered list of those spans.",
+      "diagram": "agent_black_box.mmd"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "CONCEPT B - CAPTURING A SPAN",
+      "title": ["One tool, ", "two ways to use it"],
+      "subhead": "A context manager or a decorator measures latency with perf_counter, reads token/cost from the LiteLLM response, and appends a Span to an in-memory list you read after the run.",
+      "diagram": "span_capture.mmd"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "WHERE THE HOOKS SIT",
+      "title": ["A span around ", "every step"],
+      "subhead": "A decorator span wraps every tool call on the real agent path. A context-manager span wraps the model call wherever the call layer is used directly. All spans flow into one _TRACES list.",
+      "diagram": "trace_hooks_in_graph.mmd"
+    },
+    {
+      "layout": "table",
+      "title": ["Production observability ", "practices"],
+      "headers": ["Practice", "Why it matters"],
+      "rows": [
+        ["Attribute latency per step", "The number you debug with"],
+        ["Attach token and cost to the model span", "The number you budget with"],
+        ["Correlate spans across the agent chain", "See the whole turn, not isolated steps"],
+        ["Use a real backend when you outgrow a list", "OpenTelemetry GenAI conventions, Langfuse"],
+        ["Instrument one workflow end to end first", "Depth over breadth beats a dashboard nobody trusts"]
+      ]
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "WHERE WE GO NEXT",
+      "title": ["The agent is instrumented. ", "Next: score it."],
+      "body": "Next we run the whole agent in Gradio and score it against the Module 1 baseline (Video 12); the tool-call traces we added here are what let you inspect part of the latency and cost behind that scored run. Module 6.5 later upgrades this tracer to Langfuse without changing the trace surface."
+    }
+  ]
+}

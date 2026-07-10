@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>See Inside the Agent with Observability - MedAssist Module 2 Video 11</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 2 - OBSERVABILITY</p>
+      <h1 class="dt-title">Your Agent Works. But When It Misbehaves, Can You See Why?</h1>
+    </div>
+    <p class="dt-subhead">A hardened agent that still cannot tell you which step ran, how long, or what it cost.</p>
+    <div class="dt-bignum">11</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">A slow or expensive run, <span class="accent">with nowhere to look</span></h1>
+    <p class="dt-body">Retries and guardrails made the agent safe. They did not make it inspectable. When a run is slow or costly, there is no way to attribute the time or the dollars to any one step.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">CONCEPT A - THE AGENT AS A BLACK BOX</p>
+    <h1 class="dt-title">A trace is just <span class="accent">an ordered list of spans</span></h1>
+    <p class="dt-subhead">Observability means one span per step: a name, a latency, tokens, and cost. A trace is the ordered list of those spans.</p>
+    <div class="dt-figure"><img src="assets/agent_black_box.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">CONCEPT B - CAPTURING A SPAN</p>
+    <h1 class="dt-title">One tool, <span class="accent">two ways to use it</span></h1>
+    <p class="dt-subhead">A context manager or a decorator measures latency with perf_counter, reads token/cost from the LiteLLM response, and appends a Span to an in-memory list you read after the run.</p>
+    <div class="dt-figure"><img src="assets/span_capture.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHERE THE HOOKS SIT</p>
+    <h1 class="dt-title">A span around <span class="accent">every step</span></h1>
+    <p class="dt-subhead">A decorator span wraps every tool call on the real agent path. A context-manager span wraps the model call wherever the call layer is used directly. All spans flow into one _TRACES list.</p>
+    <div class="dt-figure"><img src="assets/trace_hooks_in_graph.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-table">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <h1 class="dt-title">Production observability <span class="accent">practices</span></h1>
+    <table>
+      <thead><tr><th>Practice</th><th>Why it matters</th></tr></thead>
+      <tbody><tr><td>Attribute latency per step</td><td>The number you debug with</td></tr><tr><td>Attach token and cost to the model span</td><td>The number you budget with</td></tr><tr><td>Correlate spans across the agent chain</td><td>See the whole turn, not isolated steps</td></tr><tr><td>Use a real backend when you outgrow a list</td><td>OpenTelemetry GenAI conventions, Langfuse</td></tr><tr><td>Instrument one workflow end to end first</td><td>Depth over breadth beats a dashboard nobody trusts</td></tr></tbody>
+    </table>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHERE WE GO NEXT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">The agent is instrumented. <span class="accent">Next: score it.</span></h1>
+    <p class="dt-body">Next we run the whole agent in Gradio and score it against the Module 1 baseline (Video 12); the tool-call traces we added here are what let you inspect part of the latency and cost behind that scored run. Module 6.5 later upgrades this tracer to Langfuse without changing the trace surface.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

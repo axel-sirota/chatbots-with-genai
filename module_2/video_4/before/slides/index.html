@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Second Tool and Letting the Agent Choose - MedAssist Module 2 Video 4</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 2 - MULTI-TOOL ROUTING</p>
+      <h1 class="dt-title">A Second Tool, and Letting the Agent Choose</h1>
+    </div>
+    <p class="dt-subhead">One tool is no choice.</p>
+    <div class="dt-bignum">04</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Our agent can search the web, <span class="accent">but not its own library</span></h1>
+    <p class="dt-body">Ask a textbook question like how insulin lowers blood glucose, and the web-only agent either guesses from memory or runs a web search for something we already own. We need a second tool AND a way to pick.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT</p>
+    <h1 class="dt-title">Register file_search next to web_search. <span class="accent">The model routes</span></h1>
+    <p class="dt-subhead">The model reads BOTH descriptions and picks. The routing lives entirely in the tool names and descriptions, not in code we write.</p>
+    <div class="dt-figure"><img src="assets/tool-routing-decision.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">BRIDGE INTO THE BUILD</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">One wrapper, <span class="accent">dropped into the same TOOLS dict</span></h1>
+    <p class="dt-body">We add a file_search wrapper to the loop, drop it into the same TOOLS dict, and watch the agent choose differently per question.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE HOOK</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">What if the model names <span class="accent">a tool that does not exist</span></h1>
+    <p class="dt-body">The model can hallucinate a tool name, and a naive dispatcher would crash the whole run.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Two tools means <span class="accent">the dispatcher must look names up</span></h1>
+    <p class="dt-body">An unknown name, or bad JSON arguments, must not kill the loop mid-answer.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT</p>
+    <h1 class="dt-title">Look the name up. <span class="accent">Never index and crash</span></h1>
+    <p class="dt-subhead">_run_tool looks the name up in TOOLS, runs the function on parsed arguments, and returns a clean error string for an unknown name.</p>
+    <div class="dt-figure"><img src="assets/dispatch-by-name.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">BRIDGE INTO THE BUILD</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Wire the dispatcher. <span class="accent">Prove it never crashes</span></h1>
+    <p class="dt-body">We wire the dispatcher to route by name and prove an unknown tool yields a clean message instead of a crash. Next video: the hand loop gets clunky, so we re-express this as a LangGraph react agent.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">8</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+{
+  "title": "Real Memory with mem0 - MedAssist Module 2 Video 7",
+  "module": "2",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 2 - REAL MEMORY WITH MEM0",
+      "title": "Our Agent Forgets You the Moment You Leave",
+      "subhead": "The messages list remembers this chat and nothing else.",
+      "number": "07"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["A new session ", "knows nothing"],
+      "body": "Ask MedAssist to recall \"I am allergic to penicillin\" in a new session; it cannot. And a very long chat means resending a huge transcript every single turn just to keep the context alive."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT - TWO KINDS OF MEMORY",
+      "title": ["Short-term list, ", "long-term facts"],
+      "subhead": "The messages list handles this turn, resent each call, gone at session end. mem0 handles what should outlive the turn: a small set of salient facts, stored per user. We keep both.",
+      "diagram": "two-memories.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "BRIDGE INTO THE BUILD",
+      "title": ["mem0, ", "alongside the messages list"],
+      "body": "We add mem0 alongside the existing messages list to hold the long-term facts. The list is unchanged; mem0 is a new module that lives next to it."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE HOOK",
+      "title": ["Remembering is ", "not logging"],
+      "body": "We do not store the whole transcript. We store the facts worth keeping."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["A raw dump ", "is noise"],
+      "body": "Dumping every message would be noise: \"hello are you there\", \"ok so\", \"thanks bye\". We want \"allergic to penicillin\", not a transcript of small talk."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT - ADD AND SEARCH",
+      "title": ["Extract, dedupe, ", "store, recall"],
+      "subhead": "add() extracts facts, dedupes them, and stores them per user. search() recalls the relevant ones. user_id scopes everything.",
+      "diagram": "mem0-add-search.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "BRIDGE INTO THE BUILD",
+      "title": ["mem0_store.py: ", "remember and recall"],
+      "body": "We write mem0_store.py with remember() and recall(), and prove a fact stored once is recalled later. Full wiring into the agent's response path lands in Video 12; next video we add a few small utility tools to show how cheaply the tool pattern extends."
+    }
+  ]
+}

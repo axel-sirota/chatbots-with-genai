@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What Makes Something an Agent - MedAssist Module 2 Video 1</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 2 - WHAT MAKES SOMETHING AN AGENT</p>
+      <h1 class="dt-title">What Makes Something an Agent</h1>
+    </div>
+    <p class="dt-subhead">We finished Module 1 with a real chatbot. Before we write a line of agent code, let us be precise about what that word means.</p>
+    <div class="dt-bignum">01</div>
+  </section>
+
+  <section class="dt-table">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <h1 class="dt-title">From a chatbot <span class="accent">to an agent</span></h1>
+    <table>
+      <thead><tr><th>Module 1: chatbot</th><th>Module 2: agent</th></tr></thead>
+      <tbody><tr><td>Remembers the conversation</td><td>Keeps the same memory and persona</td></tr><tr><td>web_search and file_search exist</td><td>Same two functions, now exposed to the model</td></tr><tr><td>WE call those functions by hand</td><td>The model decides when to call them</td></tr><tr><td>Answers one turn, then stops</td><td>Keeps going until the job is done</td></tr></tbody>
+    </table>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">A chatbot answers once <span class="accent">and stops</span></h1>
+    <p class="dt-body">Ask MedAssist for the latest treatment guidance for a condition. To answer well it would need to search the web first, read what it found, and then write the answer. A single model call cannot do that. It answers in one pass from what it already knows, which may be out of date, and then it stops. It has no way to say to itself, I should look this up first.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Some questions need <span class="accent">more than one step</span></h1>
+    <p class="dt-body">Now imagine a question that needs a calculation, then a lookup, then a careful answer. A human would do those steps one at a time, checking each result before the next. A one-shot call has to do it all in a single breath, with no chance to look at an intermediate result and adjust. That is exactly where one call falls short and a loop wins.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE DEFINITION</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">An agent is <span class="accent">a model in a loop</span></h1>
+    <p class="dt-body">An agent is the same model, placed inside a loop. Each time around it reasons about what to do, optionally takes an action such as calling a tool, observes the result, and decides whether it is done. It keeps going until the task is finished or it hits a safety cap. Anthropic put it simply: agents are language models autonomously using tools in a loop. A chatbot is one call. An agent is a loop until done.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">MODULE 2 - ONE CALL VERSUS A LOOP</p>
+    <h1 class="dt-title">One call versus <span class="accent">a loop</span></h1>
+    <p class="dt-subhead">Left: one call, one answer, stop. Right: reason, act, observe, loop back, until a done condition or a max steps cap.</p>
+    <div class="dt-figure"><img src="assets/chatbot_vs_agent_loop.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">A SUBTLETY</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">A loop alone is not enough, <span class="accent">it needs hands</span></h1>
+    <p class="dt-body">A loop with no tools wired in can only talk to itself. It reasons, produces text, reads its own text, reasons again. Useful for thinking out loud, but it still cannot reach the web or your files. That is why Module 2 builds the loop first, in plain Python, so you see the mechanic with nothing hidden, and only then gives it hands by exposing web_search and file_search as tools.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHY BY HAND FIRST</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">We build the loop by hand <span class="accent">before reaching for a framework</span></h1>
+    <p class="dt-body">We could start with a framework. We will not, not yet. Building the loop in plain Python first means nothing is magic: you will see exactly how the model is asked, how a tool call is detected, how the result is fed back. Once that is concrete, switching to LangGraph later is a relief, not a mystery. Start simple, add machinery only when the simple version starts to hurt.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">8</div>
+  </section>
+
+  <section class="dt-table">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <h1 class="dt-title">What we will build, <span class="accent">one felt problem at a time</span></h1>
+    <table>
+      <thead><tr><th>Video</th><th>The gap, then the fix</th></tr></thead>
+      <tbody><tr><td>Video 2</td><td>The loop itself, in pure Python (you are here next)</td></tr><tr><td>Videos 3 to 4</td><td>Give it hands: the web_search tool, then a second tool and letting it choose</td></tr><tr><td>Video 5</td><td>The hand loop gets clunky, so we move to LangGraph</td></tr><tr><td>Video 6</td><td>Swap the model with one line using LiteLLM</td></tr><tr><td>Videos 7 to 8</td><td>Real memory across sessions with mem0, plus a few small tools</td></tr><tr><td>Videos 9 to 11</td><td>Guardrails that refuse to diagnose, error handling and retries, a cap, observability</td></tr><tr><td>Video 12</td><td>Run the whole agent in the same Gradio window and score it against the chatbot</td></tr></tbody>
+    </table>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">9</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHY THIS MATTERS HERE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">An agent that <span class="accent">stays in its lane</span></h1>
+    <p class="dt-body">For a medical assistant the stakes are higher, so the loop is not enough on its own. Later in this module we add guardrails so the agent refuses to diagnose and resists being talked out of its scope, and we add observability so every step, tool call, and cost can be inspected and audited. MedAssist stays informational, not diagnostic, the whole way through. Powerful and careful, both.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">10</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHERE WE GO NEXT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Next: build the loop <span class="accent">in pure Python</span></h1>
+    <p class="dt-body">Enough definition. In the next video we build the agent loop by hand, a plain while loop that calls the model, feeds its output back, and stops at a done condition or a max-steps cap, with no tools yet. That is the seed everything else in this module grows from.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">11</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>
