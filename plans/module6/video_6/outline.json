@@ -29,9 +29,16 @@
       "body": "One small function, agents/delegate_policy.py should_delegate() - a heuristic with no model call."
     },
     {
+      "layout": "opener",
+      "eyebrow": "MODULE 6 - ONE AGENT TO TWO",
+      "title": "Gate the Delegate, Not the Conversation",
+      "subhead": "A correct trigger does nothing until the chatbot actually consults it.",
+      "number": "06"
+    },
+    {
       "layout": "statement",
       "eyebrow": "THE PROBLEM FELT (GROUP 2)",
-      "title": ["Gate the delegate, ", "not the conversation"],
+      "title": ["A trigger nobody ", "checks does nothing"],
       "body": "Even a correct trigger does nothing if the chatbot does not consult it first. The gate has to sit in answer() before delegate_to_researcher, or the researcher still runs on every turn."
     },
     {
