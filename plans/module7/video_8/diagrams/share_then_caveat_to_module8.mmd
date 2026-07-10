@@ -1,0 +1,17 @@
+flowchart LR
+    A["probe the live Space"]
+    B["scoreboard_markdown:<br/>kind | question | hosted answer<br/>(green = passes)"]
+    C["share the public URL<br/>(https://owner-medassist.hf.space):<br/>public visibility, embed via iframe,<br/>anyone can open it"]
+    STOP["STOP: but a PUBLIC Space<br/>is reach, not a vault"]
+
+    A --> B --> C --> STOP
+
+    PANEL["do NOT put regulated/PHI data in a public Space;<br/>the medical disclaimer (informational, not diagnostic)<br/>must hold on the public URL"]
+    STOP -.-> PANEL
+
+    STOP -->|"dashed"| EPILOGUE["Module 7 epilogue: keep the public front end,<br/>move the model + Knowledge Base into<br/>your AWS account (Bedrock), least-privilege keys"]
+    STOP -->|"dashed"| M8["Module 8: AWS-native, in-account,<br/>HIPAA-ready deploy<br/>(ECR + ECS/Fargate + Terraform)"]
+
+    CAPTION["go live and share is the course promise made real;<br/>the honest next step is where regulated data actually belongs"]
+    EPILOGUE -.-> CAPTION
+    M8 -.-> CAPTION
