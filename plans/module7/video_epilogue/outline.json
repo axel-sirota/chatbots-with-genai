@@ -1,0 +1,62 @@
+{
+  "title": "A Public Space Backed by Bedrock",
+  "module": "7",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 7 EPILOGUE",
+      "title": "A Public Space Backed by Bedrock",
+      "subhead": "Keep the convenient public front end - move the model and the medical data into your own AWS account",
+      "number": "E"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PAIN",
+      "title": "Our public Space is the wrong place for regulated data",
+      "body": "Module 7 put MedAssist on a URL anyone can open - great for reach - but the bot it serves still calls the OpenAI API and retrieves from a laptop index or Pinecone. The model and the medical text live OUTSIDE your AWS account, reachable from a public box. For a hospital or insurer that is the dealbreaker, not the chat quality."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE THIN-CLIENT PICTURE",
+      "title": ["Keep the front end, ", "move the brain in-account"],
+      "subhead": "The SAME public Space, but the model and retrieval arrows now point in-account",
+      "diagram": "space_thin_client_vs_in_account.mmd"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "TWO CONFIG SEAMS",
+      "title": ["Two seams we already built ", "absorb the swap"],
+      "subhead": "LiteLLM (Module 2) and public_retrieve (Module 3) - only config changes",
+      "diagram": "space_two_config_seams_to_bedrock.mmd"
+    },
+    {
+      "layout": "table",
+      "title": ["Three Bedrock details ", "that bite on a Space"],
+      "headers": ["Detail", "Why it matters"],
+      "rows": [
+        ["us. inference-profile prefix", "required, or a ValidationException"],
+        ["AWS_REGION_NAME vs AWS_DEFAULT_REGION", "LiteLLM reads the first, boto3 the second - set both"],
+        ["No api_key Secret for Bedrock", "passing one breaks the AWS credential chain"]
+      ]
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "SCOPED KEYS",
+      "title": "Give the Space the smallest possible key",
+      "body": "The Space holds only a least-privilege IAM credential, allowed ONLY bedrock:InvokeModel on the one Claude inference-profile ARN and bedrock:Retrieve on the one KB ARN - nothing else in the account. A leaked Space key can do only those two things, not roam your account."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE HONEST BOUNDARY",
+      "title": ["A public Space ", "is NOT a HIPAA boundary"],
+      "subhead": "Eligible is not compliant",
+      "diagram": "space_data_boundary_and_scoped_keys.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "PRODUCTION NOTE + BRIDGE",
+      "title": "Scope the key, then graduate to the VPC",
+      "body": "Keep PHI off the public network with VPC endpoints / PrivateLink for bedrock-runtime, KMS encryption, and CloudTrail. The public Space backed by Bedrock is the convenient demo boundary; Module 8 is the real one: the AWS-native, in-account, HIPAA-ready deployment (Docker + ECR + ECS/Fargate + Terraform, inside a VPC). That is where we go next."
+    }
+  ]
+}

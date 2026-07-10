@@ -1,0 +1,25 @@
+flowchart TB
+    VISITOR["a visitor's browser"]
+    VISITOR --> SPACE["huggingface.co/spaces/owner/medassist<br/>the Gradio app from app.py / build_demo / respond"]
+
+    subgraph TODAY["LEFT: today (what Module 7 deployed)"]
+        direction TB
+        SPACE --> MODEL_OUT["model call -> OpenAI API<br/>(outside any AWS account)"]
+        SPACE --> RAG_OUT["public retrieval -> laptop FAISS index<br/>or Pinecone (third-party cloud)"]
+    end
+
+    subgraph BEDROCK["RIGHT: backed by Bedrock (this epilogue)"]
+        direction TB
+        SPACE --> MODEL_IN["model call -> Claude on Bedrock"]
+        SPACE --> RAG_IN["public retrieval -> Bedrock Knowledge Base"]
+
+        subgraph BOUNDARY["your AWS account"]
+            direction TB
+            MODEL_IN
+            RAG_IN
+            S3["S3 (medical data)"]
+        end
+    end
+
+    NOTE["the public Space (front end) is OUTSIDE the boundary on both sides -<br/>it only renders chat; only config changed; the Space is a THIN CLIENT"]
+    BEDROCK -.-> NOTE

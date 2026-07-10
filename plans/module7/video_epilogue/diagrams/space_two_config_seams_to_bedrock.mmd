@@ -1,0 +1,28 @@
+flowchart TB
+    subgraph SEAM1["SEAM 1: model"]
+        direction TB
+        S1A["config.DEFAULT_MODEL_ID /<br/>the MEDASSIST_MODEL_ID Space Secret"]
+        S1B["llm.client.chat"]
+        S1C["litellm.completion(model=bedrock/us.anthropic...)<br/>the converse route"]
+        S1A --> S1B --> S1C
+    end
+
+    S1C --> RESPOND["respond() -> the two-agent brain"]
+
+    subgraph SEAM2["SEAM 2: retrieval"]
+        direction TB
+        S2A["config.retrieval_source /<br/>the MEDASSIST_RETRIEVAL Space Secret"]
+        S2B{"public_retrieve's branch"}
+        S2A --> S2B
+        S2B -->|"local"| S2C["FAISS"]
+        S2B -->|"remote"| S2D["Pinecone"]
+        S2B -->|"bedrock (NEW)"| S2E["bedrock_kb.bedrock_retrieve -><br/>bedrock-agent-runtime Retrieve"]
+    end
+
+    S2E --> RESPOND
+
+    GOTCHAS["gotchas: the us. inference-profile prefix is required;<br/>LiteLLM reads AWS_REGION_NAME (not AWS_REGION);<br/>do not pass api_key for Bedrock"]
+    S1C -.-> GOTCHAS
+
+    UNCHANGED["Both seams feed the SAME served respond() with no change<br/>to app.py, build_demo, or the README frontmatter;<br/>the Space build is identical"]
+    RESPOND -.-> UNCHANGED
