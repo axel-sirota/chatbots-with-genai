@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build the Researcher Agent in Isolation - MedAssist Module 6 Video 4</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 6 - ONE AGENT TO TWO</p>
+      <h1 class="dt-title">One Agent, One Job</h1>
+    </div>
+    <p class="dt-subhead">Build the researcher alone first, before the chatbot ever calls it.</p>
+    <div class="dt-bignum">04</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">We need a researcher <span class="accent">we trust, before delegating to it</span></h1>
+    <p class="dt-body">In video 2 the single agent did research INLINE; deep digs bloated its context and slowed every later turn. Before we let a chatbot delegate, we need a researcher we trust - proven on its own.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE FIRST DIAGRAM</p>
+    <h1 class="dt-title">A sub-agent is just <span class="accent">another create_react_agent</span></h1>
+    <p class="dt-subhead">Give it its OWN prompt and tools and call .invoke() directly. Stateless per invoke = clean context window = the isolation we wanted.</p>
+    <div class="dt-figure"><img src="assets/researcher_loop.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE RESEARCHER'S TOOLSET</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">The SAME tools, <span class="accent">reused by exact name</span></h1>
+    <p class="dt-body">web_search and remote_retrieve are the EXACT inherited tool wrappers the single agent had - just scoped to a dedicated agent. The researcher digs through the same web and remote-corpus paths, isolated in its own agent.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE TYPED BOUNDARY, NOW LIVE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">ResearchRequest in, <span class="accent">ResearchBrief out</span></h1>
+    <p class="dt-body">Video 3 drew the boundary. This video makes research() honor it: a raw final message is not a usable brief - the chatbot needs a synthesized summary AND the sources that back it, in the typed contract.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE SECOND DIAGRAM</p>
+    <h1 class="dt-title">Where citations <span class="accent">come from</span></h1>
+    <p class="dt-subhead">The agent's tool-result messages carry [source] tagged lines; research() parses the final message into a ResearchBrief. No sources found means low confidence, by construction.</p>
+    <div class="dt-figure"><img src="assets/request_brief_flow.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE BRIDGE INTO THE BUILD</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Prove it alone here; <span class="accent">video 5 calls it as one tool</span></h1>
+    <p class="dt-body">We run research() on a hard question and read the brief: synthesized, cited, confidence-scored. In video 5 the chatbot calls this exact research() as a single delegate_to_researcher tool.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>
