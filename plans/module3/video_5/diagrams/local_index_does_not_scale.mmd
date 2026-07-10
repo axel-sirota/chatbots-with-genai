@@ -1,0 +1,37 @@
+flowchart TB
+    subgraph before["today: every machine re-embeds"]
+        direction LR
+        laptop1["laptop 1<br/>local FAISS index<br/>rebuilt from scratch<br/>on every start"]:::machine
+        laptop2["laptop 2<br/>own separate<br/>out-of-sync copy"]:::machine
+        server1["server<br/>own separate<br/>out-of-sync copy"]:::machine
+        corpus1["public textbook corpus<br/>(duplicated awkwardly)"]:::corpus
+        laptop1 --> corpus1
+        laptop2 --> corpus1
+        server1 --> corpus1
+    end
+
+    warn["nothing is shared or persistent"]:::warn
+    before --- warn
+
+    subgraph after["COMING THIS VIDEO"]
+        direction LR
+        store["one managed Pinecone<br/>serverless store<br/>(the public corpus, ONCE)"]:::store
+        client1["laptop 1"]:::client
+        client2["laptop 2"]:::client
+        client3["server"]:::client
+        client1 --> store
+        client2 --> store
+        client3 --> store
+    end
+
+    punchline["index once, query from anywhere, always on"]:::punchline
+    after --- punchline
+
+    warn ~~~ after
+
+    classDef machine fill:#ffe0b2,stroke:#ef6c00,color:#e65100
+    classDef corpus fill:#b3e5fc,stroke:#0277bd,color:#01579b
+    classDef warn fill:#ffcdd2,stroke:#c62828,color:#b71c1c
+    classDef store fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef client fill:#ede7f6,stroke:#5e35b1,color:#311b92
+    classDef punchline fill:#fff8e1,stroke:#f9a825,color:#5d4037

@@ -1,0 +1,34 @@
+flowchart TB
+    q["user question"]:::input
+    agent["agent reads the question"]:::agent
+    decide{"about an attached<br/>or uploaded file?"}:::gate
+
+    q --> agent --> decide
+
+    yes["YES"]:::yesbranch
+    localtool["retrieve_local<br/>(private local index)"]:::localbranch
+    decide -- "yes" --> yes --> localtool
+
+    no["NO"]:::nobranch
+    publictool["retrieve<br/>(public corpus)"]:::publicbranch
+    decide -- "no" --> no --> publictool
+
+    note["the docstrings drive the branch,<br/>not extra routing code"]:::note
+    decide --- note
+
+    cited["cited passages back to the agent"]:::result
+    localtool --> cited
+    publictool --> cited
+
+    answer["agent answers"]:::result
+    cited --> answer
+
+    classDef input fill:#ede7f6,stroke:#5e35b1,color:#311b92
+    classDef agent fill:#ede7f6,stroke:#5e35b1,color:#311b92
+    classDef gate fill:#fff8e1,stroke:#f9a825,color:#5d4037
+    classDef yesbranch fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef localbranch fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef nobranch fill:#b3e5fc,stroke:#0277bd,color:#01579b
+    classDef publicbranch fill:#b3e5fc,stroke:#0277bd,color:#01579b
+    classDef note fill:#f5f5f5,stroke:#9e9e9e,color:#212121
+    classDef result fill:#f5f5f5,stroke:#9e9e9e,color:#212121

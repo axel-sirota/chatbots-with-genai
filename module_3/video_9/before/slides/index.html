@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tune RAG Hyperparameters with DeepEval - MedAssist Module 3 Video 9</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 3 - TUNE RAG WITH DEEPEVAL</p>
+      <h1 class="dt-title">Your RAG Settings Are a Guess</h1>
+    </div>
+    <p class="dt-subhead">We added a scoreboard last video. Who picked the chunk size, the overlap, the top_k, the embedder?</p>
+    <div class="dt-bignum">09</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">We can score, <span class="accent">but we never let the numbers choose</span></h1>
+    <p class="dt-body">There is a real best setting for the medical corpus, and a guessed config almost certainly is not it. We are leaving retrieval quality on the table with a scoreboard sitting unused.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT</p>
+    <h1 class="dt-title">Tuning is <span class="accent">letting the metrics pick</span></h1>
+    <p class="dt-subhead">Define a small grid of configs, score each with the video 8 metrics, keep the winner, record it so the agent ships it.</p>
+    <div class="dt-figure"><img src="assets/guess-vs-tune.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">BRIDGE INTO THE BUILD</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Expand a grid, <span class="accent">score, take the max</span></h1>
+    <p class="dt-body">We will expand a grid, score one setting, then loop the grid and take the max.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 3 - TUNE RAG WITH DEEPEVAL</p>
+      <h1 class="dt-title">Four Dials That Move Quality</h1>
+    </div>
+    <p class="dt-subhead">chunk_chars, overlap, top_k, embed_model change what passages reach the generator.</p>
+    <div class="dt-bignum">09</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Turning a knob blindly <span class="accent">can make things worse</span></h1>
+    <p class="dt-body">Bigger chunks blur precision; tiny chunks drop the key sentence below top-k; a big top_k floods the generator with noise it can hallucinate over. Each knob has a real tradeoff and they interact.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT</p>
+    <h1 class="dt-title">Each knob moves <span class="accent">a particular metric</span></h1>
+    <p class="dt-subhead">chunk_chars and top_k drive precision and relevancy, embed_model drives recall, and all of them feed faithfulness through the context handed to the generator.</p>
+    <div class="dt-figure"><img src="assets/knob-tradeoffs.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">BRIDGE INTO THE BUILD</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">We score whole combinations, <span class="accent">not one knob at a time</span></h1>
+    <p class="dt-body">Because the knobs interact, we do not tune one at a time; we score whole combinations and let the metric rank them.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">8</div>
+  </section>
+
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 3 - TUNE RAG WITH DEEPEVAL</p>
+      <h1 class="dt-title">A Sweep Is Simpler Than It Sounds</h1>
+    </div>
+    <p class="dt-subhead">A nested loop, a score per setting, and the maximum at the end.</p>
+    <div class="dt-bignum">09</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Sweeping by hand <span class="accent">is error-prone and unrepeatable</span></h1>
+    <p class="dt-body">You forget a combination, you compare apples to oranges, you cannot rerun it later. We want one function that takes a grid and returns the winner.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">10</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT</p>
+    <h1 class="dt-title">A scored cartesian product <span class="accent">with an argmax</span></h1>
+    <p class="dt-subhead">_grid_settings expands the grid; the loop rebuilds cases per setting with cases_for, scores them with run_eval, collects rows; max(rows, key=objective) picks the best and set_chosen_config records it.</p>
+    <div class="dt-figure"><img src="assets/sweep-loop.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">11</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">BRIDGE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">rag/tune.py sweep(grid), <span class="accent">gated by a deterministic test</span></h1>
+    <p class="dt-body">We record CHOSEN_CONFIG so the agent uses the tuned RAG. A small golden set can be overfit, so keep tuning honest with diverse questions.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">12</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

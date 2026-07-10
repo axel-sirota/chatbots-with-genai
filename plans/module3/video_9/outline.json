@@ -1,0 +1,84 @@
+{
+  "title": "Tune RAG Hyperparameters with DeepEval - MedAssist Module 3 Video 9",
+  "module": "3",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 3 - TUNE RAG WITH DEEPEVAL",
+      "title": "Your RAG Settings Are a Guess",
+      "subhead": "We added a scoreboard last video. Who picked the chunk size, the overlap, the top_k, the embedder?",
+      "number": "09"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["We can score, ", "but we never let the numbers choose"],
+      "body": "There is a real best setting for the medical corpus, and a guessed config almost certainly is not it. We are leaving retrieval quality on the table with a scoreboard sitting unused."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT",
+      "title": ["Tuning is ", "letting the metrics pick"],
+      "subhead": "Define a small grid of configs, score each with the video 8 metrics, keep the winner, record it so the agent ships it.",
+      "diagram": "guess-vs-tune.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "BRIDGE INTO THE BUILD",
+      "title": ["Expand a grid, ", "score, take the max"],
+      "body": "We will expand a grid, score one setting, then loop the grid and take the max."
+    },
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 3 - TUNE RAG WITH DEEPEVAL",
+      "title": "Four Dials That Move Quality",
+      "subhead": "chunk_chars, overlap, top_k, embed_model change what passages reach the generator.",
+      "number": "09"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["Turning a knob blindly ", "can make things worse"],
+      "body": "Bigger chunks blur precision; tiny chunks drop the key sentence below top-k; a big top_k floods the generator with noise it can hallucinate over. Each knob has a real tradeoff and they interact."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT",
+      "title": ["Each knob moves ", "a particular metric"],
+      "subhead": "chunk_chars and top_k drive precision and relevancy, embed_model drives recall, and all of them feed faithfulness through the context handed to the generator.",
+      "diagram": "knob-tradeoffs.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "BRIDGE INTO THE BUILD",
+      "title": ["We score whole combinations, ", "not one knob at a time"],
+      "body": "Because the knobs interact, we do not tune one at a time; we score whole combinations and let the metric rank them."
+    },
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 3 - TUNE RAG WITH DEEPEVAL",
+      "title": "A Sweep Is Simpler Than It Sounds",
+      "subhead": "A nested loop, a score per setting, and the maximum at the end.",
+      "number": "09"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["Sweeping by hand ", "is error-prone and unrepeatable"],
+      "body": "You forget a combination, you compare apples to oranges, you cannot rerun it later. We want one function that takes a grid and returns the winner."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT",
+      "title": ["A scored cartesian product ", "with an argmax"],
+      "subhead": "_grid_settings expands the grid; the loop rebuilds cases per setting with cases_for, scores them with run_eval, collects rows; max(rows, key=objective) picks the best and set_chosen_config records it.",
+      "diagram": "sweep-loop.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "BRIDGE",
+      "title": ["rag/tune.py sweep(grid), ", "gated by a deterministic test"],
+      "body": "We record CHOSEN_CONFIG so the agent uses the tuned RAG. A small golden set can be overfit, so keep tuning honest with diverse questions."
+    }
+  ]
+}

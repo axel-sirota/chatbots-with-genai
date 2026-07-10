@@ -1,0 +1,37 @@
+flowchart TB
+    header["KNOB  vs  TRADEOFF + METRIC MOVED"]:::header
+
+    k1["chunk_chars"]:::knob
+    t1["small: sharp but may miss top-k (precision up, recall risk)<br/>large: full context but blurry, slower (recall up, precision down)"]:::tradeoff
+    header --> k1
+    header --> t1
+    t1 ~~~ k1
+
+    k2["overlap"]:::knob
+    t2["more overlap: keeps facts straddling a chunk boundary<br/>cost: near-duplicate chunks"]:::tradeoff
+    k1 --> k2
+    t1 --> t2
+    t2 ~~~ k2
+
+    k3["top_k"]:::knob
+    t3["more passages: recall up<br/>cost: noise the generator can hallucinate over (faithfulness risk)"]:::tradeoff
+    k2 --> k3
+    t2 --> t3
+    t3 ~~~ k3
+
+    k4["embed_model"]:::knobhi
+    t4["a stronger embedder surfaces the right passage<br/>(this IS contextual recall)"]:::tradeoffhi
+    k3 --> k4
+    t3 --> t4
+    t4 ~~~ k4
+
+    footer["chunk_chars / top_k drive precision and relevancy;<br/>embed_model drives recall;<br/>all of them feed faithfulness through the context handed to the generator"]:::footer
+    k4 --> footer
+    t4 --> footer
+
+    classDef header fill:#ede7f6,stroke:#5e35b1,color:#311b92
+    classDef knob fill:#b3e5fc,stroke:#0277bd,color:#01579b
+    classDef knobhi fill:#81d4fa,stroke:#01579b,color:#01579b
+    classDef tradeoff fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef tradeoffhi fill:#a5d6a7,stroke:#1b5e20,color:#1b5e20
+    classDef footer fill:#fff8e1,stroke:#f9a825,color:#5d4037

@@ -169,9 +169,12 @@ What `after/app/` must add this video:
   `build_document_store` is built cosine, 384-dim, serverless; `public_retrieve` routes to remote when
   `MEDASSIST_RETRIEVAL=remote` and stays local by default. (realizes V5.4)
 - The agent (`medassist/agent/graph.py`) and the Gradio `respond` path (`medassist/app.py`) are
-  UNCHANGED this video: the agent still calls the same `retrieve` tool, which still calls
-  `public_retrieve`, which now MAY read from Pinecone depending on config. (V5.5 is the on-camera
-  manual check that a public-corpus question is answered from the remote store.)
+  UNCHANGED this video: the agent's `retrieve` tool still calls the local-only `retrieve_mod.retrieve`
+  function, NOT `public_retrieve`. The rewiring of the tool body to `public_retrieve` (so the agent
+  can actually read from Pinecone) lands in Video 6, alongside the second `retrieve_local` tool. This
+  video only builds and proves `public_retrieve`'s routing in isolation (V5.3, V5.4); V5.5's "- [ ]"
+  on-camera check demonstrates that routing directly (e.g. a notebook cell calling `public_retrieve`
+  or `remote_retrieve` after flipping `MEDASSIST_RETRIEVAL=remote`), not through the shipped agent.
 
 app_artifact_in: medassist.rag.retrieve.public_retrieve (local-only), medassist.agent.graph.retrieve in DEFAULT_TOOLS, medassist.rag.embeddings.EMBED_MODEL_ID, medassist.config.get_settings
 app_artifact_out: medassist.rag.remote (build_document_store, build_indexing_pipeline, build_query_pipeline, build_remote_index, remote_retrieve), medassist.config extended (retrieval_source + Pinecone settings), medassist.rag.retrieve.public_retrieve routing local-vs-remote on config.retrieval_source

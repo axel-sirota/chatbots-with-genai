@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluate RAG with DeepEval - MedAssist Module 3 Video 8</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 3 - MEASURE RAG QUALITY</p>
+      <h1 class="dt-title">Looks Right Is Not a Test</h1>
+    </div>
+    <p class="dt-subhead">We have been judging MedAssist's answers by eye in Gradio. That is an impression, not a measurement.</p>
+    <div class="dt-bignum">08</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">A RAG answer can fail <span class="accent">in two different places</span></h1>
+    <p class="dt-body">The RETRIEVER hands back the wrong or badly ranked passages, or the GENERATOR drifts from good passages and makes things up. A single eyeball pass cannot tell which one broke, so you cannot fix the right thing.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT</p>
+    <h1 class="dt-title">Four metrics <span class="accent">split the pipeline</span></h1>
+    <p class="dt-subhead">Faithfulness and Answer Relevancy judge the GENERATOR. Contextual Precision and Contextual Recall judge the RETRIEVER. Each is an LLM-as-a-judge returning a 0..1 score with a reason, thresholded to pass/fail.</p>
+    <div class="dt-figure"><img src="assets/rag-failure-and-metrics.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">BRIDGE INTO THE BUILD</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">We add <span class="accent">rag/eval.py run_eval</span></h1>
+    <p class="dt-body">run_eval scores a question set on all four metrics. Contextual Precision/Recall need a gold expected_output.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 3 - MEASURE RAG QUALITY</p>
+      <h1 class="dt-title">From One Answer to a Scoreboard</h1>
+    </div>
+    <p class="dt-subhead">One graded answer is anecdote. A fixed question set scored every run is a benchmark.</p>
+    <div class="dt-bignum">08</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">A live judge <span class="accent">is poison for CI</span></h1>
+    <p class="dt-body">If the judge itself is a live LLM, the test is slow, costs money per run, and is nondeterministic. We want a measured score in development AND a suite that runs offline and green every time.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT</p>
+    <h1 class="dt-title">The run_eval loop: <span class="accent">score, collect, average</span></h1>
+    <p class="dt-subhead">Build an LLMTestCase per case, share one judge model across the four metrics, measure each, and collect a per-question, per-metric EvalReport with a .mean() per metric. In CI the judge is a deterministic stub; on camera it is a real OpenAI model.</p>
+    <div class="dt-figure"><img src="assets/deepeval-eval-loop.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">BRIDGE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">A regression turns <span class="accent">a green run red</span></h1>
+    <p class="dt-body">The suite asserts each grounded fixture clears its threshold. Each metric also points at a hyperparameter, which is exactly what video 9 tunes.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">8</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

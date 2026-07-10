@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Store and Search with FAISS - MedAssist Module 3 Video 3</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 3 - STORE AND SEARCH WITH FAISS</p>
+      <h1 class="dt-title">We Can Score Two Meanings. Now Do It Against 125,000 Passages, In Milliseconds.</h1>
+    </div>
+    <p class="dt-subhead">Video 2 gave us cosine_sim for one pair, but the real corpus is the whole MedQA 18-textbook set, and we need to find the nearest passages to a question fast.</p>
+    <div class="dt-bignum">03</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">One pair at a time <span class="accent">does not scale</span></h1>
+    <p class="dt-body">Embed the question, then cosine_sim against every one of ~125,000 chunks, sort, take the top. This is O(n) comparisons per question and far too slow to do live; we need a data structure built for nearest-neighbor search.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT</p>
+    <h1 class="dt-title">Build <span class="accent">a vector index once</span></h1>
+    <p class="dt-subhead">A FAISS index stores all the corpus vectors so a query jumps straight to its nearest neighbors. We chunk each textbook, embed the chunks ONCE with the same all-MiniLM-L6-v2 model, normalize, and index.add them. Embeddings are computed at build time, not query time.</p>
+    <div class="dt-figure"><img src="assets/corpus-to-faiss-index.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE MECHANISM</p>
+    <h1 class="dt-title">Search returns <span class="accent">the nearest passages</span></h1>
+    <p class="dt-subhead">Embed the question with the SAME model, normalize the SAME way, call index.search(q, k). Because vectors are unit length, IndexFlatIP inner product equals cosine, so the top hits are the cosine-nearest passages, each with its source and score.</p>
+    <div class="dt-figure"><img src="assets/query-to-nearest-passages.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">BRIDGE INTO THE BUILD</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">The local <span class="accent">retrieval brain</span></h1>
+    <p class="dt-body">We write build_index and search in medassist/rag/faiss_store.py now, reusing embed() from Video 2; Video 4 wraps them in a retrieve tool and hands it to the agent so answers are grounded and cited. Honest caveat: IndexFlatIP is exact brute-force (perfect recall, fine at our scale); at billions of vectors you switch to an approximate index (IVF or HNSW), and chunk size is a quality knob we tune later with DeepEval.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

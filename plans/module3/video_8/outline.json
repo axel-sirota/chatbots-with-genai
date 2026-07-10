@@ -1,0 +1,58 @@
+{
+  "title": "Evaluate RAG with DeepEval - MedAssist Module 3 Video 8",
+  "module": "3",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 3 - MEASURE RAG QUALITY",
+      "title": "Looks Right Is Not a Test",
+      "subhead": "We have been judging MedAssist's answers by eye in Gradio. That is an impression, not a measurement.",
+      "number": "08"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["A RAG answer can fail ", "in two different places"],
+      "body": "The RETRIEVER hands back the wrong or badly ranked passages, or the GENERATOR drifts from good passages and makes things up. A single eyeball pass cannot tell which one broke, so you cannot fix the right thing."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT",
+      "title": ["Four metrics ", "split the pipeline"],
+      "subhead": "Faithfulness and Answer Relevancy judge the GENERATOR. Contextual Precision and Contextual Recall judge the RETRIEVER. Each is an LLM-as-a-judge returning a 0..1 score with a reason, thresholded to pass/fail.",
+      "diagram": "rag-failure-and-metrics.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "BRIDGE INTO THE BUILD",
+      "title": ["We add ", "rag/eval.py run_eval"],
+      "body": "run_eval scores a question set on all four metrics. Contextual Precision/Recall need a gold expected_output."
+    },
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 3 - MEASURE RAG QUALITY",
+      "title": "From One Answer to a Scoreboard",
+      "subhead": "One graded answer is anecdote. A fixed question set scored every run is a benchmark.",
+      "number": "08"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["A live judge ", "is poison for CI"],
+      "body": "If the judge itself is a live LLM, the test is slow, costs money per run, and is nondeterministic. We want a measured score in development AND a suite that runs offline and green every time."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT",
+      "title": ["The run_eval loop: ", "score, collect, average"],
+      "subhead": "Build an LLMTestCase per case, share one judge model across the four metrics, measure each, and collect a per-question, per-metric EvalReport with a .mean() per metric. In CI the judge is a deterministic stub; on camera it is a real OpenAI model.",
+      "diagram": "deepeval-eval-loop.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "BRIDGE",
+      "title": ["A regression turns ", "a green run red"],
+      "body": "The suite asserts each grounded fixture clears its threshold. Each metric also points at a hyperparameter, which is exactly what video 9 tunes."
+    }
+  ]
+}

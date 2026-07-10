@@ -1,0 +1,37 @@
+flowchart TB
+    header["SELF-HOSTED (Module 3)  vs  MANAGED BEDROCK KNOWLEDGE BASE"]:::header
+
+    l1["you write the chunker"]:::self
+    r1["Bedrock: chunking"]:::managed
+    header --> l1
+    header --> r1
+    r1 ~~~ l1
+
+    l2["you pick and run the embedding model<br/>(all-MiniLM-L6-v2, 384-dim)"]:::self
+    r2["Bedrock: embedding<br/>(Titan, 1024-dim)"]:::managed
+    l1 --> l2
+    r1 --> r2
+    r2 ~~~ l2
+
+    l3["you build and host the index<br/>(local FAISS or Pinecone)"]:::self
+    r3["Bedrock: indexing<br/>(managed vector index)"]:::managed
+    l2 --> l3
+    r2 --> r3
+    r3 ~~~ l3
+
+    l4["Pinecone: data leaves your account"]:::selfwarn
+    r4["Bedrock: querying, inside your AWS account"]:::managedhi
+    l3 --> l4
+    r3 --> r4
+    r4 ~~~ l4
+
+    footer["both return the SAME {source, text, score} contract to MedAssist;<br/>the boxes you operate shrink to S3 bucket + config"]:::footer
+    l4 --> footer
+    r4 --> footer
+
+    classDef header fill:#ede7f6,stroke:#5e35b1,color:#311b92
+    classDef self fill:#ffe0b2,stroke:#ef6c00,color:#e65100
+    classDef selfwarn fill:#ffcdd2,stroke:#c62828,color:#b71c1c
+    classDef managed fill:#b3e5fc,stroke:#0277bd,color:#01579b
+    classDef managedhi fill:#81d4fa,stroke:#01579b,color:#01579b
+    classDef footer fill:#fff8e1,stroke:#f9a825,color:#5d4037

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compare Local RAG vs Remote RAG - MedAssist Module 3 Video 7</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 3 - LOCAL VS REMOTE</p>
+      <h1 class="dt-title">Local vs Remote Retrieval: Which One, and When?</h1>
+    </div>
+    <p class="dt-subhead">Local and remote are not better-or-worse. They are a trade-off.</p>
+    <div class="dt-bignum">07</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Two sources, <span class="accent">no sense of which to use</span></h1>
+    <p class="dt-body">MedAssist has a local FAISS retriever and a remote Pinecone retriever, but we have been picking by habit, not by reason. The same question runs through either and we have no measured basis to choose.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT</p>
+    <h1 class="dt-title">Run the same query through both, <span class="accent">and TIME each</span></h1>
+    <p class="dt-subhead">compare_sources(query) sends the same query down two branches, each timed with time.perf_counter, and fans back into one result dict with a latency per source.</p>
+    <div class="dt-figure"><img src="assets/compare_harness.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">BRIDGE INTO THE BUILD</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">One small module: <span class="accent">rag/compare.py</span></h1>
+    <p class="dt-body">compare_sources(query) reuses the existing retrieve and remote_retrieve functions and times them. It does not touch the agent, the tools, or the Gradio chat path.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 3 - LOCAL VS REMOTE</p>
+      <h1 class="dt-title">Five Axes: Latency, Cost, Scale, Privacy, Quality</h1>
+    </div>
+    <p class="dt-subhead">The privacy axis is the one that decides the medical case.</p>
+    <div class="dt-bignum">07</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Latency alone <span class="accent">does not decide it</span></h1>
+    <p class="dt-body">A cloud store is faster to scale but costs per query and holds your data. For a medical bot, the privacy axis can outweigh raw speed.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT</p>
+    <h1 class="dt-title">Local vs remote, <span class="accent">across all five axes</span></h1>
+    <p class="dt-subhead">Latency, cost, scale, privacy, and quality, side by side. Privacy is highlighted as the deciding axis: public references can live remote, but PII stays local.</p>
+    <div class="dt-figure"><img src="assets/tradeoff_axes.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">BRIDGE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">The rule of thumb <span class="accent">falls out of the table</span></h1>
+    <p class="dt-body">Private, small, or offline data stays LOCAL; a large, shared, always-on public corpus belongs REMOTE; uploads always local. Next video MEASURES the quality axis with DeepEval.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">8</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

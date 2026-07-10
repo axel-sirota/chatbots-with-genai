@@ -1,0 +1,22 @@
+flowchart LR
+    q["question:<br/>'normal resting heart rate?'"]:::query
+    qemb["embed([q]) -> same 384-d<br/>normalized vector"]:::step
+    search["index.search(q, k) -><br/>scores, ids (top k)"]:::step
+    map_step["map ids -><br/>passages[]/sources[]"]:::step
+    hits["k nearest passages:<br/>source + text + cosine score"]:::hits
+
+    q --> qemb --> search --> map_step --> hits
+
+    note1["same model + same normalization<br/>as the corpus"]:::note
+    note2["on unit vectors<br/>inner product == cosine"]:::note
+    sidenote["one pair at a time (Video 2) -><br/>nearest of all passages at once (FAISS)"]:::sidenote
+
+    qemb --- note1
+    search --- note2
+    hits --- sidenote
+
+    classDef query fill:#ede7f6,stroke:#5e35b1,color:#311b92
+    classDef step fill:#b3e5fc,stroke:#0277bd,color:#01579b
+    classDef hits fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef note fill:#f5f5f5,stroke:#9e9e9e,color:#212121
+    classDef sidenote fill:#fff8e1,stroke:#f9a825,color:#5d4037

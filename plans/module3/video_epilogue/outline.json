@@ -1,0 +1,58 @@
+{
+  "title": "Secure Retrieval with Bedrock Knowledge Bases - MedAssist Module 3 Epilogue",
+  "module": "3",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 3 EPILOGUE - BEDROCK KNOWLEDGE BASES",
+      "title": "Secure Retrieval with Bedrock Knowledge Bases",
+      "subhead": "The same grounded retrieval, now managed and in-account. The path that fits HIPAA.",
+      "number": "EPI"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PAIN",
+      "title": ["We are operating ", "a vector store by hand"],
+      "body": "Module 3 made us write the chunker, pick and run the embedding model, build the FAISS index (or push the corpus to Pinecone, which leaves the account). For regulated medical data, who runs it and where the data lives is the hard part."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE MANAGED ALTERNATIVE",
+      "title": ["Let AWS run the retrieval, ", "in your account"],
+      "subhead": "The parts you operate shrink to an S3 bucket and a config value. Bedrock does chunking, embedding, indexing, and querying inside your account. Same {source, text, score} contract back to MedAssist.",
+      "diagram": "bedrock_kb_vs_self_hosted.mmd"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "BUILD IT OVER S3",
+      "title": ["Corpus in S3, ", "Knowledge Base over it"],
+      "subhead": "Upload the MedQA corpus to S3 once, create a KB, run an ingestion job (chunk, Titan embed, managed vector index). Re-run the sync when the corpus changes; default returns up to 5 results.",
+      "diagram": "bedrock_kb_ingestion_flow.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE SWITCH",
+      "title": ["One config value, ", "not a new agent"],
+      "body": "Because public-corpus retrieval already routes through public_retrieve on config.retrieval_source, we add a 'bedrock' branch that calls bedrock_kb.bedrock_retrieve. The graph, the tools, mem0, and the guardrails do not change."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "CREDENTIALS AND REGION",
+      "title": ["Credentials and Region ", "stay in the environment"],
+      "body": "AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_DEFAULT_REGION via getpass. The KB must live in a covered Region for the HIPAA path; scope the KB service role to least privilege."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "TRUST BOUNDARY",
+      "title": ["Why a medical team ", "picks in-account"],
+      "subhead": "S3, the KB, the embedding model, and the index sit inside your AWS account. Data is encrypted at rest in-Region; model vendors cannot see your prompts or logs; Bedrock is HIPAA eligible; a signed AWS BAA is required.",
+      "diagram": "bedrock_kb_trust_boundary.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "PRODUCTION NOTE + BRIDGE",
+      "title": ["Retrieve wide, rerank narrow; ", "keep the role tight"],
+      "body": "The retrieve-wide-rerank-narrow pattern; hybrid vs semantic search (S3 Vectors is SEMANTIC only); least-privilege service roles. Retrieval is now managed and in-account; Module 4 adds the small fine-tuned helper models next."
+    }
+  ]
+}

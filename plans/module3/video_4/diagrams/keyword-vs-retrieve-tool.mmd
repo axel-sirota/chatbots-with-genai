@@ -1,0 +1,35 @@
+flowchart TB
+    subgraph before["BEFORE: keyword file_search"]
+        direction LR
+        agent1["agent"]:::agent
+        tool1["file_search<br/>(keyword)"]:::toolold
+        corpus1["corpus"]:::corpus
+        miss["misses the tachycardia<br/>passage - MISSED"]:::miss
+        agent1 --> tool1 --> corpus1 --> miss
+    end
+
+    subgraph after["AFTER: semantic retrieve"]
+        direction LR
+        agent2["agent"]:::agent
+        tool2["retrieve<br/>(semantic, FAISS)"]:::toolnew
+        corpus2["corpus"]:::corpus
+        hit["finds the tachycardia<br/>passage, tagged with source - MATCH"]:::hit
+        agent2 --> tool2 --> corpus2 --> hit
+    end
+
+    before ~~~ after
+
+    note["the single change: DEFAULT_TOOLS -<br/>file_search removed, retrieve added;<br/>everything else (web_search, utilities,<br/>memory, guardrails, the Gradio UI) unchanged"]:::note
+    punchline["one tool swap turns keyword lookup<br/>into grounded semantic retrieval"]:::punchline
+
+    after --- note
+    note --- punchline
+
+    classDef agent fill:#ede7f6,stroke:#5e35b1,color:#311b92
+    classDef toolold fill:#ffe0b2,stroke:#ef6c00,color:#e65100
+    classDef toolnew fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef corpus fill:#b3e5fc,stroke:#0277bd,color:#01579b
+    classDef miss fill:#ffcdd2,stroke:#c62828,color:#b71c1c
+    classDef hit fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef note fill:#f5f5f5,stroke:#9e9e9e,color:#212121
+    classDef punchline fill:#fff8e1,stroke:#f9a825,color:#5d4037

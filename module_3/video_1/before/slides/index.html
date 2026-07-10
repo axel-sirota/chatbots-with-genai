@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Representing Text as Vectors - MedAssist Module 3 Video 1</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 3 - RETRIEVAL AUGMENTED GENERATION</p>
+      <h1 class="dt-title">Representing Text as Vectors</h1>
+    </div>
+    <p class="dt-subhead">MedAssist already searches its medical library, but by the WORDS in your question. Before any code, the one idea the whole module rests on: turning text into numbers that capture what it means.</p>
+    <div class="dt-bignum">01</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHERE WE ARE ON THE JOURNEY</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">From an agent <span class="accent">that truly retrieves</span></h1>
+    <p class="dt-body">Modules 1 and 2: a chatbot, then an agent that decides to call tools, including a file_search over our medical library. Module 3: we replace that lookup with REAL retrieval, so the assistant finds the right passage by meaning and grounds its answer in it.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">A patient and a textbook <span class="accent">do not use the same words</span></h1>
+    <p class="dt-body">A patient asks MedAssist about 'a heart attack'. The most relevant passage in the corpus never uses that phrase: it talks about a 'myocardial infarction'. To a search that matches words, those two share nothing, so the best passage is skipped. The information is right there in the library; the assistant just cannot find it, because it is looking for letters, not meaning.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT - IT IS NOT JUST SYNONYMS</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Paraphrase, abbreviation, and word order <span class="accent">all break word matching</span></h1>
+    <p class="dt-body">'High blood pressure' and 'hypertension'. 'Kidney stones' and 'renal calculi'. 'Cannot catch my breath' and 'shortness of breath'. A reorder like 'pain in the chest' versus 'chest pain'. Every one of these means the same thing and a word match can miss it. We do not want a giant synonym table; we want the assistant to understand that two phrasings mean the same thing.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE IDEA, STATED PLAINLY</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Turn text into a vector <span class="accent">that captures its meaning</span></h1>
+    <p class="dt-body">We pass a piece of text through a small model that turns it into a list of numbers, called an embedding, or a vector. The model is trained so that text with similar MEANING produces similar numbers, no matter the exact words. Now every passage and every question is a point in the same space, and 'do these mean the same thing?' becomes 'are these two points close together?'.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONTRAST</p>
+    <h1 class="dt-title">Matching words <span class="accent">versus matching meaning</span></h1>
+    <p class="dt-subhead">On the left, word matching: 'heart attack' and 'myocardial infarction' share no words, so the passage is missed. On the right, meaning matching: both phrases become vectors, those vectors land close together, and the passage is found. Same library, same question; only the way we compare changed.</p>
+    <div class="dt-figure"><img src="assets/words_vs_meaning.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">HOW A PIECE OF TEXT BECOMES NUMBERS</p>
+    <h1 class="dt-title">Text in, <span class="accent">a fixed-length vector out</span></h1>
+    <p class="dt-subhead">We feed text to an embedding model, a small neural network trained on huge amounts of text. Whatever you put in, it comes out as a fixed-length list of numbers - 384 in Module 3. The length never changes with the input, so every passage becomes one point in the SAME space, which is exactly what lets us compare them.</p>
+    <div class="dt-figure"><img src="assets/text_to_vector.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE KEY PICTURE</p>
+    <h1 class="dt-title">Close in space <span class="accent">means close in meaning</span></h1>
+    <p class="dt-subhead">Plot every passage as a point by its vector. Phrases that mean the same thing cluster together. To answer a question, we drop the QUESTION into the same space and look at its nearest neighbors. Closest in space is closest in meaning. This is the picture to keep in your head for the whole module.</p>
+    <div class="dt-figure"><img src="assets/embedding_space_neighbors.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">8</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE FAMOUS EXAMPLE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Meaning even has direction: <span class="accent">king - man + woman = queen</span></h1>
+    <p class="dt-body">In a good embedding space, the directions between points carry meaning too. Take the vector for 'king', subtract 'man', add 'woman', and you land right next to 'queen'. We will not do arithmetic like this in MedAssist, but it shows these vectors are not random numbers; they encode real structure about meaning, which is why nearest neighbors find genuinely related passages.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">9</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">HOW WE WILL MEASURE CLOSENESS</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">We measure closeness <span class="accent">by the angle between vectors</span></h1>
+    <p class="dt-body">One practical detail before the build: how do we score 'close'? We use cosine similarity, the cosine of the ANGLE between two vectors. A small angle means the vectors point the same way, so the meanings are similar, and the score is near 1. A wide angle means unrelated, near 0. We care about direction, not length, which is why angle, not raw distance, is the natural measure.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">10</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE ROAD FOR THIS MODULE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">What we will build <span class="accent">on top of this one idea</span></h1>
+    <p class="dt-body">Produce real embeddings and score similarity with sentence-transformers (Video 2). Store the corpus in a FAISS index and search it (Video 3). Wire that search into the agent as a retrieve tool (Video 4). Go remote with Pinecone and Haystack (Video 5). Let users attach their own files, indexed locally (Video 6). Compare local versus remote retrieval (Video 7). Measure and tune the whole RAG with DeepEval (Videos 8 to 9).</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">11</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHERE WE GO NEXT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Next: turn text into real embeddings <span class="accent">and measure similarity</span></h1>
+    <p class="dt-body">Enough concept. In the next video we stop drawing the picture and start running it: we load a small embedding model, turn medical sentences into 384-number vectors with sentence-transformers, and compute the cosine similarity between them, watching related phrases score high even when they share no words.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">12</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

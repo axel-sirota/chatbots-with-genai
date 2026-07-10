@@ -1,0 +1,34 @@
+flowchart TB
+    tool["agent's retrieve tool"]:::tool
+    pr["public_retrieve<br/>(config = 'bedrock')"]:::func
+    br["bedrock_kb.bedrock_retrieve"]:::func
+    api["bedrock-agent-runtime Retrieve"]:::api
+    tool --> pr --> br --> api
+
+    subgraph boundary["your AWS account"]
+        direction TB
+        kb["Knowledge Base"]:::inaccount
+        embedmodel["embedding model"]:::inaccount
+        vindex["vector index"]:::inaccount
+        s3store["S3"]:::inaccount
+        kb --- embedmodel
+        kb --- vindex
+        kb --- s3store
+    end
+    api --> boundary
+
+    blocked["third-party store (Pinecone)"]:::blocked
+    api -.- blocked
+    blockedlabel["NEVER (data stays in-account)"]:::blockedlabel
+    blocked -.- blockedlabel
+
+    labels["data encrypted at rest in-Region<br/>model vendors have no access to your prompts or logs<br/>Bedrock is HIPAA eligible<br/>a signed AWS BAA is required<br/>scope the KB service role to least privilege"]:::labels
+    boundary --- labels
+
+    classDef tool fill:#ede7f6,stroke:#5e35b1,color:#311b92
+    classDef func fill:#b3e5fc,stroke:#0277bd,color:#01579b
+    classDef api fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef inaccount fill:#81d4fa,stroke:#01579b,color:#01579b
+    classDef blocked fill:#ffcdd2,stroke:#c62828,color:#b71c1c
+    classDef blockedlabel fill:#ffcdd2,stroke:#c62828,color:#b71c1c
+    classDef labels fill:#fff8e1,stroke:#f9a825,color:#5d4037

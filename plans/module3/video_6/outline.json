@@ -1,0 +1,58 @@
+{
+  "title": "Attach Local Files, Indexed Locally - MedAssist Module 3 Video 6",
+  "module": "3",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 3 - LOCAL FILE UPLOAD",
+      "title": "Your Own Files: Ask MedAssist About Them, Keep Them Private",
+      "subhead": "A patient's own document is PII. It must never be sent to a remote vector store.",
+      "number": "06"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["The agent can only search ", "the public textbooks"],
+      "body": "My lab report is not in the public corpus, and I am not going to paste private medical data into a cloud vector store. I need MedAssist to answer about MY file, while keeping that file on MY machine."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT",
+      "title": ["A privacy boundary: ", "uploads stay local"],
+      "subhead": "Read/chunk/embed the upload into a LOCAL FAISS index (the same cosine recipe). The public corpus can live in the cloud store; the private file never crosses the boundary.",
+      "diagram": "privacy_boundary.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "BRIDGE INTO THE BUILD",
+      "title": ["One small module: ", "rag/local_upload.py"],
+      "body": "index_upload(file_paths) reads, chunks, and embeds each file into a local FAISS index. retrieve_local(query, k) searches it. Plus a Gradio upload widget that indexes attached files locally, never remotely."
+    },
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 3 - LOCAL FILE UPLOAD",
+      "title": "Two Retrieval Tools, One Agent",
+      "subhead": "The docstrings ARE the routing.",
+      "number": "06"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["One tool cannot tell ", "my private doc from public"],
+      "body": "If we make one tool search both uploads and the public corpus, the agent has no way to keep them straight. A public question could pull private passages, or the reverse. The agent needs to CHOOSE."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE CONCEPT",
+      "title": ["A second tool - ", "the docstrings route it"],
+      "subhead": "retrieve says PUBLIC medical-textbook library. retrieve_local says the user's UPLOADED files (private, local-only), with a line telling the agent which to use when. No extra routing code needed.",
+      "diagram": "two_tool_routing.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "BRIDGE",
+      "title": ["Two retrieval brains, ", "one privacy line"],
+      "body": "retrieve_local is registered in DEFAULT_TOOLS beside the public retrieve. Private files index locally and never leave the machine; the public corpus can live remote. Next video: we put the two sources head to head and compare latency, cost, scale, privacy, and quality."
+    }
+  ]
+}
