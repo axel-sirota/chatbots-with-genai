@@ -1,0 +1,107 @@
+{
+  "title": "What a Hugging Face Space Is",
+  "module": "7",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 7 - DEPLOY MEDASSIST",
+      "title": "What a Hugging Face Space Is",
+      "subhead": "The URL without the ops - the same MedAssist, now public",
+      "number": "01"
+    },
+    {
+      "layout": "table",
+      "title": ["Six modules of building, ", "now one of shipping"],
+      "headers": ["Stage", "What it covered"],
+      "rows": [
+        ["Modules 1-3", "the chat app, the agent and tools, the retrieval brain"],
+        ["Modules 4-6.5", "one integrated agent, fine-tuned helpers, a researcher sub-agent, observability and the audit trail"],
+        ["Module 7 (deploy)", "take the finished app off the laptop, put it on the internet as a public Hugging Face Space"]
+      ]
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": "It works. Nobody else can use it.",
+      "body": "Everything works at the end of Module 6.5: the bot answers, cites the corpus, remembers, stays in scope, every test is green. The only way anyone but me can use it is to clone the repo, install the dependencies, set my keys, and run it on their own machine. A real product has a URL - you send someone a link and they are using it ten seconds later, on their phone, with nothing installed."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": "Shipping it yourself is a second job",
+      "body": "Rent a VM. Install Python and system packages. Configure a web server and reverse proxy. Open a port, get a domain, add HTTPS. Keep it patched, keep it up, restart it when it falls over. None of that is building MedAssist - it is running a little ops team. We want the URL without the ops."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "NAMING THE THING",
+      "title": "A Space: a hosted app built from a git repo",
+      "body": "A Hugging Face Space is the URL without the ops. It is a hosted application the platform builds and runs FROM a git repository. You push your repo, the platform reads a small configuration block, installs your dependencies, runs your app, and gives it a public address on hardware you choose. The app you push is the SAME Gradio MedAssist - we package it, we do not rewrite it."
+    },
+    {
+      "layout": "table",
+      "title": ["The shift: from an app I run ", "to a repo a platform runs"],
+      "headers": ["Deploy file", "Role"],
+      "rows": [
+        ["app.py", "the entry point the build runs (v2)"],
+        ["requirements.txt", "pinned, reproducible (v2)"],
+        ["README.md", "YAML header configures the Space (v3)"],
+        ["env-based secrets", "keys from the environment (v4)"]
+      ]
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "MODULE 7 - THE FIRST DIAGRAM",
+      "title": ["Before and after: ", "laptop to a public URL"],
+      "subhead": "Same window, same brain - only where it runs changes",
+      "diagram": "laptop_to_public_space.mmd"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "MODULE 7 - THE SECOND DIAGRAM",
+      "title": ["A Space is a git repo, ", "in one of two flavors"],
+      "subhead": "Managed Gradio SDK (hands-off) or Docker SDK (full control)",
+      "diagram": "space_anatomy_two_sdks.mmd"
+    },
+    {
+      "layout": "table",
+      "title": ["The files that make ", "a repo a Space"],
+      "headers": ["File", "What it does", "Video"],
+      "rows": [
+        ["app.py", "the entry point the build runs by default", "v2"],
+        ["requirements.txt", "pins every dependency to an exact version", "v2"],
+        ["README.md", "YAML frontmatter configures the build", "v3"],
+        ["env secrets", "keys read from the environment, never the code", "v4"]
+      ]
+    },
+    {
+      "layout": "table",
+      "title": ["Hosting is not free ", "of new problems"],
+      "headers": ["Reality", "What to do", "Video"],
+      "rows": [
+        ["Hardware tier", "cpu-upgrade is the right, cheap choice", "v5"],
+        ["Ephemeral filesystem", "rebuild the FAISS index on start", "v5"],
+        ["Many strangers at once", "per-session state + isolated uploads", "v6"]
+      ]
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PAYOFF",
+      "title": "Where this lands: a link anyone can open",
+      "body": "In the last video of the module the public Space is the finished product: we run the same probe set inside the live hosted app and we share the URL. The laptop-only app becomes the thing the very first demo of the course promised - MedAssist working in a browser anyone can open, on their phone, with nothing installed. The same Gradio window since Module 1, now at an address you can send to anyone."
+    },
+    {
+      "layout": "table",
+      "title": ["What a public Space ", "is and is not for"],
+      "headers": ["A Space gives you", "A Space is not"],
+      "rows": [
+        ["reach - a URL anyone can open, almost no ops", "where regulated medical data should live"]
+      ]
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "NEXT",
+      "title": "Next: prepare the app for a Space",
+      "body": "In the next video we make the first move real: add the entry point app.py that imports the finished Gradio app and exposes it, and a pinned requirements.txt so the build is reproducible, then prove it launches locally under the Gradio SDK. Nothing about the bot changes - we are packaging the app we already have so a platform can build and run it."
+    }
+  ]
+}

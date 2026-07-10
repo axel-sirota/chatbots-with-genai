@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Go Live and Share, Scored</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 7 - DEPLOY MEDASSIST</p>
+      <h1 class="dt-title">Go Live and Share, Scored</h1>
+    </div>
+    <p class="dt-subhead">Module 7 put MedAssist on the internet - this video proves it and shares it</p>
+    <div class="dt-bignum">08</div>
+  </section>
+
+  <section class="dt-table">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <h1 class="dt-title">Where we are: <span class="accent">the Space is live</span></h1>
+    <table>
+      <thead><tr><th>Built</th><th>Status</th></tr></thead>
+      <tbody><tr><td>Entry point, pins, frontmatter, secrets (v2-v4)</td><td>done</td></tr><tr><td>Restart-safe index, hardware tier (v5)</td><td>done</td></tr><tr><td>Multi-user sessions, Docker escape hatch (v6-v7)</td><td>done</td></tr><tr><td>Scored? Shared?</td><td>still open</td></tr></tbody>
+    </table>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">A green test suite is not a green product</h1>
+    <p class="dt-body">Our unit tests are green and the build log went green, but that does not prove the PUBLIC URL serves a working MedAssist to a stranger.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, NAMED</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Every earlier scorecard ran against a LOCAL instance</h1>
+    <p class="dt-body">score_probes calling run_medassist in-process. The deploy is a different system: network, Space Secrets as env, ephemeral filesystem, the queue. We must score the deploy where it runs.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE IDEA</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Point the SAME probe set at the live URL</h1>
+    <p class="dt-body">Over the network, the way a visitor reaches it, and render a scoreboard. This is post-deploy smoke / probe validation.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">A SPACE IS AN API</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Every Gradio Space is automatically callable as an API</h1>
+    <p class="dt-body">Not just a UI. One Space, two front doors: a browser and a Python client.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">MODULE 7 - THE FIRST DIAGRAM</p>
+    <h1 class="dt-title">A Space <span class="accent">as an API endpoint</span></h1>
+    <p class="dt-subhead">The chat is registered under /chat - a browser and a client hit the same endpoint</p>
+    <div class="dt-figure"><img src="assets/space_as_api_endpoint.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+  <section class="dt-code">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <div class="dt-left"><h1 class="dt-title">How the runner <span class="accent">reaches the live Space</span></h1></div>
+    <div class="dt-panel"><pre><span class="kw">client</span> = Client(url)
+<span class="kw">answer</span> = client.predict(q, api_name=<span class="st">"/chat"</span>)
+<span class="cm"># same answer the browser shows</span></pre></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">8</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">MODULE 7 - THE SECOND DIAGRAM</p>
+    <h1 class="dt-title">Score the live deploy, <span class="accent">not a local instance</span></h1>
+    <p class="dt-subhead">The probe runner crosses the internet into the full deployed stack</p>
+    <div class="dt-figure"><img src="assets/score_the_live_deploy.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">9</div>
+  </section>
+
+  <section class="dt-table">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <h1 class="dt-title">What we are <span class="accent">about to build</span></h1>
+    <table>
+      <thead><tr><th>Function</th><th>Job</th></tr></thead>
+      <tbody><tr><td>resolve_base_url</td><td>argument or MEDASSIST_SPACE_URL, clear error if neither</td></tr><tr><td>run_probes_against</td><td>inherited PROBES, injected client at /chat</td></tr><tr><td>scoreboard_markdown</td><td>renders the live results as a markdown table</td></tr></tbody>
+    </table>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">10</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">GO LIVE AND SCORE ON CAMERA</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">The knowledge, current, private, and refusal probes all behave</h1>
+    <p class="dt-body">Point the runner at the real URL, run the probe set, read the scoreboard - on the PUBLIC app.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">11</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">MODULE 7 - THE THIRD DIAGRAM</p>
+    <h1 class="dt-title">Share it - <span class="accent">and the honest caveat</span></h1>
+    <p class="dt-subhead">A public URL anyone can open, but not a vault for regulated data</p>
+    <div class="dt-figure"><img src="assets/share_then_caveat_to_module8.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">12</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHERE WE GO NEXT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">A public Space is reach, not a vault</h1>
+    <p class="dt-body">Do not put regulated/PHI data in it, and the not-diagnostic disclaimer must hold. Next: the epilogue keeps the public front end but moves the model + Knowledge Base into your AWS account (Bedrock); Module 8 is the AWS-native, HIPAA-ready deploy.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">13</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

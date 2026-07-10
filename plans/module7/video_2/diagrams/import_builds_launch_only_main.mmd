@@ -1,0 +1,11 @@
+flowchart LR
+    TOP["app.py module top level<br/>demo = build_demo()<br/>runs on import; builds the Gradio Blocks object only<br/>no server, no network"]
+
+    TOP -->|"path A: Space build / a test imports app.py"| A["gets demo,<br/>never starts a server"]
+    A --> ACHECK["this is what makes the build<br/>and the V2.3 test safe"]
+
+    TOP -->|"path B: python app.py (the __main__ block)"| B["calls launch() -><br/>serves on 0.0.0.0:7860"]
+    B --> BNOTE["the on-camera local run (V2.5)"]
+
+    SIDENOTE["the heavy work (index rebuild) is a LAZY import<br/>inside launch(), not at module top -<br/>so importing app.py touches nothing expensive"]
+    SIDENOTE -.-> TOP

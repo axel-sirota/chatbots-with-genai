@@ -1,0 +1,22 @@
+flowchart TB
+    subgraph LEFT["Floating versions (gradio, litellm with no pin)"]
+        direction TB
+        L1["Day 1 build:<br/>gradio 6.19, litellm 1.89 -> works"]
+        L2["Day 30 build:<br/>gradio 6.40, litellm 1.95 -><br/>a breaking change slips in, the Space errors"]
+        L1 --> L2
+        LCAP["same repo, different result;<br/>you cannot reproduce a build you cannot pin"]
+        L2 -.-> LCAP
+    end
+
+    subgraph RIGHT["Exact pins (gradio==6.19.0, litellm==1.89.3, ...)"]
+        direction TB
+        R1["Day 1 build:<br/>resolves to the pinned set"]
+        R2["Day 30 build:<br/>resolves to the IDENTICAL set"]
+        R1 --> R2
+        RCAP["same repo, same result, every time"]
+        R2 -.-> RCAP
+    end
+
+    NOTE["capture the set with pip freeze, write exact == pins.<br/>Nuance: a MANAGED Gradio Space sets the Gradio version<br/>via sdk_version in the README; a Docker Space (video 7)<br/>pins gradio in requirements.txt"]
+    LEFT ~~~ RIGHT
+    RIGHT -.-> NOTE

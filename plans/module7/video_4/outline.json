@@ -1,0 +1,39 @@
+{
+  "title": "Manage Secrets and API Keys",
+  "module": "7",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 7 - DEPLOY MEDASSIST",
+      "title": "Manage Secrets and API Keys",
+      "subhead": "The deployed app needs keys, but the repo is now public",
+      "number": "04"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "MODULE 7 - THE FIRST DIAGRAM",
+      "title": ["A key in a public repo ", "is published to the world"],
+      "subhead": "OpenAI keys are among the most leaked and exploited credentials on GitHub",
+      "diagram": "key-in-repo-leaks.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE RULE",
+      "title": "A secret is DATA, not code",
+      "body": "Code is public - committed, readable by all. Secrets are private - injected at runtime as environment variables. Never hardcode a key."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "MODULE 7 - THE SECOND DIAGRAM",
+      "title": ["The fix: ", "public code, private secrets"],
+      "subhead": "Set each key in Settings -> Secrets; the Space injects it as an env var",
+      "diagram": "secrets-as-env-on-space.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE CONTRACT AND THE BRIDGE",
+      "title": "Names, not values - and a fail-fast gate",
+      "body": ".env.example lists WHICH secrets are needed (names only, empty values); the real .env stays gitignored. A fail-fast require_secret gate turns a missing secret into one clear error. Next video: now that the app can authenticate, we pick hardware and make its data survive the ephemeral Space filesystem."
+    }
+  ]
+}

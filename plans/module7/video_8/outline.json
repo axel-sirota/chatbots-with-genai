@@ -1,0 +1,96 @@
+{
+  "title": "Go Live and Share, Scored",
+  "module": "7",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 7 - DEPLOY MEDASSIST",
+      "title": "Go Live and Share, Scored",
+      "subhead": "Module 7 put MedAssist on the internet - this video proves it and shares it",
+      "number": "08"
+    },
+    {
+      "layout": "table",
+      "title": ["Where we are: ", "the Space is live"],
+      "headers": ["Built", "Status"],
+      "rows": [
+        ["Entry point, pins, frontmatter, secrets (v2-v4)", "done"],
+        ["Restart-safe index, hardware tier (v5)", "done"],
+        ["Multi-user sessions, Docker escape hatch (v6-v7)", "done"],
+        ["Scored? Shared?", "still open"]
+      ]
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": "A green test suite is not a green product",
+      "body": "Our unit tests are green and the build log went green, but that does not prove the PUBLIC URL serves a working MedAssist to a stranger."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, NAMED",
+      "title": "Every earlier scorecard ran against a LOCAL instance",
+      "body": "score_probes calling run_medassist in-process. The deploy is a different system: network, Space Secrets as env, ephemeral filesystem, the queue. We must score the deploy where it runs."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE IDEA",
+      "title": "Point the SAME probe set at the live URL",
+      "body": "Over the network, the way a visitor reaches it, and render a scoreboard. This is post-deploy smoke / probe validation."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "A SPACE IS AN API",
+      "title": "Every Gradio Space is automatically callable as an API",
+      "body": "Not just a UI. One Space, two front doors: a browser and a Python client."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "MODULE 7 - THE FIRST DIAGRAM",
+      "title": ["A Space ", "as an API endpoint"],
+      "subhead": "The chat is registered under /chat - a browser and a client hit the same endpoint",
+      "diagram": "space_as_api_endpoint.mmd"
+    },
+    {
+      "layout": "code",
+      "title": ["How the runner ", "reaches the live Space"],
+      "code": "<span class=\"kw\">client</span> = Client(url)\n<span class=\"kw\">answer</span> = client.predict(q, api_name=<span class=\"st\">\"/chat\"</span>)\n<span class=\"cm\"># same answer the browser shows</span>"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "MODULE 7 - THE SECOND DIAGRAM",
+      "title": ["Score the live deploy, ", "not a local instance"],
+      "subhead": "The probe runner crosses the internet into the full deployed stack",
+      "diagram": "score_the_live_deploy.mmd"
+    },
+    {
+      "layout": "table",
+      "title": ["What we are ", "about to build"],
+      "headers": ["Function", "Job"],
+      "rows": [
+        ["resolve_base_url", "argument or MEDASSIST_SPACE_URL, clear error if neither"],
+        ["run_probes_against", "inherited PROBES, injected client at /chat"],
+        ["scoreboard_markdown", "renders the live results as a markdown table"]
+      ]
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "GO LIVE AND SCORE ON CAMERA",
+      "title": "The knowledge, current, private, and refusal probes all behave",
+      "body": "Point the runner at the real URL, run the probe set, read the scoreboard - on the PUBLIC app."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "MODULE 7 - THE THIRD DIAGRAM",
+      "title": ["Share it - ", "and the honest caveat"],
+      "subhead": "A public URL anyone can open, but not a vault for regulated data",
+      "diagram": "share_then_caveat_to_module8.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "WHERE WE GO NEXT",
+      "title": "A public Space is reach, not a vault",
+      "body": "Do not put regulated/PHI data in it, and the not-diagnostic disclaimer must hold. Next: the epilogue keeps the public front end but moves the model + Knowledge Base into your AWS account (Bedrock); Module 8 is the AWS-native, HIPAA-ready deploy."
+    }
+  ]
+}

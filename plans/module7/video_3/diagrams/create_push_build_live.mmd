@@ -1,0 +1,12 @@
+flowchart TB
+    CREATE["Create the Space<br/>(UI, or huggingface_hub<br/>create_repo repo_type=space space_sdk=gradio)"]
+    PUSH["git remote add space + git push"]
+    CREATE --> PUSH
+
+    PUSH --> BUILDING["Space state: Building<br/>reads README frontmatter,<br/>installs pinned requirements.txt,<br/>runs app.py"]
+
+    BUILDING --> RUNNING["Space state: Running"]
+    RUNNING --> URL["public URL<br/>huggingface.co/spaces/&lt;owner&gt;/medassist<br/>serving the same demo"]
+
+    BUILDING -->|"sdk_version mismatch or<br/>bad requirements line"| STUCK["stuck in Building"]
+    STUCK -->|"fix and repush"| PUSH

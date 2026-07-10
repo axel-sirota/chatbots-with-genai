@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Public Space Backed by Bedrock</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 7 EPILOGUE</p>
+      <h1 class="dt-title">A Public Space Backed by Bedrock</h1>
+    </div>
+    <p class="dt-subhead">Keep the convenient public front end - move the model and the medical data into your own AWS account</p>
+    <div class="dt-bignum">E</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PAIN</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Our public Space is the wrong place for regulated data</h1>
+    <p class="dt-body">Module 7 put MedAssist on a URL anyone can open - great for reach - but the bot it serves still calls the OpenAI API and retrieves from a laptop index or Pinecone. The model and the medical text live OUTSIDE your AWS account, reachable from a public box. For a hospital or insurer that is the dealbreaker, not the chat quality.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE THIN-CLIENT PICTURE</p>
+    <h1 class="dt-title">Keep the front end, <span class="accent">move the brain in-account</span></h1>
+    <p class="dt-subhead">The SAME public Space, but the model and retrieval arrows now point in-account</p>
+    <div class="dt-figure"><img src="assets/space_thin_client_vs_in_account.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">TWO CONFIG SEAMS</p>
+    <h1 class="dt-title">Two seams we already built <span class="accent">absorb the swap</span></h1>
+    <p class="dt-subhead">LiteLLM (Module 2) and public_retrieve (Module 3) - only config changes</p>
+    <div class="dt-figure"><img src="assets/space_two_config_seams_to_bedrock.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-table">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <h1 class="dt-title">Three Bedrock details <span class="accent">that bite on a Space</span></h1>
+    <table>
+      <thead><tr><th>Detail</th><th>Why it matters</th></tr></thead>
+      <tbody><tr><td>us. inference-profile prefix</td><td>required, or a ValidationException</td></tr><tr><td>AWS_REGION_NAME vs AWS_DEFAULT_REGION</td><td>LiteLLM reads the first, boto3 the second - set both</td></tr><tr><td>No api_key Secret for Bedrock</td><td>passing one breaks the AWS credential chain</td></tr></tbody>
+    </table>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">SCOPED KEYS</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Give the Space the smallest possible key</h1>
+    <p class="dt-body">The Space holds only a least-privilege IAM credential, allowed ONLY bedrock:InvokeModel on the one Claude inference-profile ARN and bedrock:Retrieve on the one KB ARN - nothing else in the account. A leaked Space key can do only those two things, not roam your account.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE HONEST BOUNDARY</p>
+    <h1 class="dt-title">A public Space <span class="accent">is NOT a HIPAA boundary</span></h1>
+    <p class="dt-subhead">Eligible is not compliant</p>
+    <div class="dt-figure"><img src="assets/space_data_boundary_and_scoped_keys.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">PRODUCTION NOTE + BRIDGE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Scope the key, then graduate to the VPC</h1>
+    <p class="dt-body">Keep PHI off the public network with VPC endpoints / PrivateLink for bedrock-runtime, KMS encryption, and CloudTrail. The public Space backed by Bedrock is the convenient demo boundary; Module 8 is the real one: the AWS-native, in-account, HIPAA-ready deployment (Docker + ECR + ECS/Fargate + Terraform, inside a VPC). That is where we go next.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">8</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

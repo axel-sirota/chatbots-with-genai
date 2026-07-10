@@ -1,0 +1,46 @@
+{
+  "title": "Choosing Hardware and Handling Persistence",
+  "module": "7",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 7 - DEPLOY MEDASSIST",
+      "title": "Choosing Hardware and Handling Persistence",
+      "subhead": "Two settings can quietly break a live Space: the hardware tier, and the disk you assume survives a restart",
+      "number": "05"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "MODULE 7 - THE FIRST DIAGRAM",
+      "title": ["The Space filesystem ", "is ephemeral"],
+      "subhead": "Wiped on every restart - old Persistent Storage is discontinued",
+      "diagram": "ephemeral_wipe_pain.mmd"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "MODULE 7 - THE SECOND DIAGRAM",
+      "title": ["The fix: ", "rebuild on start, idempotently"],
+      "subhead": "ensure_index_ready() - the in-memory index is simply rebuilt",
+      "diagram": "rebuild_on_start_contract.mmd"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "MODULE 7 - THE THIRD DIAGRAM",
+      "title": ["Size the tier ", "to the work it does"],
+      "subhead": "Remote inference means CPU-bound - a GPU would be wasted money",
+      "diagram": "hardware_tier_choice.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "TAKE-HOME",
+      "title": "Stateless-app discipline",
+      "body": "Never assume the local disk persists; rebuild derived state on start or store it durably (Storage Bucket / Hub repo / object store). Size hardware to measured need, not a worst-case guess. For a medical app, ephemeral-by-default is also a safety feature: per-user uploads (potential PII) should NOT persist into shared durable storage."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "NEXT",
+      "title": "Restart-safe and right-sized - now for many users",
+      "body": "Next video: the app is restart-safe and right-sized, but not yet safe for MANY simultaneous users. Video 6 adds per-session gr.State, sensible queue concurrency, and stranger-upload isolation so a stranger's upload never enters the shared FAISS index that ensure_index_ready() rebuilds."
+    }
+  ]
+}

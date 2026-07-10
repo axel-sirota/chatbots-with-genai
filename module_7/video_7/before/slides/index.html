@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Docker Space for Full Control</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 7 - DEPLOY MEDASSIST</p>
+      <h1 class="dt-title">A Docker Space for Full Control</h1>
+    </div>
+    <p class="dt-subhead">When the managed runtime is not enough</p>
+    <div class="dt-bignum">07</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">The managed runtime is a sealed box</h1>
+    <p class="dt-body">The managed Gradio Space installs requirements.txt and runs app.py for you, but you cannot add a custom system package (an apt library, a specific server, a non-Python tool). The moment a dependency is not a pip package, you are boxed in.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">MODULE 7 - THE FIRST DIAGRAM</p>
+    <h1 class="dt-title">Two build paths, <span class="accent">one running app</span></h1>
+    <p class="dt-subhead">sdk: docker tells HF to run YOUR Dockerfile instead of the managed runtime</p>
+    <div class="dt-figure"><img src="assets/managed_vs_docker_space.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">MODULE 7 - THE SECOND DIAGRAM</p>
+    <h1 class="dt-title">Inside the Dockerfile: <span class="accent">build to serve</span></h1>
+    <p class="dt-subhead">python:3.12-slim, uid-1000, bind 0.0.0.0:7860, CMD python app.py</p>
+    <div class="dt-figure"><img src="assets/dockerfile_build_to_serve.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">NEXT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Write, lint, then go live</h1>
+    <p class="dt-body">We write the Dockerfile and the sdk: docker README variant, lint them, and note the local docker build / docker run and the live Docker Space are the on-camera steps. The bot's brain is unchanged - only the runtime packaging differs. Next video: the public Space is the finished product - we run the probe set against the live hosted MedAssist and share the URL.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+flowchart LR
+    subgraph LOCAL["Local repo"]
+        direction TB
+        L_APPPY["app.py (v2)"]
+        L_REQ["requirements.txt (v2)"]
+        L_README["README.md (NEW this video)"]
+    end
+
+    LOCAL -->|"maps onto"| SPACE["Hugging Face Space"]
+
+    subgraph README["README.md is two parts"]
+        direction TB
+        FM["YAML frontmatter<br/>(config the build reads)"]
+        BODY["markdown body<br/>(docs, ignored by the build)"]
+    end
+    L_README --> README
+
+    FM -->|"sdk: gradio"| RT1["managed Gradio runtime"]
+    FM -->|"sdk_version: 6.19.0"| RT2["Gradio version installed"]
+    FM -->|"app_file: app.py"| RT3["entry the build runs"]
+    FM -->|"python_version: 3.12"| RT4["interpreter"]

@@ -1,0 +1,84 @@
+{
+  "title": "Prepare the App for a Space",
+  "module": "7",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 7 - DEPLOY MEDASSIST",
+      "title": "Prepare the App for a Space",
+      "subhead": "MedAssist runs perfectly on my laptop. What stops us pushing it right now?",
+      "number": "02"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "WHERE WE ARE ON THE JOURNEY",
+      "title": "The brain is locked; we are adding a deploy layer",
+      "body": "Module 6.5 finished the bot's brain: two agents, RAG, memory, guardrails, the audit trail. Module 7 changes NOTHING in that brain - it deploys what we already have."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": "A Space build is a fresh, empty machine",
+      "body": "It does not have my installed packages and it does not run my notebook. It discovers my app by IMPORTING a file, by default app.py, and looking for a Gradio app object to serve. That import has to be safe."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, NAMED",
+      "title": "\"Works on my machine\" is not deploy-ready",
+      "body": "No clean entry point and floating dependency versions break a build that worked locally, in ways you never saw on your own machine. If importing your file launches a server or hits the network, or your requirements resolve differently every day, the deploy fails for reasons that are invisible until you push."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "MODULE 7 - THE FIRST DIAGRAM",
+      "title": ["The anatomy ", "of a Space repo"],
+      "subhead": "app.py, requirements.txt, and (next video) README.md",
+      "diagram": "space_repo_layout.mmd"
+    },
+    {
+      "layout": "code",
+      "title": ["Concept A: expose demo, ", "do not launch on import"],
+      "code": "<span class=\"kw\">demo</span> = build_demo()\n<span class=\"cm\"># builds only - no launch, no network</span>\n\n<span class=\"kw\">if</span> __name__ == <span class=\"st\">\"__main__\"</span>:\n    launch()\n    <span class=\"cm\"># only runs under python app.py</span>"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "MODULE 7 - THE SECOND DIAGRAM",
+      "title": ["Import builds, ", "launch only under __main__"],
+      "subhead": "One module, two paths out",
+      "diagram": "import_builds_launch_only_main.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "REUSE, DO NOT REBUILD",
+      "title": "A thin wrapper around the finished bot",
+      "body": "The entry point imports the EXISTING app from the medassist package by exact name (medassist.app.demo, medassist.app.main) and re-exposes it. We do not retype the bot. app.py is a thin wrapper around the fat, already-finished medassist package."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "CONCEPT B",
+      "title": "Pin the dependencies",
+      "body": "A Space build runs pip install -r requirements.txt on a clean machine. If a version floats (no pin, or a range), pip resolves to whatever is newest that day. If a version floats, today's build is not tomorrow's."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "MODULE 7 - THE THIRD DIAGRAM",
+      "title": ["Pinned vs floating: ", "the reproducible build"],
+      "subhead": "Same repo, two different days",
+      "diagram": "pin_vs_float.mmd"
+    },
+    {
+      "layout": "table",
+      "title": ["Honest nuance: ", "where the Gradio pin lives"],
+      "headers": ["Space type", "Where the Gradio version comes from"],
+      "rows": [
+        ["Managed Gradio SDK Space", "sdk_version in the README (video 3)"],
+        ["Docker Space (video 7)", "pinned in requirements.txt - the only source of truth"]
+      ]
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "NEXT",
+      "title": "Write the two files, then prove it launches",
+      "body": "We write app.py and requirements.txt locally and confirm with python app.py. Nothing gets pushed yet. Video 3 adds the README frontmatter and pushes the repo so the Space build goes green and MedAssist comes live at a public URL."
+    }
+  ]
+}

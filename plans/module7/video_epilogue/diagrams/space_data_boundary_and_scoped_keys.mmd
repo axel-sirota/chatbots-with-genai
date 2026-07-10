@@ -1,0 +1,26 @@
+flowchart TB
+    subgraph KEYS["SCOPED KEYS"]
+        direction TB
+        SECRET["Space holds only a least-privilege IAM credential<br/>set as Space Secrets<br/>(AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY / region)"]
+        POLICY["IAM policy allows ONLY:<br/>bedrock:InvokeModel on the one Claude inference-profile ARN<br/>bedrock:Retrieve on the one KB ARN<br/>nothing else in the account"]
+        SECRET --> POLICY
+    end
+
+    subgraph TRUST["your AWS account - HIPAA-eligible under a BAA, encrypted at rest in-Region"]
+        direction TB
+        MODEL["Bedrock (the model)"]
+        KB["Knowledge Base"]
+        S3["S3"]
+        INDEX["vector index"]
+    end
+
+    POLICY --> MODEL
+    POLICY --> KB
+
+    SPACE["public Space<br/>(thin client)"]
+    SPACE -->|"ONLY InvokeModel"| MODEL
+    SPACE -->|"ONLY Retrieve"| KB
+    SPACE -.outside the boundary.-> TRUST
+
+    CAVEAT["a public Space is NOT a HIPAA boundary -<br/>eligible is not compliant -<br/>truly sensitive PHI belongs in the<br/>AWS-native VPC deployment (Module 8),<br/>not on a Space anyone can open"]
+    SPACE -.-> CAVEAT

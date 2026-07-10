@@ -1,0 +1,15 @@
+flowchart TB
+    ROOT["Where does inference run for this app?"]
+
+    ROOT -->|"Branch A"| LOCAL["Local model on the Space<br/>(a model loaded into the container)"]
+    LOCAL --> GPU["GPU tier may be justified<br/>(t4-small, a10g, ...) - measure first"]
+
+    ROOT -->|"Branch B"| REMOTE["Remote API call<br/>(the model runs at the provider)"]
+    REMOTE --> CPU["CPU tier: cpu-basic or cpu-upgrade<br/>a GPU is wasted money"]
+
+    MEDASSIST["MedAssist: the LLM is OpenAI via LiteLLM (remote);<br/>only a small all-MiniLM-L6-v2 embedding model<br/>runs locally to build the FAISS index on start"]
+    CPU --> MEDASSIST
+    MEDASSIST --> CHOSEN["cpu-upgrade<br/>(cpu-basic works; cpu-upgrade gives the<br/>embedding build more headroom on cold start)"]
+
+    NOTE["CPU flavors: cpu-basic, cpu-upgrade<br/>GPU flavors: t4-small, t4-medium, l4x1, a10g-small, a100-large, ...<br/>set via README suggested_hardware or in Settings"]
+    CHOSEN -.-> NOTE

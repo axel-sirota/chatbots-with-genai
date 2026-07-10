@@ -1,0 +1,25 @@
+flowchart TB
+    subgraph OLD["earlier modules: score a LOCAL instance (faded)"]
+        direction TB
+        OLD1["eval.scorecard.score_probes(baseline_fn, finished_fn)<br/>calls run_medassist in THIS process"]
+    end
+
+    subgraph NEW["the live path (bold)"]
+        direction LR
+        RUNNER["probe runner<br/>deploy.probe_runner.run_probes_against(base_url)<br/>holds the inherited probe stack<br/>(knowledge / current / private_file / refusal)"]
+        RUNNER -->|"gradio_client.Client(base_url)<br/>.predict(q, api_name=/chat)<br/>over the network"| BOUNDARY["the public internet"]
+        BOUNDARY --> SPACE["Hugging Face Space<br/>(https://owner-medassist.hf.space)"]
+
+        subgraph SPACE
+            direction TB
+            STACK["app.py -> build_demo -> respond -><br/>two-agent MedAssist + RAG + audit,<br/>Space Secrets injected as env,<br/>index rebuilt on start,<br/>per-session gr.State,<br/>cpu-upgrade tier"]
+        end
+
+        SPACE --> RESULT["ProbeResult(kind, question, hosted answer)"]
+    end
+
+    CAPTION["the system under test is the DEPLOY,<br/>reached like any visitor - not a local instance"]
+    RESULT -.-> CAPTION
+
+    FOOTNOTE["a green local test suite does not<br/>prove the public URL works"]
+    OLD1 -.-> FOOTNOTE

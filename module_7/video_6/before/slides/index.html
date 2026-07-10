@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Handle Multiple Users and File Uploads</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 7 - DEPLOY MEDASSIST</p>
+      <h1 class="dt-title">Handle Multiple Users and File Uploads</h1>
+    </div>
+    <p class="dt-subhead">The Space is now public - many people at once, in one process</p>
+    <div class="dt-bignum">06</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Two users, one shared global</h1>
+    <p class="dt-body">A stranger's uploaded note (potential PII) could leak into another user's retrieval. Two browser tabs open the same Space: tab A uploads a private note, then tab B - a different user - can see tab A's content through the shared upload global.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">MODULE 7 - THE FIRST DIAGRAM</p>
+    <h1 class="dt-title">A module global is shared; <span class="accent">gr.State is private</span></h1>
+    <p class="dt-subhead">Anything per-user must live in gr.State</p>
+    <div class="dt-figure"><img src="assets/global_vs_session_state.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">MODULE 7 - THE SECOND DIAGRAM</p>
+    <h1 class="dt-title">The session store: <span class="accent">a private per-session index</span></h1>
+    <p class="dt-subhead">SessionUploads lives in gr.State; uploads never enter the shared corpus index</p>
+    <div class="dt-figure"><img src="assets/gr_state_lifecycle.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">MODULE 7 - THE THIRD DIAGRAM</p>
+    <h1 class="dt-title">Real concurrency <span class="accent">for a public Space</span></h1>
+    <p class="dt-subhead">The queue default is 1 - raise it because MedAssist is I/O-bound</p>
+    <div class="dt-figure"><img src="assets/concurrency_queue.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">NEXT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Rewrite build_demo - the brain stays untouched</h1>
+    <p class="dt-body">We rewrite build_demo to use gr.State plus the new deploy.session module and explicit queue concurrency, leaving respond (the brain) untouched. Next video: when the managed Gradio runtime is too limiting, we wrap this same app in a Dockerfile - the escape hatch for full control.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

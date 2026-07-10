@@ -1,0 +1,14 @@
+flowchart LR
+    BROWSER["a human visitor at<br/>https://owner-medassist.hf.space"]
+    CLIENT["a Python process:<br/>gradio_client.Client(url)"]
+
+    BROWSER --> SPACE["Hugging Face Space"]
+    CLIENT --> SPACE
+
+    SPACE --> CHAT["chat function respond<br/>registered under API name /chat"]
+
+    NOTE["same app, two front doors -<br/>the UI a person clicks and the /chat API a client calls;<br/>client.predict(q, api_name=/chat) returns<br/>the same answer the browser shows"]
+    CHAT -.-> NOTE
+
+    CAPTION["this is why we can probe the deploy<br/>programmatically without a headless browser"]
+    NOTE -.-> CAPTION

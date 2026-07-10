@@ -1,0 +1,61 @@
+{
+  "title": "Create the Space and Push the Code",
+  "module": "7",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 7 - DEPLOY MEDASSIST",
+      "title": "Create the Space and Push the Code",
+      "subhead": "By the end of this video, MedAssist has a public URL anyone can open",
+      "number": "03"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": "It launches. It still lives on one laptop.",
+      "body": "Video 2 proved MedAssist launches locally with python app.py. But it still only exists on this laptop. There is no URL, no way to share it - just an empty browser tab for anyone who is not sitting at this machine."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "MODULE 7 - THE FIRST DIAGRAM",
+      "title": ["A Space is just ", "a git repo plus a README"],
+      "subhead": "The local repo maps onto a Space; the YAML frontmatter is the deploy config",
+      "diagram": "space_is_a_git_repo.mmd"
+    },
+    {
+      "layout": "table",
+      "title": ["The frontmatter fields, ", "line by line"],
+      "headers": ["Field", "What it does"],
+      "rows": [
+        ["sdk: gradio", "selects the managed Gradio runtime"],
+        ["sdk_version", "MUST match the gradio pin in requirements.txt"],
+        ["app_file: app.py", "the entry point the build runs (from video 2)"],
+        ["python_version", "the interpreter the build uses"]
+      ]
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "MODULE 7 - THE SECOND DIAGRAM",
+      "title": ["Create, push, ", "and the build lifecycle"],
+      "subhead": "From nothing on the Hub to a live public URL",
+      "diagram": "create_push_build_live.mmd"
+    },
+    {
+      "layout": "table",
+      "title": ["The gotchas ", "everyone hits"],
+      "headers": ["Gotcha", "Fix"],
+      "rows": [
+        ["Stuck in Building", "sdk_version mismatch or a bad requirements line - fix and repush"],
+        ["Corpus in the repo", "stays gitignored, never pushed - the index rebuilds on start (v5)"],
+        ["Files over ~10 MB", "need Git LFS"],
+        ["Secrets", "never committed - set as Space Secrets (v4)"]
+      ]
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "NEXT",
+      "title": "Add the README now, then create and push on camera",
+      "body": "We add the README.md frontmatter to the repo now, then on camera we create the Space and push. Next video we set the keys as Space Secrets, so the live bot can actually answer instead of erroring on a missing OPENAI_API_KEY."
+    }
+  ]
+}

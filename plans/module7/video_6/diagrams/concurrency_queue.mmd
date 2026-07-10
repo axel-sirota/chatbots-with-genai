@@ -1,0 +1,33 @@
+flowchart LR
+    subgraph INCOMING["incoming requests"]
+        direction TB
+        RA["User A chat"]
+        RB["User B chat"]
+        RC["User C upload"]
+    end
+
+    INCOMING --> QUEUE["Gradio queue"]
+
+    QUEUE --> CONFIG["demo.queue(default_concurrency_limit=8)"]
+    NOTE1["default is 1 (serial),<br/>far too low for a public app"]
+    CONFIG -.-> NOTE1
+
+    CONFIG --> W1["worker 1"]
+    CONFIG --> W2["worker 2"]
+    CONFIG --> W3["worker 3"]
+    CONFIG --> W4["worker 4"]
+    CONFIG --> W5["worker 5"]
+    CONFIG --> W6["worker 6"]
+    CONFIG --> W7["worker 7"]
+    CONFIG --> W8["worker 8"]
+
+    W1 --> STREAM["workers run in parallel,<br/>stream answers back"]
+    W2 --> STREAM
+    W3 --> STREAM
+    W4 --> STREAM
+
+    CAPTION["MedAssist's per-turn work is dominated by remote API calls<br/>(LLM via LiteLLM, web search): it is I/O-bound,<br/>so a higher concurrency limit is safe and<br/>keeps users from waiting in line"]
+    STREAM -.-> CAPTION
+
+    LISTENER["ChatInterface: per-listener<br/>concurrency_limit=8 lets several<br/>chats run at once"]
+    CONFIG -.-> LISTENER
