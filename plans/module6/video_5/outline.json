@@ -1,0 +1,38 @@
+{
+  "title": "Give the Chatbot a Delegate-to-Researcher Tool - MedAssist Module 6 Video 5",
+  "module": "6",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 6 - ONE AGENT TO TWO",
+      "title": "Give the Chatbot a Delegate-to-Researcher Tool",
+      "subhead": "The two agents finally work together inside MedAssist.",
+      "number": "05"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM FELT",
+      "title": ["A researcher the chat ", "cannot reach yet"],
+      "body": "Video 2 showed the single agent struggling on deep research (its one context bloated, slow). Video 4 built a researcher in isolation, but it is not connected to the chat yet. How do we let the conversational chatbot use the researcher WITHOUT pulling all that research back into its own context?"
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE DIAGRAM",
+      "title": ["One turn, ", "through both agents"],
+      "subhead": "The chatbot already calls tools (web_search, remote_retrieve, ...). We make the researcher ONE more tool: delegate_to_researcher. Its body calls researcher.research(...) and returns the brief.",
+      "diagram": "chatbot-delegates-to-researcher.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "WHY A TOOL, AND WHY STATELESS",
+      "title": ["The agent-as-tool pattern, ", "run with a clean context"],
+      "body": "Wrap the researcher in a @tool and the chatbot can call it like any other tool. The researcher runs stateless per call (fresh state, clean context window), so the deep research stays OUT of the chatbot's context. That is the cure for the video 2 pain. The tool's DESCRIPTION teaches the model when to reach for it."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE BRIDGE INTO THE BUILD",
+      "title": ["medassist.py: ", "delegate_to_researcher + build_chatbot"],
+      "body": "We add medassist/agents/medassist.py: delegate_to_researcher + delegate_to_researcher_tool + delegate_to_researcher_spec + build_chatbot (inherited agent + the delegate tool). Then we demo the two agents together in Gradio. Next video: decide WHEN to delegate so simple chats stay fast."
+    }
+  ]
+}
