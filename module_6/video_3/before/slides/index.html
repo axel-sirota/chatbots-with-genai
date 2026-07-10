@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design the Two-Agent Split - MedAssist Module 6 Video 3</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 6 - ONE AGENT TO TWO</p>
+      <h1 class="dt-title">Design the Two-Agent Split</h1>
+    </div>
+    <p class="dt-subhead">Draw the boundary before you build either agent.</p>
+    <div class="dt-bignum">03</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">A sloppy handoff <span class="accent">is where multi-agent systems break</span></h1>
+    <p class="dt-body">Video 2 showed the single agent struggle: a research-heavy question loops many steps, fills the context, and gets slow. The fix is a second agent, but the moment you have two agents you have a HANDOFF, and a sloppy handoff (loose prose between agents) is where multi-agent systems quietly break: one agent guesses what the other meant.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE FIRST DIAGRAM</p>
+    <h1 class="dt-title">The two roles, <span class="accent">the contract on the arrows</span></h1>
+    <p class="dt-subhead">A conversational CHATBOT (the inherited build_medassist) that talks to the user and stays light, and a RESEARCHER that digs when asked (faded - built next video). Design the boundary FIRST.</p>
+    <div class="dt-figure"><img src="assets/two-agent-boundary.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE SECOND DIAGRAM</p>
+    <h1 class="dt-title">Typed, <span class="accent">not prose</span></h1>
+    <p class="dt-subhead">ResearchRequest in (question, context, focus, max_sources), ResearchBrief out (summary, citations[] of Citation{source, snippet}, confidence). model_dump() over, model_validate() back, ValidationError on a bad brief so it is rejected, not trusted.</p>
+    <div class="dt-figure"><img src="assets/handoff-validation-sequence.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE BRIDGE INTO THE BUILD</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">contract.py: <span class="accent">a sibling of struggle_probe.py</span></h1>
+    <p class="dt-body">We add medassist/agents/contract.py (a sibling of video 2's struggle_probe.py) with Citation, ResearchRequest, ResearchBrief. Next video builds the researcher in isolation, returning exactly this ResearchBrief; video 5 wires it into the chatbot.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>
