@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create the Space and Push the Code</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 7 - DEPLOY MEDASSIST</p>
+      <h1 class="dt-title">Create the Space and Push the Code</h1>
+    </div>
+    <p class="dt-subhead">By the end of this video, MedAssist has a public URL anyone can open</p>
+    <div class="dt-bignum">03</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">It launches. It still lives on one laptop.</h1>
+    <p class="dt-body">Video 2 proved MedAssist launches locally with python app.py. But it still only exists on this laptop. There is no URL, no way to share it - just an empty browser tab for anyone who is not sitting at this machine.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">MODULE 7 - THE FIRST DIAGRAM</p>
+    <h1 class="dt-title">A Space is just <span class="accent">a git repo plus a README</span></h1>
+    <p class="dt-subhead">The local repo maps onto a Space; the YAML frontmatter is the deploy config</p>
+    <div class="dt-figure"><img src="assets/space_is_a_git_repo.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-table">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <h1 class="dt-title">The frontmatter fields, <span class="accent">line by line</span></h1>
+    <table>
+      <thead><tr><th>Field</th><th>What it does</th></tr></thead>
+      <tbody><tr><td>sdk: gradio</td><td>selects the managed Gradio runtime</td></tr><tr><td>sdk_version</td><td>MUST match the gradio pin in requirements.txt</td></tr><tr><td>app_file: app.py</td><td>the entry point the build runs (from video 2)</td></tr><tr><td>python_version</td><td>the interpreter the build uses</td></tr></tbody>
+    </table>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">MODULE 7 - THE SECOND DIAGRAM</p>
+    <h1 class="dt-title">Create, push, <span class="accent">and the build lifecycle</span></h1>
+    <p class="dt-subhead">From nothing on the Hub to a live public URL</p>
+    <div class="dt-figure"><img src="assets/create_push_build_live.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-table">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <h1 class="dt-title">The gotchas <span class="accent">everyone hits</span></h1>
+    <table>
+      <thead><tr><th>Gotcha</th><th>Fix</th></tr></thead>
+      <tbody><tr><td>Stuck in Building</td><td>sdk_version mismatch or a bad requirements line - fix and repush</td></tr><tr><td>Corpus in the repo</td><td>stays gitignored, never pushed - the index rebuilds on start (v5)</td></tr><tr><td>Files over ~10 MB</td><td>need Git LFS</td></tr><tr><td>Secrets</td><td>never committed - set as Space Secrets (v4)</td></tr></tbody>
+    </table>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">NEXT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Add the README now, then create and push on camera</h1>
+    <p class="dt-body">We add the README.md frontmatter to the repo now, then on camera we create the Space and push. Next video we set the keys as Space Secrets, so the live bot can actually answer instead of erroring on a missing OPENAI_API_KEY.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>
