@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Watch the Single Agent Struggle on Deep Research - MedAssist Module 6 Video 2</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 6 - ONE AGENT TO TWO</p>
+      <h1 class="dt-title">Watch the Single Agent Struggle on Deep Research</h1>
+    </div>
+    <p class="dt-subhead">MedAssist answers simple questions fast today. So why split into two agents?</p>
+    <div class="dt-bignum">02</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHERE WE ARE ON THE JOURNEY</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">One agent that does <span class="accent">everything, including deep research</span></h1>
+    <p class="dt-body">Module 5 left us ONE integrated agent that does everything, including deep research inline. Module 6 splits the deep work off.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, FELT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Deep questions <span class="accent">loop many times</span></h1>
+    <p class="dt-body">On a research-heavy question the single agent loops many times: search, retrieve, reason, search again. On a simple question it is fine.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM, NAMED</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Inline deep research <span class="accent">pays a compounding price</span></h1>
+    <p class="dt-body">A single agent doing deep research INLINE pays a compounding price: its context fills with raw intermediate results, and every later model call reprocesses the whole history.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PRIMARY TEACHING DEVICE</p>
+    <h1 class="dt-title">The context window <span class="accent">fills step by step</span></h1>
+    <p class="dt-subhead">Each ReAct step appends reasoning AND raw tool results to the same message list. The window only grows.</p>
+    <div class="dt-figure"><img src="assets/context_bloat_per_step.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">5</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHY IT HURTS</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Bloated context is <span class="accent">worse than slow</span></h1>
+    <p class="dt-body">A bloated context is not just slow and costly, it is WORSE: the model loses relevant facts in the middle of a long window (Lost in the Middle, context rot).</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE DISCIPLINE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Struggle is a number, <span class="accent">not a feeling</span></h1>
+    <p class="dt-body">You reach for a second agent only when one VISIBLY struggles. So first MEASURE the single agent.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE SECOND TEACHING DEVICE</p>
+    <h1 class="dt-title">Measure before <span class="accent">you split</span></h1>
+    <p class="dt-subhead">Run the single agent -&gt; record steps, latency, context -&gt; the struggle baseline -&gt; v3-v10 split and v10 scorecard.</p>
+    <div class="dt-figure"><img src="assets/measure_then_split.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">8</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHAT WE RECORD</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Steps, latency, <span class="accent">and context size</span></h1>
+    <p class="dt-body">For one deep question we count the steps, time the call (time.perf_counter), and measure the running context size (sum of message content).</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">9</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE APP VIEW</p>
+    <h1 class="dt-title">Where the struggle probe <span class="accent">slots in</span></h1>
+    <p class="dt-subhead">build_medassist is unchanged. The new agents/ package holds deep_probe, filled, plus the faded future split items.</p>
+    <div class="dt-figure"><img src="assets/where_struggle_probe_lives.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">10</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">HONEST NOTE</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Single agent is <span class="accent">the right default</span></h1>
+    <p class="dt-body">Multi-agent adds coordination overhead and often underperforms a single agent, so you split only when you can show the pain. We are about to show it with numbers, not vibes.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">11</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">WHERE WE GO NEXT</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Next: design <span class="accent">the two-agent split</span></h1>
+    <p class="dt-body">Video 3 designs the two-agent split: the chatbot/researcher boundary and the handoff contract drawn before any wiring.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">12</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

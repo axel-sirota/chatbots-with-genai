@@ -1,0 +1,82 @@
+{
+  "title": "Watch the Single Agent Struggle on Deep Research - MedAssist Module 6 Video 2",
+  "module": "6",
+  "slides": [
+    {
+      "layout": "opener",
+      "eyebrow": "MODULE 6 - ONE AGENT TO TWO",
+      "title": "Watch the Single Agent Struggle on Deep Research",
+      "subhead": "MedAssist answers simple questions fast today. So why split into two agents?",
+      "number": "02"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "WHERE WE ARE ON THE JOURNEY",
+      "title": ["One agent that does ", "everything, including deep research"],
+      "body": "Module 5 left us ONE integrated agent that does everything, including deep research inline. Module 6 splits the deep work off."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, FELT",
+      "title": ["Deep questions ", "loop many times"],
+      "body": "On a research-heavy question the single agent loops many times: search, retrieve, reason, search again. On a simple question it is fine."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE PROBLEM, NAMED",
+      "title": ["Inline deep research ", "pays a compounding price"],
+      "body": "A single agent doing deep research INLINE pays a compounding price: its context fills with raw intermediate results, and every later model call reprocesses the whole history."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE PRIMARY TEACHING DEVICE",
+      "title": ["The context window ", "fills step by step"],
+      "subhead": "Each ReAct step appends reasoning AND raw tool results to the same message list. The window only grows.",
+      "diagram": "context_bloat_per_step.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "WHY IT HURTS",
+      "title": ["Bloated context is ", "worse than slow"],
+      "body": "A bloated context is not just slow and costly, it is WORSE: the model loses relevant facts in the middle of a long window (Lost in the Middle, context rot)."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "THE DISCIPLINE",
+      "title": ["Struggle is a number, ", "not a feeling"],
+      "body": "You reach for a second agent only when one VISIBLY struggles. So first MEASURE the single agent."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE SECOND TEACHING DEVICE",
+      "title": ["Measure before ", "you split"],
+      "subhead": "Run the single agent -> record steps, latency, context -> the struggle baseline -> v3-v10 split and v10 scorecard.",
+      "diagram": "measure_then_split.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "WHAT WE RECORD",
+      "title": ["Steps, latency, ", "and context size"],
+      "body": "For one deep question we count the steps, time the call (time.perf_counter), and measure the running context size (sum of message content)."
+    },
+    {
+      "layout": "diagram",
+      "eyebrow": "THE APP VIEW",
+      "title": ["Where the struggle probe ", "slots in"],
+      "subhead": "build_medassist is unchanged. The new agents/ package holds deep_probe, filled, plus the faded future split items.",
+      "diagram": "where_struggle_probe_lives.mmd"
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "HONEST NOTE",
+      "title": ["Single agent is ", "the right default"],
+      "body": "Multi-agent adds coordination overhead and often underperforms a single agent, so you split only when you can show the pain. We are about to show it with numbers, not vibes."
+    },
+    {
+      "layout": "statement",
+      "eyebrow": "WHERE WE GO NEXT",
+      "title": ["Next: design ", "the two-agent split"],
+      "body": "Video 3 designs the two-agent split: the chatbot/researcher boundary and the handoff contract drawn before any wiring."
+    }
+  ]
+}
