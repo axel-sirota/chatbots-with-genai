@@ -9,7 +9,7 @@ reference_app/module6 code by exact symbol name.
 |-------------|-----------------------------------|-----------------------------------|----------|----------|-------|-------|
 | m6-v1       | one-agent-not-enough              | plans/module6/video_1.md          | [x]      | [x]      | [x]   | [x]   |
 | m6-v2       | single-agent-struggles            | plans/module6/video_2.md          | [x]      | [x]      | [x]   | [x]   |
-| m6-v3       | design-two-agent-split            | plans/module6/video_3.md          | [x]      | [x]      | [x]   | [ ]   |
+| m6-v3       | design-two-agent-split            | plans/module6/video_3.md          | [x]      | [x]      | [x]   | [x]   |
 | m6-v4       | researcher-in-isolation           | plans/module6/video_4.md          | [x]      | [x]      | [x]   | [ ]   |
 | m6-v5       | delegate-to-researcher-tool       | plans/module6/video_5.md          | [x]      | [x]      | [x]   | [ ]   |
 | m6-v6       | when-to-delegate                  | plans/module6/video_6.md          | [x]      | [x]      | [x]   | [ ]   |
