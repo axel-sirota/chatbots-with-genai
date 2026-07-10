@@ -1,0 +1,30 @@
+flowchart LR
+    subgraph BEFORE["BEFORE: only on my laptop"]
+        direction TB
+        B_UI["Gradio window<br/>app.py respond() / demo"]
+        B_BRAIN["Unchanged brain<br/>build_medassist, build_researcher / research,<br/>build_agent, RAG, mem0, guardrails,<br/>trace, audit_handler"]
+        B_KEY["Keys via getpass()"]
+        B_LOCK["Colleague: locked out"]
+        B_UI --> B_BRAIN
+        B_KEY --> B_UI
+        B_LOCK -.cannot reach.-> B_UI
+    end
+
+    subgraph AFTER["AFTER: a public Hugging Face Space"]
+        direction TB
+        A_UI["SAME Gradio window<br/>app.py respond() / demo"]
+        A_BRAIN["SAME unchanged brain<br/>build_medassist, build_researcher / research,<br/>build_agent, RAG, mem0, guardrails,<br/>trace, audit_handler"]
+        A_PUSH["git push builds the Space"]
+        A_SECRETS["Keys as Space Secrets"]
+        A_URL["One public URL"]
+        A_TABS["Many browser tabs"]
+        A_FS["Corpus rebuilt on start<br/>(ephemeral filesystem)"]
+        A_PUSH --> A_UI
+        A_SECRETS --> A_UI
+        A_UI --> A_BRAIN
+        A_FS --> A_BRAIN
+        A_URL --> A_TABS
+        A_TABS --> A_UI
+    end
+
+    BEFORE ==Video 2 to 7:<br/>package, do not rewrite==> AFTER

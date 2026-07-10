@@ -1,0 +1,29 @@
+flowchart TB
+    REPO["A Space is a git repo"]
+    APP["app.py - entry point (v2)"]
+    REQ["requirements.txt - pinned deps (v2)"]
+    README["README.md - YAML frontmatter (v3)"]
+    SECRETS["env-based secrets (v4)"]
+    REPO --> APP
+    REPO --> REQ
+    REPO --> README
+    REPO --> SECRETS
+
+    REPO --> GRADIO["Managed Gradio SDK<br/>sdk: gradio<br/>platform builds + runs for you"]
+    REPO --> DOCKER["Docker SDK (v7)<br/>Dockerfile you write<br/>app_port: 7860"]
+
+    HW["Hardware tier<br/>cpu-upgrade (v5)"]
+    FS["Ephemeral filesystem<br/>rebuild index on start (v5)"]
+    USERS["Many users<br/>per-session state + isolated uploads (v6)"]
+
+    GRADIO -.hosting reality.-> HW
+    GRADIO -.hosting reality.-> FS
+    GRADIO -.hosting reality.-> USERS
+    DOCKER -.hosting reality.-> HW
+    DOCKER -.hosting reality.-> FS
+    DOCKER -.hosting reality.-> USERS
+
+    LIVE["v8: live at a public URL, scored"]
+    HW --> LIVE
+    FS --> LIVE
+    USERS --> LIVE
