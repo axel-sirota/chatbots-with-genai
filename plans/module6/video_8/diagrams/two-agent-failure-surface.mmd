@@ -1,0 +1,33 @@
+flowchart LR
+    user["user"]:::user
+    chatbot["Chatbot<br/>delegate_to_researcher()"]:::chatbot
+    research["research()"]:::step
+    researcher["Researcher<br/>web_search + remote_retrieve,<br/>many steps"]:::researcher
+
+    user --> chatbot --> research --> researcher
+
+    slow["SLOW<br/>a deep dig runs for minutes;<br/>the call blocks, the whole turn hangs"]:::fault
+    expensive["EXPENSIVE<br/>a deep sub-agent burns several times<br/>the tokens of a normal turn; no cap = runaway cost"]:::fault
+    fail["FAIL<br/>a tool errors or the brief comes back<br/>malformed; the exception propagates and crashes"]:::fault
+
+    researcher -.-> slow
+    researcher -.-> expensive
+    researcher -.-> fail
+
+    outcome["the user gets a HANG, a HUGE BILL, or a CRASH"]:::outcome
+
+    slow --> outcome
+    expensive --> outcome
+    fail --> outcome
+
+    rule["a failing dependency must NOT take down the agent that depends on it"]:::rule
+
+    outcome --- rule
+
+    classDef user fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef chatbot fill:#eceff1,stroke:#546e7a,color:#263238
+    classDef step fill:#eceff1,stroke:#546e7a,color:#263238
+    classDef researcher fill:#fff9c4,stroke:#f9a825,color:#f57f17
+    classDef fault fill:#ffcdd2,stroke:#c62828,color:#b71c1c
+    classDef outcome fill:#ffcdd2,stroke:#c62828,color:#b71c1c
+    classDef rule fill:#f5f5f5,stroke:#9e9e9e,color:#212121

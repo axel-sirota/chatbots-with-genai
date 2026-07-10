@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Errors, Timeouts, and Cost Across Two Agents - MedAssist Module 6 Video 8</title>
+<link rel="stylesheet" href="assets/reveal/reveal.css">
+<link rel="stylesheet" href="assets/dometrain.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 6 - ONE AGENT TO TWO</p>
+      <h1 class="dt-title">Our Two Agents Work Together. Now: What Happens When the Second One Does Not?</h1>
+    </div>
+    <p class="dt-subhead">The researcher digs over the live web and a remote index - the slowest, priciest, most failure-prone part of a turn.</p>
+    <div class="dt-bignum">08</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM FELT (GROUP 1)</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Three ways the researcher <span class="accent">hurts the chatbot</span></h1>
+    <p class="dt-body">SLOW: a deep dig runs for minutes and the whole turn hangs behind it. EXPENSIVE: a deep research sub-agent burns several times the tokens of a normal turn (roughly 15x, Anthropic measured), so with no cap the cost runs away. FAIL: a tool errors or the brief comes back malformed and the exception crashes the conversation.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">2</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT (GROUP 1)</p>
+    <h1 class="dt-title">A failing dependency <span class="accent">must not take down its caller</span></h1>
+    <p class="dt-subhead">The unguarded delegate path and the three fault arrows that all reach the user as a hang, a bill, or a crash.</p>
+    <div class="dt-figure"><img src="assets/two-agent-failure-surface.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">3</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE BRIDGE INTO THE BUILD (GROUP 1)</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">A guard on <span class="accent">the second agent</span></h1>
+    <p class="dt-body">The fix is a GUARD on the second agent: a hard timeout, a research budget, and a fallback, so the chatbot always has a clean answer to fall back to.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">4</div>
+  </section>
+
+  <section class="dt-opener">
+    <img class="dt-logo" src="assets/dometrain-logo-white.png" alt="Dometrain">
+    <div class="dt-panel">
+      <p class="dt-eyebrow">MODULE 6 - ONE AGENT TO TWO</p>
+      <h1 class="dt-title">Bound the Wait, Bound the Spend, Always Have a Plan B</h1>
+    </div>
+    <p class="dt-subhead">The three guards for a second agent.</p>
+    <div class="dt-bignum">08</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE PROBLEM FELT (GROUP 2)</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">Retries do not help <span class="accent">if the call never returns or never stops</span></h1>
+    <p class="dt-body">You need a HARD wall-clock cap and a HARD cost cap, and a degraded-but-usable answer when either trips. Resilience patterns: timeout + fallback, not just retry.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">6</div>
+  </section>
+
+  <section class="dt-diagram">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE CONCEPT (GROUP 2)</p>
+    <h1 class="dt-title">guarded_research: <span class="accent">timeout, budget, fallback</span></h1>
+    <p class="dt-subhead">Check the budget before starting, run the researcher under future.result(timeout=...), and on timeout / error / over-budget / malformed brief return a fallback brief the chatbot recognizes. Note: the timeout bounds the WAIT, not the worker thread.</p>
+    <div class="dt-figure"><img src="assets/researcher-guard.png" alt=""></div>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">7</div>
+  </section>
+
+  <section class="dt-statement">
+    <img class="dt-logo" src="assets/dometrain-logo.png" alt="Dometrain">
+    <p class="dt-eyebrow">THE BRIDGE INTO THE BUILD (GROUP 2)</p>
+    <div class="dt-accentbar"></div>
+    <h1 class="dt-title">agents/researcher_guard.py: <span class="accent">guarded_research</span></h1>
+    <p class="dt-body">We add agents/researcher_guard.py guarded_research and re-point delegate_to_researcher at it, then in Gradio we slow / kill the researcher and watch the chatbot answer anyway.</p>
+    <div class="dt-copyright">Copyright (c) MedAssist course</div>
+    <div class="dt-pagenum">8</div>
+  </section>
+
+</div></div>
+<script src="assets/reveal/reveal.js"></script>
+<script>
+  Reveal.initialize({ hash:true, width:1280, height:720, margin:0, controls:true, progress:true });
+</script>
+</body>
+</html>

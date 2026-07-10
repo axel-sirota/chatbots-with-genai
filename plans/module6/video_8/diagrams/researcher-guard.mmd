@@ -1,0 +1,44 @@
+flowchart LR
+    enter["ENTER guarded_research(request)<br/>open budget_guard(DEFAULT_RESEARCH_BUDGET)"]:::enter
+
+    check{"over_budget()<br/>BEFORE start?"}:::gate
+
+    run["submit research_fn(request) to a<br/>single-worker ThreadPoolExecutor;<br/>future.result(timeout=DEFAULT_TIMEOUT_S)"]:::run
+
+    clean["clean result"]:::good
+    validate["ResearchBrief.model_validate"]:::good
+    realbrief["return the REAL brief"]:::goodfinal
+
+    timeout["TimeoutError"]:::bad
+    error["any other Exception"]:::bad
+    malformed["model_validate fails<br/>(non-conforming result)"]:::bad
+
+    fallback["_fallback_brief<br/>confidence 0.0, no citations,<br/>'researcher unavailable: reason'"]:::fallback
+
+    enter --> check
+    check -->|YES: cap reason| fallback
+    check -->|NO| run
+
+    run --> clean --> validate --> realbrief
+    run -->|"cap: timeout"| timeout --> fallback
+    run -->|"cap: error"| error --> fallback
+    validate -.->|"malformed"| malformed --> fallback
+
+    note["future.result(timeout) unblocks the chatbot,<br/>but the worker thread may keep running -<br/>the timeout bounds the WAIT, not the work"]:::note
+
+    fallback --- note
+
+    caption["guarded_research NEVER raises;<br/>the chatbot reads the (possibly degraded) brief and answers either way"]:::caption
+
+    realbrief --- caption
+    note --- caption
+
+    classDef enter fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef gate fill:#fff9c4,stroke:#f9a825,color:#f57f17
+    classDef run fill:#eceff1,stroke:#546e7a,color:#263238
+    classDef good fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef goodfinal fill:#c8e6c9,stroke:#2e7d32,color:#1b5e20
+    classDef bad fill:#ffcdd2,stroke:#c62828,color:#b71c1c
+    classDef fallback fill:#ffe0b2,stroke:#ef6c00,color:#e65100
+    classDef note fill:#f5f5f5,stroke:#9e9e9e,color:#212121
+    classDef caption fill:#f5f5f5,stroke:#9e9e9e,color:#212121
